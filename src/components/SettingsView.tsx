@@ -1,78 +1,11 @@
 import React, { useState } from 'react';
-import { Check, CheckCircle2, Copy, Database, Key, ShieldCheck, Trash2 } from 'lucide-react';
+import { CheckCircle2, Database, Key, ShieldCheck, Trash2 } from 'lucide-react';
 import {
   clearSupabaseConfig,
   getSupabaseCredentials,
   isSupabaseConfigured,
   saveSupabaseConfig,
 } from '../lib/supabase';
-
-const SUPABASE_SCHEMA_PREVIEW = `-- YKS Master PWA - Supabase SQL Editor'a yapıştırın
--- Doğrulama olmadan direkt kayıt için:
--- Authentication > Providers > Email > "Confirm email" = OFF
-
-create table if not exists public.user_profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  full_name text not null,
-  email text not null,
-  track text not null default 'SAY',
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.yks_results (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id) on delete set null,
-  exam_id text not null,
-  exam_title text not null,
-  exam_type text not null check (exam_type in ('TYT', 'AYT')),
-  total_net numeric(6, 2) not null default 0,
-  total_correct integer not null default 0,
-  total_wrong integer not null default 0,
-  total_blank integer not null default 0,
-  duration_used_seconds integer,
-  result_data jsonb,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.community_posts (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id) on delete set null,
-  author_name text not null,
-  author_track text not null default 'SAY',
-  category text not null,
-  subject text,
-  title text not null,
-  body text not null,
-  likes integer not null default 0,
-  solved boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.community_comments (
-  id uuid primary key default gen_random_uuid(),
-  post_id uuid not null references public.community_posts(id) on delete cascade,
-  user_id uuid references auth.users(id) on delete set null,
-  author_name text not null,
-  author_track text not null default 'SAY',
-  body text not null,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.study_goals (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id) on delete set null,
-  title text not null,
-  subject text not null default 'Genel',
-  target_questions integer,
-  completed boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
-alter table public.user_profiles enable row level security;
-alter table public.yks_results enable row level security;
-alter table public.community_posts enable row level security;
-alter table public.community_comments enable row level security;
-alter table public.study_goals enable row level security;`;
 
 export const SettingsView: React.FC = () => {
   const currentCreds = getSupabaseCredentials();
@@ -85,7 +18,6 @@ export const SettingsView: React.FC = () => {
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-  const [copiedSql, setCopiedSql] = useState(false);
 
   const handleSaveGeminiOnly = () => {
     const trimmed = geminiKey.trim();
@@ -117,7 +49,7 @@ export const SettingsView: React.FC = () => {
     if (!ok) {
       setStatusMessage({
         type: 'error',
-        text: 'Supabase URL geçerli bir https:// adresi olmalıdır.',
+        text: 'Supabase HTTPS proje adresi ve geçerli Publishable Key girilmelidir.',
       });
       return;
     }
@@ -134,16 +66,6 @@ export const SettingsView: React.FC = () => {
     }
   };
 
-  const handleCopySql = async () => {
-    try {
-      await navigator.clipboard.writeText(SUPABASE_SCHEMA_PREVIEW);
-      setCopiedSql(true);
-      setTimeout(() => setCopiedSql(false), 2000);
-    } catch {
-      setCopiedSql(false);
-    }
-  };
-
   return (
     <div className="max-w-3xl mx-auto space-y-8 pb-12">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-6 space-y-1.5">
@@ -154,7 +76,7 @@ export const SettingsView: React.FC = () => {
           API ve Veritabanı Bağlantıları
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Platform ücretsiz/paylaşımlı bir Gemini API anahtarı barındırmaz. Kendi anahtarınızı bağlayarak ve Supabase bilgilerinizi girerek bulut senkronizasyonunu aktif edebilirsiniz.
+          Uygulama varsayılan olarak YKS adlı Supabase projesine bağlıdır. Gemini için kendi API anahtarınızı ekleyebilir, bağlantı ayarlarını gerektiğinde değiştirebilirsiniz.
         </p>
       </div>
 
@@ -237,13 +159,13 @@ export const SettingsView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                Supabase Anon Public Key (VITE_SUPABASE_ANON_KEY)
+                Supabase Publishable Key (VITE_SUPABASE_PUBLISHABLE_KEY)
               </label>
               <input
                 type="password"
                 value={anonKey}
                 onChange={(e) => setAnonKey(e.target.value)}
-                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                placeholder="sb_publishable_..."
                 autoComplete="off"
                 className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
@@ -294,29 +216,21 @@ export const SettingsView: React.FC = () => {
         )}
       </form>
 
-      {/* Copyable SQL Schema */}
-      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-              Supabase SQL Şeması
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Deneme sonuçları, topluluk gönderileri, yorumlar ve hedefler için tabloları oluşturun. Tam dosya: <code className="font-mono">supabase/schema.sql</code>
-            </p>
-          </div>
-          <button
-            onClick={handleCopySql}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
-          >
-            {copiedSql ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedSql ? 'Kopyalandı' : 'SQL Kopyala'}
-          </button>
+      {/* YKS Supabase schema status */}
+      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-3">
+        <div className="flex items-center gap-2">
+          <Database className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
+            YKS Veritabanı
+          </h2>
         </div>
-
-        <pre className="rounded-lg bg-slate-950 text-slate-200 p-4 text-xs font-mono overflow-x-auto max-h-64 leading-relaxed">
-          {SUPABASE_SCHEMA_PREVIEW}
-        </pre>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Bu uygulama <code className="font-mono text-xs">nvvlpbfawteqnooilszu</code> kimlikli YKS Supabase projesini kullanır.
+          Kullanıcı profilleri, deneme sonuçları, topluluk gönderileri, yorumlar ve çalışma hedefleri veritabanına kuruldu.
+        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Beş tablonun tamamında RLS etkindir. Şema kaynağı GitHub deposundaki <code className="font-mono">supabase/schema.sql</code> dosyasıdır; eski, izinleri geniş SQL önizlemesini tekrar çalıştırmayın.
+        </p>
       </div>
 
       {/* Vercel & Auth Deploy Guide */}
@@ -325,10 +239,10 @@ export const SettingsView: React.FC = () => {
           Vercel Yayınlama &amp; Doğrulamasız Direkt Kayıt
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-          Depo kökündeki <code className="font-mono text-xs">vercel.json</code> dosyası SPA yönlendirmelerini ve PWA başlıklarını otomatik ayarlar; <code className="font-mono text-xs">api/ai-coach.ts</code> dosyası Vercel Serverless Function olarak çalışır. Vercel Environment Variables bölümüne <code className="font-mono text-xs">VITE_SUPABASE_URL</code> ve <code className="font-mono text-xs">VITE_SUPABASE_ANON_KEY</code> ekleyip yayınlayabilirsiniz.
+          Depo kökündeki <code className="font-mono text-xs">vercel.json</code> dosyası SPA yönlendirmelerini ve PWA başlıklarını otomatik ayarlar; <code className="font-mono text-xs">api/ai-coach.ts</code> dosyası Vercel Serverless Function olarak çalışır. Vercel Environment Variables bölümünde <code className="font-mono text-xs">VITE_SUPABASE_URL</code> ve <code className="font-mono text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code> kullanın. Uygulamada YKS proje adresi ve Publishable Key varsayılan olarak tanımlıdır.
         </p>
         <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-          Öğrencilerin e-posta doğrulaması beklemeden anında kayıt olabilmesi için Supabase Dashboard &gt; <strong>Authentication</strong> &gt; <strong>Providers</strong> &gt; <strong>Email</strong> bölümünde <strong>Confirm email</strong> ayarını kapalı (OFF) konuma getirmeniz yeterlidir.
+          Öğrencilerin e-posta doğrulaması beklemeden anında kayıt olabilmesi için YKS projesinin <a href="https://supabase.com/dashboard/project/nvvlpbfawteqnooilszu/auth/providers" target="_blank" rel="noreferrer" className="text-blue-600 underline">Authentication → Sign In / Providers → Email</a> ayarında <strong>Confirm email</strong> kapalı (OFF) olmalıdır. Depodaki <code className="font-mono text-xs">supabase/config.toml</code> dosyası da bu hedef ayarı kaydeder; hosted proje ayarının uygulanması Dashboard veya yetkili Management API üzerinden ayrıca yapılmalıdır.
         </p>
       </div>
     </div>
