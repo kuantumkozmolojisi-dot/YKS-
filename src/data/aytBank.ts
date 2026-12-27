@@ -57,7 +57,7 @@ const EDEBIYAT_AUTHORS: Array<[string, string, string, string, Difficulty]> = [
 const EDEBIYAT_CONCEPTS: RawConceptItem[] = [
   {
     topic: 'Söz Sanatları',
-    text: '"Gül gülse daim ağlasa bülbül acep değil / Zira kimine ağla demişler kimine gül" beytinde altı çizili olan ve hem çiçek hem gülümsemek anlamına gelen söz sanatı hangisidir?',
+    text: '"Gül gülse daim ağlasa bülbül acep değil / Zira kimine ağla demişler kimine gül" beytindeki "gül" sözcüğüyle hem çiçek hem gülümsemek anlamına gelen söz sanatı hangisidir?',
     correct: 'Tevriye',
     distractors: ['Tenasüp', 'Hüsn-i talil', 'Tecahül-i arif', 'Kinaye'],
     explanation: 'Tevriye, bir sözcüğün birden fazla gerçek anlamının aynı dizede sezdirilmesidir ("gül" = çiçek / gülümse).',
@@ -1449,7 +1449,7 @@ export function generateAyt300Bank(): Question[] {
         ['Sosyoloji', 'Yabancılaşma ve Çatışma', 'Karl Marx', 'Toplumsal değişimi üretim ilişkileri ve sınıflar arası çatışmayla açıklar.', 'Orta'],
         ['Sosyoloji', 'İdeal Tip ve Bürokratik Rasyonellik', 'Max Weber', 'Toplumsal eylemi bireylerin yüklediği öznel anlamlar üzerinden inceler.', 'Zor'],
         ['Sosyoloji', 'Mekanik ve Organik Dayanışma', 'Émile Durkheim', 'Geleneksel toplumdan modern topluma geçişte iş bölümüyle değişen bağları analiz eder.', 'Orta'],
-        ['Sosyoloji', 'Tavır ve Kültür Değişimi', 'İbn Haldun', 'Mukaddime eserinde umran ve asabiyet kavramlarıyla devletlerin yükseliş-çöküşünü inceler.', 'Orta'],
+        ['Sosyoloji', 'Umran İlmi (Ümran ve Asabiyet Kuramı)', 'İbn Haldun', 'Mukaddime eserinde umran ve asabiyet kavramlarıyla devletlerin yükseliş-çöküşünü inceler.', 'Orta'],
         ['Mantık', 'Tümdengelim (Dedüksiyon)', 'Aristoteles', 'Genel ilkelerden hareket ederek tikel ve zorunlu sonuçlara ulaşan akıl yürütme biçimidir.', 'Kolay'],
         ['Mantık', 'Tümevarım (İndüksiyon)', 'Francis Bacon', 'Tekil gözlemlerden hareketle genel yasalara ve ilkelere ulaşma yöntemidir.', 'Kolay'],
         ['Mantık', 'Analoji (Benzeşim)', 'Klasik Mantık', 'İki nesne arasındaki ortak özellikten yola çıkarak diğer bir özelliğin de ortak olduğunu varsaymaktır.', 'Orta'],

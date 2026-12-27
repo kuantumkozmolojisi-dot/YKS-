@@ -153,7 +153,7 @@ export const TYT_TURKCE_ITEMS: RawConcept[] = [
   },
   {
     topic: 'Sözcük Türleri',
-    text: '"Yorgun yolcular, daracık taş sokaktan ağır ağır ilerliyordu." cümlesinde altı çizili sözcükler yerine geçen "yorgun" ve "ağır ağır" sözcüklerinin türü sırasıyla nedir?',
+    text: '"Yorgun yolcular, daracık taş sokaktan ağır ağır ilerliyordu." cümlesindeki "yorgun" ve "ağır ağır" sözcüklerinin türü sırasıyla nedir?',
     correct: 'Sıfat — Zarf',
     distractors: ['Zarf — Sıfat', 'İsim — Sıfat', 'Sıfat — Edat', 'Zamir — Zarf'],
     explanation: '"yorgun" ismin önüne gelerek niteler (sıfat); "ağır ağır" fiilin nasıl yapıldığını belirtir (durum zarfı).',

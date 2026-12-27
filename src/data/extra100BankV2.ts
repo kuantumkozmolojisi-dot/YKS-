@@ -128,9 +128,9 @@ const RAW_EXTRA_105_V2: RawV2Item[] = [
     subject: 'Türkçe',
     topic: 'Ses Bilgisi',
     text: 'Aşağıdaki sözcüklerden hangisinde ünlü düşmesi (hece düşmesi) vardır?',
-    correct: 'Ayrılık',
+    correct: 'Ömrümüz',
     distractors: ['Çiçekçi', 'Yolculuk', 'Sevgi', 'Güneşli'],
-    explanation: '"ayır-" köküne "-lık" yapım eki gelirken ortadaki "ı" ünlüsü düşmüş ve "ayrılık" sözcüğü oluşmuştur.',
+    explanation: '"ömür" sözcüğü ünlüyle başlayan ek alınca ikinci hecedeki "ü" ünlüsü düşer: ömür + ümüz → ömrümüz.',
     difficulty: 'Kolay',
   },
   {

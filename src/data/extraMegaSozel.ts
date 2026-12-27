@@ -269,7 +269,7 @@ const RAW_MEGA_SOZEL: RawMegaQuestion[] = [
     examType: 'TYT',
     subject: 'Türkçe',
     topic: 'Sözcük Türleri',
-    text: '“Yalnız seninle konuşmak istediğim için toplantıdan yalnız ayrıldım.” cümlesinde altı çizili “yalnız” sözcüklerinin türleri sırasıyla aşağıdakilerden hangisidir?',
+    text: '“Yalnız seninle konuşmak istediğim için toplantıdan yalnız ayrıldım.” cümlesindeki “yalnız” sözcüklerinin türleri sırasıyla aşağıdakilerden hangisidir?',
     correct: 'Edat – Zarf',
     distractors: ['Sıfat – Zarf', 'Bağlaç – İsim', 'Zarf – Edat', 'Sıfat – Edat'],
     explanation: 'İlk “yalnız” “sadece” anlamında olduğu için edat; ikinci “yalnız” ise “ayrıldım” fiilini nitelediği için durum zarfıdır.',

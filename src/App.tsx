@@ -6,6 +6,8 @@ import { Megaphone } from 'lucide-react';
 import { getSavedAnnouncement } from './lib/progressStore';
 import { DifficultyMode, Exam, ExamResult } from './data/yksData';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
+import { NewPasswordDialog } from './components/NewPasswordDialog';
+import { takeRecoveryTokens } from './lib/recovery';
 import { AuthModal } from './components/AuthModal';
 import { AuthUser, getInitialSessionUser, logoutDirect, subscribeAuthChanges } from './lib/auth';
 
@@ -20,7 +22,10 @@ const LiveArena = React.lazy(() => import('./components/LiveArena').then((m) => 
 const StudyRooms = React.lazy(() => import('./components/StudyRooms').then((m) => ({ default: m.StudyRooms })));
 const AdminPanel = React.lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 
+const initialRecovery = takeRecoveryTokens();
+
 export default function App() {
+  const [recovery, setRecovery] = useState(initialRecovery);
   const [activeTab, setActiveTab] = useState(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -268,7 +273,7 @@ export default function App() {
                   </p>
                   <button
                     onClick={() => setActiveTab('exams')}
-                    className="px-6 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+                    className="btn-primary px-6 py-2.5 text-sm"
                   >
                     Denemelere Git
                   </button>
@@ -345,6 +350,8 @@ export default function App() {
           </div>
         </footer>
       )}
+
+      {recovery && <NewPasswordDialog tokens={recovery} onClose={() => setRecovery(null)} />}
 
       <OfflineIndicator />
     </div>

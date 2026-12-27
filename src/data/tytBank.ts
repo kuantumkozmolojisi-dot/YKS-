@@ -48,7 +48,7 @@ function makeTytMathQuestion(idx: number, qNum: number): Question {
       subject: 'Matematik',
       topic: 'Yüzde Problemleri',
       questionNumber: qNum,
-      text: `Bir satıcının aldığı ${goods} %${pct}\'si taşıma sırasında kırılıyor. Satıcının zarar etmemesi için sağlam kalan ürünlerin birim satış fiyatını yüzde kaç artırması gerekir?`,
+      text: `Bir satıcının aldığı ${goods} %${pct}\'${({10:'u',20:'si',25:'i',40:'ı',50:'si',60:'ı'} as Record<number,string>)[pct]} taşıma sırasında kırılıyor. Satıcının zarar etmemesi için sağlam kalan ürünlerin birim satış fiyatını yüzde kaç artırması gerekir?`,
       options,
       correctAnswer,
       explanation: `100 ürün 100 TL\'ye alınsın. ${remaining} ürün sağlam kalır. Aynı 100 TL gelir için oran 100 / ${remaining} olduğundan fiyat ${displayAns} artırılmalıdır.`,
@@ -251,7 +251,7 @@ function makeTytMathQuestion(idx: number, qNum: number): Question {
   // mode === 9: Age problem (exact integer answer)
   const years = (variant % 5) + 3;
   const child = (variant % 6) + 5;
-  const parent = child * 4;
+  const parent = child + 24 + (variant % 4);
   const futureParent = parent + years;
   const futureChild = child + years;
   const diff = futureParent - futureChild;
@@ -266,7 +266,7 @@ function makeTytMathQuestion(idx: number, qNum: number): Question {
     subject: 'Matematik',
     topic: 'Yaş Problemleri',
     questionNumber: qNum,
-    text: `Bir babanın bugünkü yaşı ${parent}, çocuğunun bugünkü yaşı ${child}\'dir. ${years} yıl sonra baba ile çocuğun yaşları farkı kaç olur?`,
+    text: `Bir babanın bugünkü yaşı ${parent}, çocuğunun bugünkü yaşı ${child} olarak veriliyor. ${years} yıl sonra baba ile çocuğun yaşları farkı kaç olur?`,
     options,
     correctAnswer,
     explanation: `İki kişi arasındaki yaş farkı zamanla değişmez: ${parent} − ${child} = ${diff} (veya ${futureParent} − ${futureChild} = ${diff}).`,
