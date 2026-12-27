@@ -6,7 +6,8 @@ import { Megaphone } from 'lucide-react';
 import { getSavedAnnouncement } from './lib/progressStore';
 import { DifficultyMode, Exam, ExamResult } from './data/yksData';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
-import { AuthUser, getInitialSessionUser, logoutDirect } from './lib/auth';
+import { AuthModal } from './components/AuthModal';
+import { AuthUser, getInitialSessionUser, logoutDirect, subscribeAuthChanges } from './lib/auth';
 
 const ExamList = React.lazy(() => import('./components/ExamList').then((m) => ({ default: m.ExamList })));
 const CommunityView = React.lazy(() => import('./components/CommunityView').then((m) => ({ default: m.CommunityView })));
@@ -17,7 +18,6 @@ const SettingsView = React.lazy(() => import('./components/SettingsView').then((
 const TarihStudio = React.lazy(() => import('./components/TarihStudio').then((m) => ({ default: m.TarihStudio })));
 const LiveArena = React.lazy(() => import('./components/LiveArena').then((m) => ({ default: m.LiveArena })));
 const StudyRooms = React.lazy(() => import('./components/StudyRooms').then((m) => ({ default: m.StudyRooms })));
-const AuthModal = React.lazy(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
 const AdminPanel = React.lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 
 export default function App() {
@@ -61,9 +61,18 @@ export default function App() {
   }, [isDark]);
 
   useEffect(() => {
+    let mounted = true;
     getInitialSessionUser().then((u) => {
-      if (u) setCurrentUser(u);
+      if (mounted && u) setCurrentUser(u);
     });
+    const unsubscribe = subscribeAuthChanges((u) => {
+      if (!mounted) return;
+      setCurrentUser(u);
+    });
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -281,25 +290,23 @@ export default function App() {
       </main>
 
       {showAuthModal && (
-        <Suspense fallback={null}>
-          <AuthModal
-            currentUser={currentUser}
-            onClose={() => setShowAuthModal(false)}
-            onAuthSuccess={(user) => {
-              if (currentUser && currentUser.id !== user.id) {
-                setSavedResults([]);
-                setCurrentResult(null);
-                try {
-                  localStorage.removeItem('yks_master_results');
-                } catch {
-                  // ignore storage errors
-                }
+        <AuthModal
+          currentUser={currentUser}
+          onClose={() => setShowAuthModal(false)}
+          onAuthSuccess={(user) => {
+            if (currentUser && currentUser.id !== user.id) {
+              setSavedResults([]);
+              setCurrentResult(null);
+              try {
+                localStorage.removeItem('yks_master_results');
+              } catch {
+                // ignore storage errors
               }
-              setCurrentUser(user);
-            }}
-            onLogout={handleLogout}
-          />
-        </Suspense>
+            }
+            setCurrentUser(user);
+          }}
+          onLogout={handleLogout}
+        />
       )}
 
       {!activeExam && (

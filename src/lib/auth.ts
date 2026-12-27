@@ -1,3 +1,4 @@
+import { User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 export type TrackType = 'SAY' | 'EA' | 'SÖZ' | 'DİL';
@@ -22,6 +23,7 @@ interface LocalAccountRecord {
 
 const LOCAL_ACCOUNTS_KEY = 'yks_master_local_accounts_v1';
 const LOCAL_ACTIVE_PROFILE_KEY = 'yks_master_active_profile_v1';
+const AUTH_TIMEOUT_MS = 15000;
 
 function bufToHex(buffer: ArrayBuffer): string {
   return Array.from(new Uint8Array(buffer))
@@ -71,33 +73,170 @@ function loadLocalAccounts(): LocalAccountRecord[] {
 }
 
 function saveLocalAccounts(accounts: LocalAccountRecord[]) {
-  localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+  try {
+    localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    // ignore storage errors
+  }
 }
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function normalizeTrack(raw: unknown): TrackType {
+  return ['SAY', 'EA', 'SÖZ', 'DİL'].includes(String(raw)) ? (raw as TrackType) : 'SAY';
+}
+
+export function mapSupabaseUser(user: User): AuthUser {
+  const meta = user.user_metadata || {};
+  return {
+    id: user.id,
+    email: user.email || '',
+    fullName: String(meta.full_name || meta.name || user.email?.split('@')[0] || 'Öğrenci'),
+    track: normalizeTrack(meta.track),
+    provider: 'supabase',
+  };
+}
+
+function withTimeout<T>(promise: Promise<T>, ms = AUTH_TIMEOUT_MS): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error('AUTH_TIMEOUT'));
+    }, ms);
+    promise
+      .then((val) => {
+        window.clearTimeout(timer);
+        resolve(val);
+      })
+      .catch((err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
+function translateAuthError(
+  error: { message?: string; code?: string; status?: number } | null | undefined,
+  mode: 'login' | 'register' | 'reset'
+): { message: string; suggestLogin?: boolean; needsConfirmToggle?: boolean } {
+  const code = String(error?.code || '').toLowerCase();
+  const raw = String(error?.message || '').toLowerCase();
+  const status = error?.status;
+
+  if (code === 'email_not_confirmed' || raw.includes('email not confirmed')) {
+    return {
+      needsConfirmToggle: true,
+      message:
+        'Bu hesabın e-posta adresi henüz doğrulanmamış. Supabase panelinde Email sağlayıcısında "Confirm email" ayarını kapalı tutun; daha önce oluşturulmuş onaysız hesaplar tek seferlik onay gerektirebilir.',
+    };
+  }
+  if (
+    code === 'user_already_exists' ||
+    code === 'email_exists' ||
+    raw.includes('already registered') ||
+    raw.includes('already exists')
+  ) {
+    return {
+      suggestLogin: true,
+      message: 'Bu e-posta adresiyle zaten bir hesap kayıtlı. "Giriş Yap" sekmesinden giriş yapabilirsiniz.',
+    };
+  }
+  if (code === 'invalid_credentials' || raw.includes('invalid login credentials')) {
+    return {
+      message:
+        'E-posta veya şifre hatalı. Hesabınız yoksa önce "Direkt Kayıt" sekmesinden yeni hesap oluşturabilirsiniz.',
+    };
+  }
+  if (code === 'weak_password' || raw.includes('password should be at least')) {
+    return {
+      message: 'Şifreniz en az 6 karakter olmalı ve daha güçlü seçilmelidir.',
+    };
+  }
+  if (code === 'validation_failed' || raw.includes('invalid format') || raw.includes('unable to validate email')) {
+    return {
+      message: 'Lütfen geçerli bir e-posta adresi girin.',
+    };
+  }
+  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || status === 429 || raw.includes('rate limit')) {
+    return {
+      message: 'Çok fazla deneme yapıldı. Lütfen 1 dakika bekleyip tekrar deneyin.',
+    };
+  }
+  if (code === 'signup_disabled' || raw.includes('signups not allowed')) {
+    return {
+      message: 'Supabase projesinde yeni üye kaydı devre dışı bırakılmış.',
+    };
+  }
+  if (status === 401 || raw.includes('invalid api key') || raw.includes('apikey')) {
+    return {
+      message: 'Supabase bağlantı anahtarı doğrulanamadı. Lütfen Ayarlar → Supabase bölümünü kontrol edin.',
+    };
+  }
+  if (raw.includes('failed to fetch') || raw.includes('network') || raw.includes('fetch')) {
+    return {
+      message: 'Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.',
+    };
+  }
+  if (raw.includes('auth_timeout')) {
+    return {
+      message: 'Giriş sunucusu zaman aşımına uğradı. Lütfen tekrar deneyin.',
+    };
+  }
+  if (mode === 'register') {
+    return { message: error?.message || 'Kayıt sırasında bir hata oluştu.' };
+  }
+  if (mode === 'reset') {
+    return { message: error?.message || 'Şifre sıfırlama bağlantısı gönderilemedi.' };
+  }
+  return { message: error?.message || 'Giriş yapılamadı. Lütfen tekrar deneyin.' };
+}
+
+async function hydrateProfile(baseUser: AuthUser): Promise<AuthUser> {
+  if (!isSupabaseConfigured || !supabase || baseUser.provider !== 'supabase') {
+    return baseUser;
+  }
+  try {
+    const { data } = await supabase
+      .from('user_profiles')
+      .select('full_name, track')
+      .eq('id', baseUser.id)
+      .maybeSingle();
+    if (data) {
+      return {
+        ...baseUser,
+        fullName: String(data.full_name || baseUser.fullName),
+        track: normalizeTrack(data.track || baseUser.track),
+      };
+    }
+  } catch {
+    // Keep Auth metadata if profile table is unavailable.
+  }
+  return baseUser;
+}
+
 export async function getInitialSessionUser(): Promise<AuthUser | null> {
   if (isSupabaseConfigured && supabase) {
     try {
-      const { data, error } = await supabase.auth.getUser();
+      // First check locally stored session so offline/slow networks don't drop signed-in users.
+      const { data: sessionData } = await supabase.auth.getSession();
+      const sessionUser = sessionData?.session?.user;
+      if (sessionUser) {
+        const mapped = mapSupabaseUser(sessionUser);
+        return await hydrateProfile(mapped);
+      }
+    } catch {
+      // fall through to getUser check
+    }
+    try {
+      const { data, error } = await withTimeout(supabase.auth.getUser(), 8000);
       if (error || !data?.user) return null;
-
-      const meta = data.user.user_metadata || {};
-      return {
-        id: data.user.id,
-        email: data.user.email || '',
-        fullName: String(meta.full_name || data.user.email?.split('@')[0] || 'Öğrenci'),
-        track: (['SAY', 'EA', 'SÖZ', 'DİL'].includes(meta.track) ? meta.track : 'SAY') as TrackType,
-        provider: 'supabase',
-      };
+      return await hydrateProfile(mapSupabaseUser(data.user));
     } catch {
       return null;
     }
   }
 
-  // The local-only account store is used only when no Supabase project is configured.
   try {
     const raw = localStorage.getItem(LOCAL_ACTIVE_PROFILE_KEY);
     if (raw) {
@@ -107,7 +246,7 @@ export async function getInitialSessionUser(): Promise<AuthUser | null> {
           id: parsed.id,
           email: parsed.email,
           fullName: String(parsed.fullName || 'Öğrenci'),
-          track: (['SAY', 'EA', 'SÖZ', 'DİL'].includes(parsed.track) ? parsed.track : 'SAY') as TrackType,
+          track: normalizeTrack(parsed.track),
           provider: 'local',
         };
       }
@@ -118,12 +257,29 @@ export async function getInitialSessionUser(): Promise<AuthUser | null> {
   return null;
 }
 
+export function subscribeAuthChanges(onChange: (user: AuthUser | null) => void): () => void {
+  if (!isSupabaseConfigured || !supabase) return () => {};
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' || !session?.user) {
+      onChange(null);
+      return;
+    }
+    if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+      const mapped = mapSupabaseUser(session.user);
+      onChange(mapped);
+    }
+  });
+  return () => {
+    data.subscription.unsubscribe();
+  };
+}
+
 export async function registerDirect(params: {
   fullName: string;
   email: string;
   password: string;
   track: TrackType;
-}): Promise<{ user?: AuthUser; error?: string; needsConfirmToggle?: boolean }> {
+}): Promise<{ user?: AuthUser; error?: string; needsConfirmToggle?: boolean; suggestLogin?: boolean }> {
   const fullName = params.fullName.trim().slice(0, 60);
   const email = params.email.trim().toLowerCase();
   const password = params.password;
@@ -140,52 +296,79 @@ export async function registerDirect(params: {
   }
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName, track },
-      },
-    });
+    let result;
+    try {
+      result = await withTimeout(
+        supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: fullName, track },
+          },
+        })
+      );
+    } catch (err) {
+      const translated = translateAuthError(
+        err instanceof Error ? { message: err.message } : undefined,
+        'register'
+      );
+      return { error: translated.message };
+    }
 
+    const { data, error } = result;
     if (error) {
-      return { error: error.message || 'Kayıt sırasında bir hata oluştu.' };
+      const translated = translateAuthError(error, 'register');
+      return {
+        error: translated.message,
+        suggestLogin: translated.suggestLogin,
+        needsConfirmToggle: translated.needsConfirmToggle,
+      };
     }
 
     if (!data.user) {
       return {
-        error: 'Supabase kayıt isteğini tamamladı ancak kullanıcı bilgisi döndürmedi. Lütfen tekrar deneyin.',
+        error: 'Kayıt isteği tamamlandı ancak kullanıcı bilgisi dönmedi. Lütfen tekrar deneyin.',
       };
     }
 
-    // Supabase must return a session for immediate sign-in. Never create a separate local account
-    // when the Supabase project is configured, because that would split the user's identity.
+    // Supabase returns empty identities when email already exists and confirmation is on.
+    if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return {
+        suggestLogin: true,
+        error: 'Bu e-posta adresi zaten kayıtlı görünüyor. "Giriş Yap" sekmesinden giriş yapabilirsiniz.',
+      };
+    }
+
     if (!data.session) {
       return {
         needsConfirmToggle: true,
         error:
-          'Hesabın Supabase üzerinde oluşturuldu ancak oturum açılmadı. Supabase Dashboard > Authentication > Sign In / Providers > Email bölümünde "Confirm email" ayarını kapatın. Bu ayar kapalı olduğunda yeni kayıt doğrudan oturum açar.',
+          'Hesabınız Supabase üzerinde oluşturuldu ancak oturum açılmadı. Supabase panelinde Authentication > Providers > Email bölümünden "Confirm email" ayarını kapatın.',
       };
     }
 
-    // Profile metadata is also stored in Auth; this row is a best-effort convenience.
     try {
-      const { error: profileError } = await supabase.from('user_profiles').upsert([
-        {
-          id: data.user.id,
-          full_name: fullName,
-          email,
-          track,
-        },
-      ]);
-      if (profileError) {
-        // The account is already authenticated; a missing profile table must not block sign-in.
-      }
+      await supabase.from('user_profiles').upsert(
+        [
+          {
+            id: data.user.id,
+            full_name: fullName,
+            email,
+            track,
+          },
+        ],
+        { onConflict: 'id' }
+      );
     } catch {
-      // Keep the successful Auth session even if optional profile persistence fails.
+      // Optional profile row must never block sign-in.
     }
 
-    localStorage.setItem('yks_student_nickname', fullName);
+    try {
+      localStorage.setItem('yks_student_nickname', fullName);
+    } catch {
+      // ignore storage errors
+    }
+
     return {
       user: {
         id: data.user.id,
@@ -197,10 +380,12 @@ export async function registerDirect(params: {
     };
   }
 
-  // Local instant registration (zero email verification, salted PBKDF2 hash)
   const accounts = loadLocalAccounts();
   if (accounts.some((a) => a.email === email)) {
-    return { error: 'Bu e-posta adresiyle zaten bir hesap kayıtlı. Giriş yapabilirsiniz.' };
+    return {
+      suggestLogin: true,
+      error: 'Bu e-posta adresiyle zaten bir hesap kayıtlı. Giriş yapabilirsiniz.',
+    };
   }
 
   const saltBytes = crypto.getRandomValues(new Uint8Array(16));
@@ -224,54 +409,61 @@ export async function registerDirect(params: {
     track: record.track,
     provider: 'local',
   };
-  localStorage.setItem(LOCAL_ACTIVE_PROFILE_KEY, JSON.stringify(user));
-  localStorage.setItem('yks_student_nickname', fullName);
+  try {
+    localStorage.setItem(LOCAL_ACTIVE_PROFILE_KEY, JSON.stringify(user));
+    localStorage.setItem('yks_student_nickname', fullName);
+  } catch {
+    // ignore storage errors
+  }
   return { user };
 }
 
 export async function loginDirect(params: {
   email: string;
   password: string;
-}): Promise<{ user?: AuthUser; error?: string }> {
+}): Promise<{ user?: AuthUser; error?: string; needsConfirmToggle?: boolean }> {
   const email = params.email.trim().toLowerCase();
   const password = params.password;
 
-  if (!isValidEmail(email) || password.length < 1) {
-    return { error: 'Lütfen geçerli bir e-posta ve şifre girin.' };
+  if (!isValidEmail(email)) {
+    return { error: 'Lütfen geçerli bir e-posta adresi girin.' };
+  }
+  if (password.length < 1) {
+    return { error: 'Lütfen şifrenizi girin.' };
   }
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    let result;
+    try {
+      result = await withTimeout(supabase.auth.signInWithPassword({ email, password }));
+    } catch (err) {
+      const translated = translateAuthError(
+        err instanceof Error ? { message: err.message } : undefined,
+        'login'
+      );
+      return { error: translated.message };
+    }
 
+    const { data, error } = result;
     if (error) {
-      const errorCode = String((error as { code?: string }).code || '');
-      const errorMessage = String(error.message || '').toLowerCase();
-      if (errorCode === 'email_not_confirmed' || errorMessage.includes('email not confirmed')) {
-        return {
-          error:
-            'Bu hesabın e-posta adresi henüz doğrulanmamış. Supabase projesinde Email sağlayıcısının "Confirm email" ayarını kapatın. Daha önce doğrulanmamış oluşturulmuş hesaplar ayrıca onay gerektirebilir.',
-        };
-      }
-      return { error: 'E-posta veya şifre hatalı. Bilgilerinizi kontrol edip tekrar deneyin.' };
+      const translated = translateAuthError(error, 'login');
+      return {
+        error: translated.message,
+        needsConfirmToggle: translated.needsConfirmToggle,
+      };
     }
 
     if (!data.user) {
-      return { error: 'Supabase oturum oluşturamadı. Lütfen tekrar deneyin.' };
+      return { error: 'Oturum oluşturulamadı. Lütfen tekrar deneyin.' };
     }
 
-    const meta = data.user.user_metadata || {};
-    const fullName = String(meta.full_name || data.user.email?.split('@')[0] || 'Öğrenci');
-    const track = (['SAY', 'EA', 'SÖZ', 'DİL'].includes(meta.track) ? meta.track : 'SAY') as TrackType;
-    localStorage.setItem('yks_student_nickname', fullName);
-    return {
-      user: {
-        id: data.user.id,
-        email: data.user.email || email,
-        fullName,
-        track,
-        provider: 'supabase',
-      },
-    };
+    const hydrated = await hydrateProfile(mapSupabaseUser(data.user));
+    try {
+      localStorage.setItem('yks_student_nickname', hydrated.fullName);
+    } catch {
+      // ignore storage errors
+    }
+    return { user: hydrated };
   }
 
   const accounts = loadLocalAccounts();
@@ -292,18 +484,52 @@ export async function loginDirect(params: {
     track: found.track,
     provider: 'local',
   };
-  localStorage.setItem(LOCAL_ACTIVE_PROFILE_KEY, JSON.stringify(user));
-  localStorage.setItem('yks_student_nickname', found.fullName);
+  try {
+    localStorage.setItem(LOCAL_ACTIVE_PROFILE_KEY, JSON.stringify(user));
+    localStorage.setItem('yks_student_nickname', found.fullName);
+  } catch {
+    // ignore storage errors
+  }
   return { user };
+}
+
+export async function requestPasswordReset(email: string): Promise<{ ok?: boolean; error?: string }> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!isValidEmail(cleanEmail)) {
+    return { error: 'Şifre sıfırlama için önce geçerli e-posta adresinizi yazın.' };
+  }
+  if (!isSupabaseConfigured || !supabase) {
+    return { error: 'Şifre sıfırlama yalnızca Supabase bağlantısı aktifken kullanılabilir.' };
+  }
+  try {
+    const { error } = await withTimeout(
+      supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+      })
+    );
+    if (error) {
+      return { error: translateAuthError(error, 'reset').message };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      error: translateAuthError(err instanceof Error ? { message: err.message } : undefined, 'reset')
+        .message,
+    };
+  }
 }
 
 export async function logoutDirect(): Promise<void> {
   if (isSupabaseConfigured && supabase) {
     try {
-      await supabase.auth.signOut();
+      await withTimeout(supabase.auth.signOut({ scope: 'local' }), 5000);
     } catch {
       // ignore network errors during signout
     }
   }
-  localStorage.removeItem(LOCAL_ACTIVE_PROFILE_KEY);
+  try {
+    localStorage.removeItem(LOCAL_ACTIVE_PROFILE_KEY);
+  } catch {
+    // ignore storage errors
+  }
 }
