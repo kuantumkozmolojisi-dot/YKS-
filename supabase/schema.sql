@@ -59,6 +59,13 @@ create table if not exists public.study_goals (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.community_post_likes (
+  post_id uuid not null references public.community_posts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+
 create index if not exists idx_yks_results_user_created
   on public.yks_results (user_id, created_at desc);
 create index if not exists idx_community_posts_created
@@ -74,6 +81,7 @@ alter table public.user_profiles enable row level security;
 alter table public.yks_results enable row level security;
 alter table public.community_posts enable row level security;
 alter table public.community_comments enable row level security;
+alter table public.community_post_likes enable row level security;
 alter table public.study_goals enable row level security;
 
 drop policy if exists "user_profiles_select_own" on public.user_profiles;
@@ -95,6 +103,10 @@ drop policy if exists "community_comments_select_all" on public.community_commen
 drop policy if exists "community_comments_insert_all" on public.community_comments;
 drop policy if exists "community_comments_select_public" on public.community_comments;
 drop policy if exists "community_comments_insert_own" on public.community_comments;
+drop policy if exists "community_comments_delete_own" on public.community_comments;
+drop policy if exists "community_post_likes_select_public" on public.community_post_likes;
+drop policy if exists "community_post_likes_insert_own" on public.community_post_likes;
+drop policy if exists "community_post_likes_delete_own" on public.community_post_likes;
 drop policy if exists "study_goals_all" on public.study_goals;
 drop policy if exists "study_goals_select_own" on public.study_goals;
 drop policy if exists "study_goals_insert_own" on public.study_goals;
@@ -144,6 +156,19 @@ create policy "community_comments_insert_own"
       select 1 from public.community_posts p where p.id = post_id
     )
   );
+create policy "community_comments_delete_own"
+  on public.community_comments for delete to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy "community_post_likes_select_public"
+  on public.community_post_likes for select to anon, authenticated
+  using (true);
+create policy "community_post_likes_insert_own"
+  on public.community_post_likes for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+create policy "community_post_likes_delete_own"
+  on public.community_post_likes for delete to authenticated
+  using ((select auth.uid()) = user_id);
 
 create policy "study_goals_select_own"
   on public.study_goals for select to authenticated
@@ -160,10 +185,11 @@ create policy "study_goals_delete_own"
   using ((select auth.uid()) = user_id);
 
 revoke all on public.user_profiles, public.yks_results, public.community_posts,
-  public.community_comments, public.study_goals from anon;
+  public.community_comments, public.community_post_likes, public.study_goals from anon;
 grant select, insert, update on public.user_profiles to authenticated;
 grant select, insert on public.yks_results to authenticated;
-grant select on public.community_posts, public.community_comments to anon, authenticated;
+grant select on public.community_posts, public.community_comments, public.community_post_likes to anon, authenticated;
 grant insert, update, delete on public.community_posts to authenticated;
-grant insert on public.community_comments to authenticated;
+grant insert, delete on public.community_comments to authenticated;
+grant insert, delete on public.community_post_likes to authenticated;
 grant select, insert, update, delete on public.study_goals to authenticated;

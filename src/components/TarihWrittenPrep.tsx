@@ -57,7 +57,7 @@ export const TarihWrittenPrep: React.FC<TarihWrittenPrepProps> = ({ onAkceChange
             Açık Uçlu Çalışma Senaryoları · MEB &amp; YKS Uyumlu
           </p>
           <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-white mt-0.5 flex items-center gap-2">
-            <FileText className="w-5 h-5 text-[#d99b38]" /> Yazılı Provaları
+            <FileText className="w-5 h-5 text-[#d99b38]" /> Klasik Soru Provaları
           </h2>
           <p className="text-sm text-stone-600 dark:text-slate-400 mt-1">
             Kendi cevabını yaz, anahtar kavramları kontrol et ve örnek tam puanlı cevapla karşılaştır.
@@ -120,7 +120,7 @@ export const TarihWrittenPrep: React.FC<TarihWrittenPrepProps> = ({ onAkceChange
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  {done ? 'Tamamlandı' : 'Öğrendim (+10 Akçe)'}
+                  {done ? 'Tamamlandı' : 'Öğrendim (+10 BP)'}
                 </button>
               </div>
             </article>

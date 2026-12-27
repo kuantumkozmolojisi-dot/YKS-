@@ -5,6 +5,9 @@ import { generateAytEdebiyatTarihBank } from './extraAytPools';
 import { generateOdakBank } from './extraFocusPools';
 import { generateYeni100Bank } from './extra100Bank';
 import { generateYeni100V2Bank } from './extra100BankV2';
+import { generateMegaTarihEdebiyatBank } from './extraMegaTarihEdebiyat';
+import { generateMegaSayisalBank } from './extraMegaSayisal';
+import { generateMegaSozelBank } from './extraMegaSozel';
 
 export type {
   Difficulty,
@@ -188,6 +191,59 @@ export const EXAMS: Exam[] = [
       { name: 'Din Kültürü', questionCount: 5, startNum: 101, endNum: 105 },
     ],
   },
+  {
+    id: 'dev-tarih-edebiyat',
+    title: 'Dev Özgün Tarih & Edebiyat Havuzu (100 Yeni Soru)',
+    shortTitle: 'Tarih & Edeb. (+100)',
+    type: 'AYT',
+    kind: 'bank',
+    track: 'EA / Sözel / Sayısal',
+    durationMinutes: 140,
+    totalQuestions: 100,
+    description:
+      'İlk Çağ’dan Çağdaş Türk ve Dünya Tarihi’ne 50 özgün AYT Tarih ve halk şiirinden modern romana 50 özgün AYT Edebiyat sorusundan oluşan tam denetimli set.',
+    sections: [
+      { name: 'AYT Tarih', questionCount: 50, startNum: 1, endNum: 50 },
+      { name: 'AYT Edebiyat', questionCount: 50, startNum: 51, endNum: 100 },
+    ],
+  },
+  {
+    id: 'dev-sayisal',
+    title: 'Dev Özgün Sayısal Havuzu (80 Yeni Soru)',
+    shortTitle: 'Sayısal Dev (+80)',
+    type: 'AYT',
+    kind: 'bank',
+    track: 'Sayısal',
+    durationMinutes: 130,
+    totalQuestions: 80,
+    description:
+      'Matematik (20), Fizik (20), Kimya (20) ve Biyoloji (20) derslerinden seçkin, işlem ve kavram odaklı 80 özgün soru.',
+    sections: [
+      { name: 'Matematik', questionCount: 20, startNum: 1, endNum: 20 },
+      { name: 'Fizik', questionCount: 20, startNum: 21, endNum: 40 },
+      { name: 'Kimya', questionCount: 20, startNum: 41, endNum: 60 },
+      { name: 'Biyoloji', questionCount: 20, startNum: 61, endNum: 80 },
+    ],
+  },
+  {
+    id: 'dev-turkce-sosyal',
+    title: 'Dev Özgün Sözel & Paragraf Havuzu (80 Yeni Soru)',
+    shortTitle: 'Sözel Dev (+80)',
+    type: 'TYT',
+    kind: 'bank',
+    track: 'Genel',
+    durationMinutes: 120,
+    totalQuestions: 80,
+    description:
+      'Paragraf (20), Türkçe (16), Coğrafya (16), Felsefe (14) ve Din Kültürü (14) derslerinden oluşan 80 özgün soru.',
+    sections: [
+      { name: 'Paragraf', questionCount: 20, startNum: 1, endNum: 20 },
+      { name: 'Türkçe', questionCount: 16, startNum: 21, endNum: 36 },
+      { name: 'Coğrafya', questionCount: 16, startNum: 37, endNum: 52 },
+      { name: 'Felsefe', questionCount: 14, startNum: 53, endNum: 66 },
+      { name: 'Din Kültürü', questionCount: 14, startNum: 67, endNum: 80 },
+    ],
+  },
 ];
 
 const cachedBanks: Record<string, Question[]> = {};
@@ -217,6 +273,15 @@ export function generateQuestionsForExam(examId: string): Question[] {
       break;
     case 'yeni-100-v2':
       questions = generateYeni100V2Bank();
+      break;
+    case 'dev-tarih-edebiyat':
+      questions = generateMegaTarihEdebiyatBank();
+      break;
+    case 'dev-sayisal':
+      questions = generateMegaSayisalBank();
+      break;
+    case 'dev-turkce-sosyal':
+      questions = generateMegaSozelBank();
       break;
     case 'ayt-deneme-1':
     case 'ayt-1':

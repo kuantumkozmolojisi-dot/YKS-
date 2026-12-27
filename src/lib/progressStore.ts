@@ -31,14 +31,14 @@ export interface BadgeDef {
 }
 
 export const BADGE_DEFS: BadgeDef[] = [
-  { id: 'ilk-kivilcim', title: 'İlk Kıvılcım', desc: 'İlk Tarih üniteni veya etkinliğini tamamla.', targetText: '10+ Akçe' },
-  { id: 'seyyah-adimi', title: 'Harita Seyyahı', desc: 'Seyyah yolculuğunda en az 3 durağı geç.', targetText: '3 Durak' },
+  { id: 'ilk-kivilcim', title: 'İlk Adım', desc: 'İlk Tarih üniteni veya etkinliğini tamamla.', targetText: '10+ BP' },
+  { id: 'seyyah-adimi', title: 'Zaman Yolcusu', desc: 'Zaman Seferi oyununda en az 3 durağı geç.', targetText: '3 Durak' },
   { id: 'kronoloji-ustasi', title: 'Kronoloji Ustası', desc: 'Kronoloji Arenasında en az 3 seri yap.', targetText: '3 Seri' },
-  { id: 'kavram-avcisi', title: 'Kavram Avcısı', desc: 'En az 10 kavram kartını öğrenildi işaretle.', targetText: '10 Kart' },
-  { id: 'kutuphane-bekcisi', title: 'Kütüphane Bekçisi', desc: 'Çalışma masasında toplam 30 dk odaklan.', targetText: '30 dk' },
-  { id: 'yazili-uzmani', title: 'Yazılı Uzmanı', desc: 'En az 3 yazılı prova senaryosunu bitir.', targetText: '3 Prova' },
-  { id: 'tarih-bilgesi', title: 'Tarih Bilgesi', desc: 'En az 250 Akçe biriktir.', targetText: '250 Akçe' },
-  { id: 'maratoncu', title: 'Odak Maratoncusu', desc: 'Günlük toplam 2 saat (120 dk) çalış.', targetText: '120 dk' },
+  { id: 'kavram-avcisi', title: 'Kavram Ustası', desc: 'En az 10 kavram kartını öğrenildi işaretle.', targetText: '10 Kart' },
+  { id: 'kutuphane-bekcisi', title: 'Okuma Masası', desc: 'Okuma masalarında toplam 30 dk odaklan.', targetText: '30 dk' },
+  { id: 'yazili-uzmani', title: 'Klasik Soru Ustası', desc: 'En az 3 klasik soru provasını bitir.', targetText: '3 Prova' },
+  { id: 'tarih-bilgesi', title: 'Derin Odak', desc: 'En az 250 Bilgi Puanı biriktir.', targetText: '250 BP' },
+  { id: 'maratoncu', title: 'Günlük Maraton', desc: 'Günlük toplam 2 saat (120 dk) çalış.', targetText: '120 dk' },
 ];
 
 const AKCE_KEY = 'yks_akce_points_v1';

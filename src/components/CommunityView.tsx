@@ -206,6 +206,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
           if (!error && Array.isArray(postRows)) {
             const mapped: CommunityPost[] = postRows.map((row: any) => ({
               id: row.id,
+              userId: row.user_id || undefined,
               authorName: row.author_name,
               authorTrack: row.author_track || 'SAY',
               category: row.category || 'Soru Paylaşımı',
@@ -219,6 +220,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
                 ? row.community_comments.map((c: any) => ({
                     id: c.id,
                     postId: c.post_id,
+                    userId: c.user_id || undefined,
                     authorName: c.author_name,
                     authorTrack: c.author_track || 'SAY',
                     body: c.body,
@@ -226,6 +228,31 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
                   }))
                 : [],
             }));
+            // Load authoritative per-user likes if community_post_likes table exists
+            try {
+              const { data: likeRows, error: likeErr } = await supabase
+                .from('community_post_likes')
+                .select('post_id, user_id');
+              if (!likeErr && Array.isArray(likeRows)) {
+                const counts: Record<string, number> = {};
+                const mine: Record<string, boolean> = {};
+                likeRows.forEach((lr: any) => {
+                  counts[lr.post_id] = (counts[lr.post_id] || 0) + 1;
+                  if (currentUser?.provider === 'supabase' && lr.user_id === currentUser.id) {
+                    mine[lr.post_id] = true;
+                  }
+                });
+                mapped.forEach((p) => {
+                  p.likes = counts[p.id] ?? p.likes;
+                });
+                if (currentUser?.provider === 'supabase') {
+                  setLikedIds(mine);
+                  localStorage.setItem(LIKES_KEY, JSON.stringify(mine));
+                }
+              }
+            } catch {
+              // fallback to post.likes when likes table is not applied yet
+            }
             setPosts(mapped);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
             setSyncNotice(null);
@@ -248,7 +275,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
     };
 
     loadPosts();
-  }, []);
+  }, [currentUser?.id]);
 
   const persistLocal = (next: CommunityPost[]) => {
     const clean = next.filter(isRealPost);
@@ -257,15 +284,17 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
   };
 
   const canManagePost = (post: CommunityPost) => {
-    if (ownedIds[post.id]) return true;
-    if (currentUser && post.authorName === currentUser.fullName) return true;
-    return false;
+    if (post.userId) {
+      return currentUser?.provider === 'supabase' && currentUser.id === post.userId;
+    }
+    return Boolean(ownedIds[post.id]);
   };
 
   const canDeleteComment = (comment: CommunityComment) => {
-    if (ownedIds[comment.id]) return true;
-    if (currentUser && comment.authorName === currentUser.fullName) return true;
-    return false;
+    if (comment.userId) {
+      return currentUser?.provider === 'supabase' && currentUser.id === comment.userId;
+    }
+    return Boolean(ownedIds[comment.id]);
   };
 
   const markOwned = (id: string) => {
@@ -307,8 +336,14 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
       comments: [],
     };
 
+    let cloudSaved = false;
     if (isSupabaseConfigured && supabase) {
+      if (currentUser?.provider !== 'supabase') {
+        showToast('Bulut paylaşımı için önce hesabınızla giriş yapmalısınız.');
+        return;
+      }
       const insertPayload: Record<string, any> = {
+        user_id: currentUser.id,
         author_name: newPost.authorName,
         author_track: newPost.authorTrack,
         category: newPost.category,
@@ -318,17 +353,18 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
         likes: 0,
         solved: false,
       };
-      if (currentUser?.provider === 'supabase') {
-        insertPayload.user_id = currentUser.id;
-      }
       const { data, error } = await supabase
         .from('community_posts')
         .insert([insertPayload])
         .select()
         .single();
-      if (!error && data?.id) {
-        newPost.id = data.id;
+      if (error || !data?.id) {
+        showToast('Paylaşım buluta kaydedilemedi. Lütfen bağlantıyı ve giriş durumunu kontrol edin.');
+        return;
       }
+      newPost.id = data.id;
+      newPost.userId = currentUser.id;
+      cloudSaved = true;
     }
 
     markOwned(newPost.id);
@@ -337,7 +373,11 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
     setNewTitle('');
     setNewBody('');
     setShowNewForm(false);
-    showToast('Paylaşımın topluluğa eklendi.');
+    showToast(
+      cloudSaved
+        ? 'Paylaşımın topluluğa eklendi.'
+        : 'Paylaşımın yerel olarak bu cihaza kaydedildi.'
+    );
   };
 
   const handleStartEdit = (post: CommunityPost) => {
@@ -351,6 +391,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
     const cleanBody = editBody.trim();
     if (!cleanTitle || !cleanBody) return;
 
+    const prevPosts = posts;
     const updated = posts.map((p) =>
       p.id === post.id
         ? { ...p, title: cleanTitle.slice(0, 140), body: cleanBody.slice(0, 1200) }
@@ -359,11 +400,16 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
     persistLocal(updated);
     setEditingPostId(null);
 
-    if (isSupabaseConfigured && supabase) {
-      await supabase
+    if (isSupabaseConfigured && supabase && !post.id.startsWith('post-')) {
+      const { error } = await supabase
         .from('community_posts')
         .update({ title: cleanTitle.slice(0, 140), body: cleanBody.slice(0, 1200) })
         .eq('id', post.id);
+      if (error) {
+        persistLocal(prevPosts);
+        showToast('Güncelleme kaydedilemedi; bu paylaşımı yalnızca sahibi düzenleyebilir.');
+        return;
+      }
     }
     showToast('Paylaşım güncellendi.');
   };
@@ -372,29 +418,69 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
     const alreadyLiked = !!likedIds[post.id];
     const nextLikes = Math.max(0, post.likes + (alreadyLiked ? -1 : 1));
     const nextLikedMap = { ...likedIds, [post.id]: !alreadyLiked };
+
+    if (isSupabaseConfigured && supabase && !post.id.startsWith('post-')) {
+      if (currentUser?.provider !== 'supabase') {
+        showToast('Beğeniyi kaydetmek için hesabınızla giriş yapın.');
+        return;
+      }
+      if (alreadyLiked) {
+        const { error } = await supabase
+          .from('community_post_likes')
+          .delete()
+          .eq('post_id', post.id)
+          .eq('user_id', currentUser.id);
+        if (error) {
+          showToast('Beğeni güncellenemedi (Supabase şemasında beğeni tablosu eksik olabilir).');
+          return;
+        }
+      } else {
+        const { error } = await supabase
+          .from('community_post_likes')
+          .insert([{ post_id: post.id, user_id: currentUser.id }]);
+        if (error) {
+          showToast('Beğeni güncellenemedi (Supabase şemasında beğeni tablosu eksik olabilir).');
+          return;
+        }
+      }
+    }
+
     setLikedIds(nextLikedMap);
     localStorage.setItem(LIKES_KEY, JSON.stringify(nextLikedMap));
-
     persistLocal(posts.map((p) => (p.id === post.id ? { ...p, likes: nextLikes } : p)));
-
-    if (isSupabaseConfigured && supabase) {
-      await supabase.from('community_posts').update({ likes: nextLikes }).eq('id', post.id);
-    }
   };
 
   const handleToggleSolved = async (post: CommunityPost) => {
+    if (!canManagePost(post)) {
+      showToast('Yalnızca paylaşım sahibi çözüldü durumunu değiştirebilir.');
+      return;
+    }
+    const prevPosts = posts;
     const nextSolved = !post.solved;
     persistLocal(posts.map((p) => (p.id === post.id ? { ...p, solved: nextSolved } : p)));
 
-    if (isSupabaseConfigured && supabase) {
-      await supabase.from('community_posts').update({ solved: nextSolved }).eq('id', post.id);
+    if (isSupabaseConfigured && supabase && !post.id.startsWith('post-')) {
+      const { error } = await supabase
+        .from('community_posts')
+        .update({ solved: nextSolved })
+        .eq('id', post.id);
+      if (error) {
+        persistLocal(prevPosts);
+        showToast('Durum buluta kaydedilemedi.');
+      }
     }
   };
 
   const handleDeletePost = async (postId: string) => {
+    const prevPosts = posts;
     persistLocal(posts.filter((p) => p.id !== postId));
-    if (isSupabaseConfigured && supabase) {
-      await supabase.from('community_posts').delete().eq('id', postId);
+    if (isSupabaseConfigured && supabase && !postId.startsWith('post-')) {
+      const { error } = await supabase.from('community_posts').delete().eq('id', postId);
+      if (error) {
+        persistLocal(prevPosts);
+        showToast('Paylaşım buluttan silinemedi.');
+        return;
+      }
     }
     showToast('Paylaşım kaldırıldı.');
   };
@@ -417,24 +503,30 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
       createdAt: new Date().toISOString(),
     };
 
-    if (isSupabaseConfigured && supabase) {
-      const commentPayload: Record<string, any> = {
-        post_id: post.id,
-        author_name: newComment.authorName,
-        author_track: newComment.authorTrack,
-        body: newComment.body,
-      };
-      if (currentUser?.provider === 'supabase') {
-        commentPayload.user_id = currentUser.id;
+    if (isSupabaseConfigured && supabase && !post.id.startsWith('post-')) {
+      if (currentUser?.provider !== 'supabase') {
+        showToast('Yorum göndermek için hesabınızla giriş yapmalısınız.');
+        return;
       }
       const { data, error } = await supabase
         .from('community_comments')
-        .insert([commentPayload])
+        .insert([
+          {
+            post_id: post.id,
+            user_id: currentUser.id,
+            author_name: newComment.authorName,
+            author_track: newComment.authorTrack,
+            body: newComment.body,
+          },
+        ])
         .select()
         .single();
-      if (!error && data?.id) {
-        newComment.id = data.id;
+      if (error || !data?.id) {
+        showToast('Yorum buluta kaydedilemedi. Lütfen tekrar deneyin.');
+        return;
       }
+      newComment.id = data.id;
+      newComment.userId = currentUser.id;
     }
 
     markOwned(newComment.id);
@@ -445,13 +537,19 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
   };
 
   const handleDeleteComment = async (postId: string, commentId: string) => {
+    const prevPosts = posts;
     persistLocal(
       posts.map((p) =>
         p.id === postId ? { ...p, comments: p.comments.filter((c) => c.id !== commentId) } : p
       )
     );
     if (isSupabaseConfigured && supabase && !commentId.startsWith('cmt-')) {
-      await supabase.from('community_comments').delete().eq('id', commentId);
+      const { error } = await supabase.from('community_comments').delete().eq('id', commentId);
+      if (error) {
+        persistLocal(prevPosts);
+        showToast('Yorum buluttan silinemedi (silme politikası için schema.sql güncellenmeli).');
+        return;
+      }
     }
     showToast('Yorum silindi.');
   };
@@ -928,13 +1026,15 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
                           <span className="tabular-nums">{post.comments.length} yorum</span>
                         </button>
 
-                        <button
-                          onClick={() => handleToggleSolved(post)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors"
-                        >
-                          <CheckCircle2 className="w-4 h-4" />
-                          {post.solved ? 'Çözülmedi Yap' : 'Çözüldü'}
-                        </button>
+                        {canEdit && (
+                          <button
+                            onClick={() => handleToggleSolved(post)}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                            {post.solved ? 'Çözülmedi Yap' : 'Çözüldü'}
+                          </button>
+                        )}
 
                         <button
                           onClick={() => handleCopyLink(post)}

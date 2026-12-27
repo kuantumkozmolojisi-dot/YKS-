@@ -68,14 +68,14 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-amber-700 dark:text-[#f5b951]">
-            Tarihî Yolculuk Oyunu · 9 Durak
+          <p className="text-xs font-medium text-amber-700 dark:text-[#f2bd63]">
+            Tarihî Rota Oyunu · 9 Durak
           </p>
           <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-white mt-0.5 flex items-center gap-2">
-            <Compass className="w-5 h-5 text-[#d99b38]" /> Seyyah Rotası
+            <Compass className="w-5 h-5 text-[#d99b38]" /> Zaman Seferi
           </h2>
           <p className="text-sm text-stone-600 dark:text-slate-400 mt-1">
-            Ötüken&apos;den Ankara&apos;ya 9 tarihi durağı ziyaret et, soruları çözerek Akçe ve rozet kazan.
+            Ötüken&apos;den Ankara&apos;ya 9 tarihi durağı ziyaret et, soruları çözerek Bilgi Puanı ve rozet kazan.
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">
@@ -125,25 +125,25 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
       </div>
 
       {allCleared && (
-        <div className="rounded-xl border border-[#d99b38]/50 bg-[#d99b38]/10 p-4 flex items-center gap-3 text-sm text-stone-900 dark:text-[#f5b951]">
+        <div className="rounded-xl border border-[#d99b38]/50 bg-[#d99b38]/10 p-4 flex items-center gap-3 text-sm text-stone-900 dark:text-[#f2bd63]">
           <Trophy className="w-5 h-5 shrink-0" />
-          <span>Tebrikler Seyyah! 9 tarihi durağın tamamını tamamladın ve Harita Seyyahı rozetini açtın.</span>
+          <span>Tebrikler! 9 tarihi durağın tamamını tamamladın ve Zaman Yolcusu rozetini açtın.</span>
         </div>
       )}
 
       {/* Active Stop Card */}
       <article className="surface-card rounded-2xl p-6 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 dark:border-[#1f293b] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 dark:border-[#202938] pb-4">
           <div>
-            <p className="text-xs text-amber-700 dark:text-[#f5b951] font-medium">
+            <p className="text-xs text-amber-700 dark:text-[#f2bd63] font-medium">
               Durak {stop.order} · {stop.era}
             </p>
             <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-white mt-0.5">
               {stop.city}
             </h3>
           </div>
-          <span className="font-mono text-xs font-bold text-amber-700 dark:text-[#f5b951] tabular-nums">
-            +{stop.rewardAkce} Akçe {isCleared ? '· Alındı' : ''}
+          <span className="font-mono text-xs font-bold text-amber-700 dark:text-[#f2bd63] tabular-nums">
+            +{stop.rewardAkce} BP {isCleared ? '· Alındı' : ''}
           </span>
         </div>
 

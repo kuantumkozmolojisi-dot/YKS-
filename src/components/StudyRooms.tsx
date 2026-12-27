@@ -556,11 +556,11 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
         <div className="absolute inset-0 bg-gradient-to-t from-[#090c12] via-[#090c12]/70 to-[#090c12]/30" />
         <div className="relative z-10 w-full p-6 sm:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-xs font-medium text-[#f5b951]">
-              YPT Tarzı Kütüphane · 4 Kişilik Masalar · Özel Çalışma Grupları · Sıfır Bot
+            <p className="text-xs font-medium text-[#f2bd63]">
+              Okuma Masaları · 4 Kişilik Masalar · Odak Grupları
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Sanal Kütüphane &amp; Gruplar
+              Ortak Kütüphane
             </h1>
             <p className="text-sm text-slate-200/90 leading-relaxed">
               Boş bir masaya otur, dersini seç ve çalışmaya başla. Başlattığın anda masandaki öğrenci figürü ve okuma lamban odadaki herkeste canlı olarak yanar.

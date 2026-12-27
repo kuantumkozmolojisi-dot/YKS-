@@ -1,23 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Dashboard } from './components/Dashboard';
-import { ExamList } from './components/ExamList';
-import { CommunityView } from './components/CommunityView';
-import { TestArea } from './components/TestArea';
-import { ResultView } from './components/ResultView';
-import { AICoach } from './components/AICoach';
-import { SettingsView } from './components/SettingsView';
-import { TarihStudio } from './components/TarihStudio';
-import { LiveArena } from './components/LiveArena';
-import { StudyRooms } from './components/StudyRooms';
-import { AuthModal } from './components/AuthModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { Megaphone } from 'lucide-react';
-import { AdminPanel } from './components/AdminPanel';
 import { getSavedAnnouncement } from './lib/progressStore';
 import { DifficultyMode, Exam, ExamResult } from './data/yksData';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { AuthUser, getInitialSessionUser, logoutDirect } from './lib/auth';
+
+const ExamList = React.lazy(() => import('./components/ExamList').then((m) => ({ default: m.ExamList })));
+const CommunityView = React.lazy(() => import('./components/CommunityView').then((m) => ({ default: m.CommunityView })));
+const TestArea = React.lazy(() => import('./components/TestArea').then((m) => ({ default: m.TestArea })));
+const ResultView = React.lazy(() => import('./components/ResultView').then((m) => ({ default: m.ResultView })));
+const AICoach = React.lazy(() => import('./components/AICoach').then((m) => ({ default: m.AICoach })));
+const SettingsView = React.lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
+const TarihStudio = React.lazy(() => import('./components/TarihStudio').then((m) => ({ default: m.TarihStudio })));
+const LiveArena = React.lazy(() => import('./components/LiveArena').then((m) => ({ default: m.LiveArena })));
+const StudyRooms = React.lazy(() => import('./components/StudyRooms').then((m) => ({ default: m.StudyRooms })));
+const AuthModal = React.lazy(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
+const AdminPanel = React.lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 
 export default function App() {
   const [activeTab, setActiveTab] = useState(() => {
@@ -152,6 +153,15 @@ export default function App() {
   const handleLogout = async () => {
     await logoutDirect();
     setCurrentUser(null);
+    setCurrentResult(null);
+    setSavedResults([]);
+    try {
+      localStorage.removeItem('yks_master_results');
+      localStorage.removeItem('yks_master_community_likes_v1');
+      localStorage.removeItem('yks_master_owned_posts_v1');
+    } catch {
+      // ignore storage errors
+    }
   };
 
   return (
@@ -178,6 +188,13 @@ export default function App() {
       )}
 
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+        <Suspense
+          fallback={
+            <div className="py-24 text-center text-sm text-stone-500 dark:text-slate-400">
+              Modül yükleniyor...
+            </div>
+          }
+        >
         {activeExam ? (
           <TestArea
             exam={activeExam}
@@ -260,15 +277,29 @@ export default function App() {
             )}
           </>
         )}
+        </Suspense>
       </main>
 
       {showAuthModal && (
-        <AuthModal
-          currentUser={currentUser}
-          onClose={() => setShowAuthModal(false)}
-          onAuthSuccess={(user) => setCurrentUser(user)}
-          onLogout={handleLogout}
-        />
+        <Suspense fallback={null}>
+          <AuthModal
+            currentUser={currentUser}
+            onClose={() => setShowAuthModal(false)}
+            onAuthSuccess={(user) => {
+              if (currentUser && currentUser.id !== user.id) {
+                setSavedResults([]);
+                setCurrentResult(null);
+                try {
+                  localStorage.removeItem('yks_master_results');
+                } catch {
+                  // ignore storage errors
+                }
+              }
+              setCurrentUser(user);
+            }}
+            onLogout={handleLogout}
+          />
+        </Suspense>
       )}
 
       {!activeExam && (

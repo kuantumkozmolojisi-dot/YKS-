@@ -86,6 +86,7 @@ export interface StudyGoal {
 export interface CommunityComment {
   id: string;
   postId: string;
+  userId?: string;
   authorName: string;
   authorTrack: string;
   body: string;
@@ -94,6 +95,7 @@ export interface CommunityComment {
 
 export interface CommunityPost {
   id: string;
+  userId?: string;
   authorName: string;
   authorTrack: 'SAY' | 'EA' | 'SÖZ' | 'DİL';
   category:

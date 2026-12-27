@@ -4,6 +4,7 @@ interface VercelReq {
   method?: string;
   body?: {
     message?: unknown;
+    history?: unknown;
     contextType?: unknown;
     questionData?: {
       subject?: unknown;
@@ -78,6 +79,26 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       );
     } else if (contextType === 'study_plan') {
       prompt = `Öğrencinin durumu: ${message.slice(0, 1500)}. Bu duruma uygun haftalık bir YKS çalışma planı ve net artırma önerisi hazırla.`;
+    } else if (Array.isArray(body.history) && body.history.length > 0 && message) {
+      const recentTurns = body.history
+        .filter(
+          (item): item is { role: string; content: string } =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            typeof (item as { role?: unknown }).role === 'string' &&
+            typeof (item as { content?: unknown }).content === 'string' &&
+            ((item as { role: string }).role === 'user' ||
+              (item as { role: string }).role === 'assistant')
+        )
+        .slice(-10)
+        .map((t) => `${t.role === 'user' ? 'Öğrenci' : 'Koç'}: ${t.content.trim().slice(0, 800)}`)
+        .join('\n\n');
+      if (recentTurns) {
+        prompt = `Önceki sohbet bağlamı:\n${recentTurns}\n\nÖğrencinin yeni mesajı:\n${message.slice(0, 1200)}`.slice(
+          0,
+          MAX_PROMPT_LENGTH
+        );
+      }
     }
 
     if (!prompt) {

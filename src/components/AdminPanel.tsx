@@ -51,8 +51,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const configuredAdminEmail = String(import.meta.env.VITE_ADMIN_EMAIL || '').trim().toLowerCase();
   const hasRemoteAdminGate = configuredAdminEmail.length > 0;
   const isAuthorizedRemoteAdmin =
-    !hasRemoteAdminGate ||
-    (currentUser?.email?.toLowerCase() === configuredAdminEmail);
+    hasRemoteAdminGate &&
+    currentUser?.provider === 'supabase' &&
+    Boolean(currentUser?.email) &&
+    currentUser.email.toLowerCase() === configuredAdminEmail;
 
   const [announcementInput, setAnnouncementInput] = useState(() => getSavedAnnouncement());
   const [notice, setNotice] = useState<string | null>(null);
@@ -166,7 +168,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           Yönetim Erişimi Kısıtlı
         </h2>
         <p className="text-sm text-stone-600 dark:text-slate-400 leading-relaxed">
-          Bu ortamda yönetici e-posta doğrulaması etkin. Lütfen yetkili yönetici hesabıyla giriş yapın.
+          {hasRemoteAdminGate
+            ? 'Bu panele yalnızca yetkili yönetici hesabıyla giriş yapan kullanıcılar erişebilir.'
+            : 'Yönetici doğrulaması henüz yapılandırılmamış. Güvenlik nedeniyle panel kapalıdır; ortam değişkenlerinde VITE_ADMIN_EMAIL tanımlanmalıdır.'}
         </p>
       </div>
     );
@@ -223,7 +227,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </p>
         </div>
         <div className="p-4">
-          <p className="text-xs text-stone-500 dark:text-slate-400">Akçe / Rozet / Bugün</p>
+          <p className="text-xs text-stone-500 dark:text-slate-400">BP / Rozet / Bugün</p>
           <p className="font-mono text-sm font-bold text-amber-700 dark:text-[#f5b951] tabular-nums mt-2">
             {getAkce()} · {getUnlockedBadges().length} · {formatShortDuration(getTodayTotalSeconds())}
           </p>
@@ -339,10 +343,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           Supabase: {isSupabaseConfigured ? 'Bağlantı yapılandırıldı' : 'Yerel modda'}
         </span>
         <span>
-          Yönetici koruması:{' '}
-          {hasRemoteAdminGate
-            ? 'VITE_ADMIN_EMAIL ile kısıtlandı'
-            : 'Açık yerel yönetim (Vercel’de VITE_ADMIN_EMAIL tanımlayabilirsin)'}
+          Yönetici koruması: VITE_ADMIN_EMAIL ve Supabase oturumu ile kısıtlandı
         </span>
       </div>
     </div>

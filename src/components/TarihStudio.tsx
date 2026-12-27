@@ -191,38 +191,38 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
   };
 
   const tabs: { id: StudioTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'units', label: 'Üniteler & Notlar', icon: BookOpen },
+    { id: 'units', label: 'Üniteler & Özet', icon: BookOpen },
     { id: 'glossary', label: 'Kavram Sözlüğü', icon: Search },
-    { id: 'chronology', label: 'Kronoloji Arenası', icon: Clock },
+    { id: 'chronology', label: 'Kronoloji', icon: Clock },
     { id: 'atlas', label: 'Harita Atlası', icon: Compass },
-    { id: 'seyyah', label: 'Seyyah Oyunu', icon: MapIcon },
-    { id: 'written', label: 'Yazılı Provaları', icon: FileText },
-    { id: 'games', label: 'Kartlar & Oyunlar', icon: Gamepad2 },
-    { id: 'notebook', label: 'Hata & Çizimli Defter', icon: NotebookPen },
+    { id: 'seyyah', label: 'Zaman Seferi', icon: MapIcon },
+    { id: 'written', label: 'Klasik Provalar', icon: FileText },
+    { id: 'games', label: 'Kartlar & Oyun', icon: Gamepad2 },
+    { id: 'notebook', label: 'Yanlış & Eskiz', icon: NotebookPen },
   ];
 
   return (
     <div className="space-y-8 pb-12">
       {/* Editorial Hero Banner */}
-      <section className="relative rounded-2xl overflow-hidden bg-slate-950 min-h-[220px] flex items-end">
+      <section className="relative rounded-2xl overflow-hidden bg-[#0b0e14] border border-[#202938] min-h-[210px] flex items-end">
         <img
           src="/src/assets/images/tarih_studio_hero_1798361285969.jpg"
-          alt="Tarih arşivi çalışma masası"
+          alt="Tarih çalışma alanı"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover opacity-70"
+          className="absolute inset-0 w-full h-full object-cover opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/70 to-[#0b0e14]/25" />
 
         <div className="relative z-10 w-full p-6 sm:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <p className="text-xs font-medium text-slate-300">
-              TYT &amp; AYT Tarih · Görsel notlar, atlas, kronoloji ve hata defteri
+            <p className="text-xs font-medium text-[#f2bd63]">
+              TYT &amp; AYT Tarih · Özetler, Harita, Zaman Seferi ve Yanlış Defteri
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-[-0.025em] leading-tight text-balance">
-              Tarih Atölyesi
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#f7f4ee] tracking-[-0.025em] leading-tight text-balance">
+              Tarih Çalışma Alanı
             </h1>
             <p className="text-sm text-slate-200/90 leading-relaxed">
-              Ünite özetlerinden kazandıran tablolara, etkileşimli tarih haritasından kronoloji sıralama oyununa ve gerçek deneme hatalarını toplayan deftere kadar eksiksiz çalışma merkezi.
+              Ünite özetlerinden sınav özet matrislerine, etkileşimli tarih haritasından kronoloji sıralama oyununa ve gerçek deneme hatalarını toplayan deftere kadar eksiksiz çalışma merkezi.
             </p>
           </div>
 
@@ -246,11 +246,11 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-xs text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
-            <Coins className="w-3.5 h-3.5 text-[#d99b38]" /> Akçe Puanı
+          <p className="text-xs text-stone-500 dark:text-[#8f99aa] inline-flex items-center gap-1">
+            <Coins className="w-3.5 h-3.5 text-[#d99b38]" /> Bilgi Puanı
           </p>
-          <p className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-            {akce}
+          <p className="font-display text-2xl font-bold text-stone-900 dark:text-[#f4f1ea] mt-1 tabular-nums">
+            {akce} BP
           </p>
         </div>
         <div className="p-4 sm:p-5">
@@ -381,19 +381,19 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/25 border border-blue-200/80 dark:border-blue-900/60">
-                  <p className="text-xs font-bold text-blue-900 dark:text-blue-300">
-                    ÖSYM Kritik Notu
+                <div className="p-4 rounded-xl surface-inset">
+                  <p className="text-xs font-bold text-stone-900 dark:text-[#f2bd63]">
+                    Sınav Kritik Notu
                   </p>
-                  <p className="text-xs text-blue-900/85 dark:text-blue-200/90 mt-1 leading-relaxed">
+                  <p className="text-xs text-stone-700 dark:text-[#cfd5df] mt-1 leading-relaxed">
                     {activeUnit.osymNote}
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/60">
-                  <p className="text-xs font-bold text-amber-900 dark:text-amber-300">
-                    Soru Çözüm İpucu
+                <div className="p-4 rounded-xl surface-inset">
+                  <p className="text-xs font-bold text-stone-900 dark:text-[#f2bd63]">
+                    Çözüm Stratejisi
                   </p>
-                  <p className="text-xs text-amber-900/85 dark:text-amber-200/90 mt-1 leading-relaxed">
+                  <p className="text-xs text-stone-700 dark:text-[#cfd5df] mt-1 leading-relaxed">
                     {activeUnit.examTip}
                   </p>
                 </div>
@@ -401,9 +401,9 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
 
               {/* Unit Mini Reinforcement Activities (Doğru / Yanlış) */}
               {(UNIT_MINI_CHECKS[activeUnit.id] || []).length > 0 && (
-                <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
-                  <p className="text-xs font-bold text-stone-900 dark:text-[#f5b951]">
-                    Hızlı Pekiştirme Etkinliği (Doğru / Yanlış · +5 Akçe)
+                <div className="pt-4 border-t border-stone-200 dark:border-[#202938] space-y-3">
+                  <p className="text-xs font-bold text-stone-900 dark:text-[#f2bd63]">
+                    Hızlı Kontrol (Doğru / Yanlış · +5 BP)
                   </p>
                   {(UNIT_MINI_CHECKS[activeUnit.id] || []).map((mc, idx) => {
                     const key = `${activeUnit.id}-${idx}`;
@@ -493,8 +493,8 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
           <section className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-                  Kazandıran Karşılaştırma Tabloları
+                <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-[#f4f1ea]">
+                  Sınav Özet Matrisleri
                 </h2>
                 <p className="text-sm text-stone-600 dark:text-slate-400 mt-1">
                   Savaşlar, antlaşmalar, ilkler, padişahlar, isyanlar, Divan ve Atatürk&apos;ün sözleri tek bakışta.

@@ -1092,8 +1092,10 @@ function makeAytMathQuestion(idx: number, qNum: number): Question {
     [5, 12, 13],
     [8, 15, 17],
     [7, 24, 25],
+    [20, 21, 29],
   ];
-  const [a, b, c] = triples[idx % triples.length];
+  const tripleIndex = Math.floor(idx / 8) % triples.length;
+  const [a, b, c] = triples[tripleIndex];
   const ans = `${2 * a * b}/${c * c}`;
   const { options, correctAnswer } = buildShuffledOptions(
     ans,

@@ -40,7 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'exams', label: 'Denemeler', icon: BookOpen },
     { id: 'tarih-studio', label: 'Tarih', icon: Landmark },
     { id: 'duels', label: 'Düello', icon: Swords },
-    { id: 'rooms', label: 'Odalar', icon: Clock },
+    { id: 'rooms', label: 'Kütüphane', icon: Clock },
     { id: 'community', label: 'Topluluk', icon: Users },
   ];
 
