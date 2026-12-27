@@ -1,0 +1,166 @@
+import { Exam, FormulaItem, Question } from './types';
+import { generateAyt300Bank, generateAytStandard80 } from './aytBank';
+import { generateTyt500Bank, generateTytStandard120 } from './tytBank';
+
+export type {
+  Difficulty,
+  DifficultyMode,
+  Question,
+  Exam,
+  ExamResult,
+  StudyGoal,
+  CommunityPost,
+  CommunityComment,
+  FormulaItem,
+} from './types';
+export { applyDifficultyMode, DIFFICULTY_RANK } from './types';
+
+export const EXAMS: Exam[] = [
+  {
+    id: 'tyt-deneme-1',
+    title: 'TYT Deneme Sınavı #1 (ÖSYM Tam Format)',
+    shortTitle: 'TYT Deneme #1',
+    type: 'TYT',
+    kind: 'exam',
+    track: 'Genel',
+    durationMinutes: 165,
+    totalQuestions: 120,
+    description:
+      'Türkçe (40), Sosyal Bilgiler (20), Temel Matematik (40) ve Fen Bilimleri (20) bölümlerinden oluşan gerçek süreli TYT deneme sınavı. Kolay-Orta-Zor sıralanabilir.',
+    sections: [
+      { name: 'Türkçe', questionCount: 40, startNum: 1, endNum: 40 },
+      { name: 'Sosyal Bilgiler', questionCount: 20, startNum: 41, endNum: 60 },
+      { name: 'Temel Matematik', questionCount: 40, startNum: 61, endNum: 100 },
+      { name: 'Fen Bilimleri', questionCount: 20, startNum: 101, endNum: 120 },
+    ],
+  },
+  {
+    id: 'ayt-deneme-1',
+    title: 'AYT Sayısal Deneme Sınavı #1 (ÖSYM Tam Format)',
+    shortTitle: 'AYT Deneme #1',
+    type: 'AYT',
+    kind: 'exam',
+    track: 'Sayısal',
+    durationMinutes: 180,
+    totalQuestions: 80,
+    description:
+      'Matematik (40), Fizik (14), Kimya (13) ve Biyoloji (13) derslerinden oluşan gerçek süreli AYT Sayısal deneme sınavı. Çözümlü ve zorluk filtreli.',
+    sections: [
+      { name: 'Matematik', questionCount: 40, startNum: 1, endNum: 40 },
+      { name: 'Fizik', questionCount: 14, startNum: 41, endNum: 54 },
+      { name: 'Kimya', questionCount: 13, startNum: 55, endNum: 67 },
+      { name: 'Biyoloji', questionCount: 13, startNum: 68, endNum: 80 },
+    ],
+  },
+  {
+    id: 'tyt-500',
+    title: 'TYT 500 Soruluk Mega Soru Bankası',
+    shortTitle: 'TYT 500 Banka',
+    type: 'TYT',
+    kind: 'bank',
+    track: 'Genel',
+    durationMinutes: 450,
+    totalQuestions: 500,
+    description:
+      'Türkçe, Tarih, Coğrafya, Felsefe, Din Kültürü, Matematik, Fizik, Kimya ve Biyoloji derslerinin tamamını kapsayan 500 soruluk TYT pratik havuzu.',
+    sections: [
+      { name: 'Türkçe', questionCount: 100, startNum: 1, endNum: 100 },
+      { name: 'Tarih', questionCount: 60, startNum: 101, endNum: 160 },
+      { name: 'Coğrafya', questionCount: 60, startNum: 161, endNum: 220 },
+      { name: 'Felsefe', questionCount: 40, startNum: 221, endNum: 260 },
+      { name: 'Din Kültürü', questionCount: 40, startNum: 261, endNum: 300 },
+      { name: 'Matematik', questionCount: 100, startNum: 301, endNum: 400 },
+      { name: 'Fizik', questionCount: 40, startNum: 401, endNum: 440 },
+      { name: 'Kimya', questionCount: 30, startNum: 441, endNum: 470 },
+      { name: 'Biyoloji', questionCount: 30, startNum: 471, endNum: 500 },
+    ],
+  },
+  {
+    id: 'ayt-300',
+    title: 'AYT 300 Soruluk Mega Banka (Edebiyat, Tarih, Mat & Fen)',
+    shortTitle: 'AYT 300 Banka',
+    type: 'AYT',
+    kind: 'bank',
+    track: 'EA / Sözel / Sayısal',
+    durationMinutes: 360,
+    totalQuestions: 300,
+    description:
+      'AYT Edebiyat (60), AYT Tarih (45), AYT Coğrafya (30), AYT Felsefe Grubu (25), AYT Matematik (65), AYT Fizik (25), AYT Kimya (25) ve AYT Biyoloji (25) olmak üzere 300 yeni soru.',
+    sections: [
+      { name: 'AYT Edebiyat', questionCount: 60, startNum: 1, endNum: 60 },
+      { name: 'AYT Tarih', questionCount: 45, startNum: 61, endNum: 105 },
+      { name: 'AYT Coğrafya', questionCount: 30, startNum: 106, endNum: 135 },
+      { name: 'AYT Felsefe Grubu', questionCount: 25, startNum: 136, endNum: 160 },
+      { name: 'AYT Matematik', questionCount: 65, startNum: 161, endNum: 225 },
+      { name: 'AYT Fizik', questionCount: 25, startNum: 226, endNum: 250 },
+      { name: 'AYT Kimya', questionCount: 25, startNum: 251, endNum: 275 },
+      { name: 'AYT Biyoloji', questionCount: 25, startNum: 276, endNum: 300 },
+    ],
+  },
+];
+
+const cachedBanks: Record<string, Question[]> = {};
+
+export function generateQuestionsForExam(examId: string): Question[] {
+  if (cachedBanks[examId]) return cachedBanks[examId];
+
+  let questions: Question[];
+  switch (examId) {
+    case 'tyt-deneme-1':
+      questions = generateTytStandard120();
+      break;
+    case 'tyt-500':
+      questions = generateTyt500Bank();
+      break;
+    case 'ayt-300':
+      questions = generateAyt300Bank();
+      break;
+    case 'ayt-deneme-1':
+    case 'ayt-1':
+    default:
+      questions = generateAytStandard80();
+      break;
+  }
+
+  cachedBanks[examId] = questions;
+  return questions;
+}
+
+export const FORMULAS: FormulaItem[] = [
+  {
+    subject: 'Matematik',
+    title: 'Limit, Türev, İntegral ve Logaritma',
+    content:
+      'lim(x→0) sin(ax)/sin(bx) = a/b\n(f(g(x)))\' = f\'(g(x)) · g\'(x)\n∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C\nlog_b(x·y) = log_b(x) + log_b(y)\nsin(2x) = 2·sin(x)·cos(x)',
+  },
+  {
+    subject: 'Geometri',
+    title: 'Çokgenler ve Çember',
+    content:
+      'Düzgün n-gen iç açısı = 180° − 360°/n\nÜçgen alanı = (taban · yükseklik) / 2\nPisagor: a² + b² = c²\nDaire alanı = π·r²',
+  },
+  {
+    subject: 'Fizik',
+    title: 'Mekanik, Dalga ve Elektromanyetizma',
+    content:
+      'F_m = m·v²/r = m·ω²·r\nε = B·v·L   |   r = (m·v)/(q·B)\nΔx = (L·λ)/(d·n)   |   T_yay = 2π·√(m/k)\nE_k(max) = h·f − E₀',
+  },
+  {
+    subject: 'Kimya',
+    title: 'Gazlar, Denge, pH ve Elektrokimya',
+    content:
+      'P·V = n·R·T   |   pH + pOH = 14 (25 °C)\nKc = [Ürünler]^a / [Girenler]^b\nE°_pil = E°_katot − E°_anot\nQ = m·c·ΔT',
+  },
+  {
+    subject: 'Biyoloji',
+    title: 'Protein Sentezi ve Fizyoloji',
+    content:
+      'Başlangıç kodonu: AUG (Metiyonin)\nDurdurma kodonları: UAA, UAG, UGA\nFotosentez: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂\nAktif taşıma: Az → Çok (ATP harcanır)',
+  },
+  {
+    subject: 'Edebiyat',
+    title: 'Dönemler ve İlkler Özeti',
+    content:
+      'İlk yerli roman: Taaşşuk-ı Talat ve Fitnat\nİlk edebi roman: İntibah\nİlk realist roman: Araba Sevdası\nİlk psikolojik roman: Eylül\nİlk köy romanı: Karabibik',
+  },
+];

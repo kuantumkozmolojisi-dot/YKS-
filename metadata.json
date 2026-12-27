@@ -1,0 +1,6 @@
+{
+  "name": "YKS Master PWA",
+  "description": "Vercel uyumlu, özgün TYT ve AYT deneme sınavları, devasa soru alanı, detaylı çözümler, net hesaplama ve Gemini destekli yapay zeka koçluk platformu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
