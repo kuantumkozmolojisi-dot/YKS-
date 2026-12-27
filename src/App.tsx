@@ -7,6 +7,9 @@ import { TestArea } from './components/TestArea';
 import { ResultView } from './components/ResultView';
 import { AICoach } from './components/AICoach';
 import { SettingsView } from './components/SettingsView';
+import { TarihStudio } from './components/TarihStudio';
+import { LiveArena } from './components/LiveArena';
+import { StudyRooms } from './components/StudyRooms';
 import { AuthModal } from './components/AuthModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { DifficultyMode, Exam, ExamResult } from './data/yksData';
@@ -24,9 +27,9 @@ export default function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('yks_theme') === 'dark';
+      return localStorage.getItem('yks_theme') !== 'light';
     } catch {
-      return false;
+      return true;
     }
   });
 
@@ -137,7 +140,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] text-slate-900 dark:bg-[#0a0e16] dark:text-slate-100 flex flex-col selection:bg-blue-700 selection:text-white">
+    <div className="min-h-screen bg-[#f8f6f1] text-stone-900 dark:bg-[#090c12] dark:text-[#f4f6fa] flex flex-col selection:bg-[#d99b38] selection:text-[#090c12]">
       <Navbar
         activeTab={activeTab}
         setActiveTab={(tab) => {
@@ -184,6 +187,18 @@ export default function App() {
             {activeTab === 'exams' && (
               <ExamList startExam={handleStartExam} savedResults={savedResults} />
             )}
+            {activeTab === 'tarih-studio' && (
+              <TarihStudio
+                savedResults={savedResults}
+                onAskAIAboutQuestion={(q) => {
+                  setAiQuestionContext(q);
+                  setActiveTab('ai-coach');
+                }}
+                onGoToHistoryExams={() => setActiveTab('exams')}
+              />
+            )}
+            {activeTab === 'duels' && <LiveArena currentUser={currentUser} />}
+            {activeTab === 'rooms' && <StudyRooms currentUser={currentUser} />}
             {activeTab === 'community' && <CommunityView currentUser={currentUser} />}
             {activeTab === 'results' &&
               (savedResults.length > 0 ? (
@@ -229,32 +244,32 @@ export default function App() {
       )}
 
       {!activeExam && (
-        <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#0a0e16]/80 mt-6">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <footer className="border-t border-stone-200/80 dark:border-[#1f293b] bg-[#f3f0e8]/60 dark:bg-[#0c1018]/80 mt-6">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 dark:text-slate-400">
             <div className="flex items-center gap-2">
-              <span className="font-display font-bold text-slate-800 dark:text-slate-200">
+              <span className="font-display font-bold text-stone-900 dark:text-slate-100">
                 YKS Master
               </span>
               <span aria-hidden="true">·</span>
-              <span>TYT &amp; AYT Deneme ve Çalışma Platformu</span>
+              <span>TYT &amp; AYT Deneme, Tarih Atölyesi ve Canlı Çalışma Platformu</span>
             </div>
-            <div className="flex items-center gap-5">
-              <button
-                onClick={() => setActiveTab('exams')}
-                className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
-              >
+            <div className="flex flex-wrap items-center gap-5">
+              <button onClick={() => setActiveTab('exams')} className="hover:text-stone-900 dark:hover:text-white transition-colors">
                 Denemeler
               </button>
-              <button
-                onClick={() => setActiveTab('community')}
-                className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
-              >
+              <button onClick={() => setActiveTab('tarih-studio')} className="hover:text-stone-900 dark:hover:text-white transition-colors">
+                Tarih
+              </button>
+              <button onClick={() => setActiveTab('duels')} className="hover:text-stone-900 dark:hover:text-white transition-colors">
+                Düello
+              </button>
+              <button onClick={() => setActiveTab('rooms')} className="hover:text-stone-900 dark:hover:text-white transition-colors">
+                Odalar
+              </button>
+              <button onClick={() => setActiveTab('community')} className="hover:text-stone-900 dark:hover:text-white transition-colors">
                 Topluluk
               </button>
-              <button
-                onClick={() => setActiveTab('settings')}
-                className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
-              >
+              <button onClick={() => setActiveTab('settings')} className="hover:text-stone-900 dark:hover:text-white transition-colors">
                 Ayarlar
               </button>
             </div>

@@ -418,6 +418,88 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </section>
 
+      {/* Flagship Studio Showcase (Tarih · Canlı Düello · Çalışma Odaları) */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <button
+          onClick={() => setActiveTab('tarih-studio')}
+          className="group surface-card surface-card-hover rounded-2xl overflow-hidden text-left flex flex-col"
+        >
+          <div className="relative h-36 bg-[#090c12] overflow-hidden">
+            <img
+              src="/src/assets/images/tarih_studio_hero_1798361285969.jpg"
+              alt="Tarih Atölyesi arşiv masası"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover opacity-80 group-hover:scale-[1.03] transition-transform duration-300"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#090c12]/90 via-[#090c12]/30 to-transparent" />
+            <span className="absolute bottom-3 left-4 text-[11px] font-medium text-[#f5b951]">
+              8 Ünite · 8 Tablo · Atlas · Kelime Avı
+            </span>
+          </div>
+          <div className="p-5 space-y-1.5 flex-1">
+            <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white">
+              Tarih Atölyesi
+            </h2>
+            <p className="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
+              Padişahlar, ilkler, isyanlar, etkileşimli harita, kronoloji arenası, kelime avı ve hata defteri.
+            </p>
+          </div>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('duels')}
+          className="group surface-card surface-card-hover rounded-2xl overflow-hidden text-left flex flex-col"
+        >
+          <div className="relative h-36 bg-[#090c12] overflow-hidden">
+            <img
+              src="/src/assets/images/arena_duel_banner_1798369641648.jpg"
+              alt="1v1 canlı düello arenası"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover opacity-80 group-hover:scale-[1.03] transition-transform duration-300"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#090c12]/90 via-[#090c12]/30 to-transparent" />
+            <span className="absolute bottom-3 left-4 text-[11px] font-medium text-[#f5b951]">
+              Gerçek Zamanlı · Oda Kodlu · Sıfır Bot
+            </span>
+          </div>
+          <div className="p-5 space-y-1.5 flex-1">
+            <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white">
+              1v1 Canlı Düello
+            </h2>
+            <p className="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
+              Arkadaşınla eşzamanlı soru kapışması yap ya da tek başına hız pratiğiyle sıralamada yüksel.
+            </p>
+          </div>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('rooms')}
+          className="group surface-card surface-card-hover rounded-2xl overflow-hidden text-left flex flex-col"
+        >
+          <div className="relative h-36 bg-[#090c12] overflow-hidden">
+            <img
+              src="/src/assets/images/study_room_library_1798369642331.jpg"
+              alt="Ortak Pomodoro çalışma odaları"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover opacity-80 group-hover:scale-[1.03] transition-transform duration-300"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#090c12]/90 via-[#090c12]/30 to-transparent" />
+            <span className="absolute bottom-3 left-4 text-[11px] font-medium text-[#f5b951]">
+              Ortak Pomodoro · Canlı Katılımcı
+            </span>
+          </div>
+          <div className="p-5 space-y-1.5 flex-1">
+            <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white">
+              Sessiz Çalışma Odaları
+            </h2>
+            <p className="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
+              Alanlara ayrılmış odak odalarında diğer öğrencilerle senkron sayaçla çalış.
+            </p>
+          </div>
+        </button>
+      </section>
+
+
       {/* Main Content Grid */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
         {/* Left 8-col Primary Stage */}

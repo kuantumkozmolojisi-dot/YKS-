@@ -1,24 +1,33 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>YKS Master PWA - Özgün TYT & AYT Deneme ve Koçluk Platformu</title>
-    <meta name="description" content="Vercel ve Supabase uyumlu, özgün TYT ve AYT deneme sınavları, öğrenci topluluğu, zorluk sıralaması ve kendi Gemini API anahtarınızla çalışan koçluk platformu." />
-    <meta property="og:title" content="YKS Master PWA - Özgün TYT & AYT Deneme ve Koçluk Platformu" />
-    <meta property="og:description" content="Vercel ve Supabase uyumlu, özgün TYT ve AYT deneme sınavları, öğrenci topluluğu, zorluk sıralaması ve kendi Gemini API anahtarınızla çalışan koçluk platformu." />
+    <title>YKS Master PWA - Özgün TYT & AYT Deneme ve Tarih Platformu</title>
+    <meta name="description" content="Vercel ve Supabase uyumlu, özgün TYT ve AYT deneme sınavları, gelişmiş Tarih Atölyesi, 1v1 canlı düello, ortak Pomodoro odaları ve AI koçluk platformu." />
+    <meta property="og:title" content="YKS Master PWA - Özgün TYT & AYT Deneme ve Tarih Platformu" />
+    <meta property="og:description" content="Vercel ve Supabase uyumlu, özgün TYT ve AYT deneme sınavları, gelişmiş Tarih Atölyesi, 1v1 canlı düello, ortak Pomodoro odaları ve AI koçluk platformu." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#090c12" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="YKS Master" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <script>
+      try {
+        if (localStorage.getItem('yks_theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

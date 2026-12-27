@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -10,6 +10,8 @@ import {
   Clock,
   Maximize2,
   Minimize2,
+  Pause,
+  Play,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
@@ -22,6 +24,7 @@ import {
   generateQuestionsForExam,
   Question,
 } from '../data/yksData';
+import { playTone } from '../lib/audio';
 
 interface TestAreaProps {
   exam: Exam;
@@ -105,7 +108,8 @@ export const TestArea: React.FC<TestAreaProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, number>>({});
   const [bookmarked, setBookmarked] = useState<Record<string, boolean>>({});
-  const [timeRemaining, setTimeRemaining] = useState(exam.durationMinutes * 60);
+  const [timeRemaining, setTimeRemaining] = useState(Math.max(60, exam.durationMinutes * 60));
+  const [isPaused, setIsPaused] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState<string>('ALL');
   const [showFormulaModal, setShowFormulaModal] = useState(false);
   const [showCalculator, setShowCalculator] = useState(false);
@@ -114,6 +118,168 @@ export const TestArea: React.FC<TestAreaProps> = ({
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [showPaletteInFull, setShowPaletteInFull] = useState(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
+  const [timeExpiredNotice, setTimeExpiredNotice] = useState(false);
+
+  // Wall-clock deadline refs so background tabs / throttled iframes never stall the exam clock
+  const deadlineMsRef = useRef<number>(Date.now() + Math.max(60, exam.durationMinutes * 60) * 1000);
+  const pausedRemainingMsRef = useRef<number>(Math.max(60, exam.durationMinutes * 60) * 1000);
+  const autoSubmittedRef = useRef<boolean>(false);
+  const warned5MinRef = useRef<boolean>(false);
+  const warned1MinRef = useRef<boolean>(false);
+
+  // Keep latest values accessible inside auto-submit callback
+  const baseQuestionsRef = useRef<Question[]>([]);
+  const userAnswersRef = useRef<Record<string, number>>({});
+  baseQuestionsRef.current = baseQuestions;
+  userAnswersRef.current = userAnswers;
+
+  const submitExamInternal = useCallback(
+    (finalRemainingSeconds: number) => {
+      if (autoSubmittedRef.current) return;
+      autoSubmittedRef.current = true;
+
+      const qs = baseQuestionsRef.current;
+      const ans = userAnswersRef.current;
+
+      let totalCorrect = 0;
+      let totalWrong = 0;
+      let totalBlank = 0;
+
+      const sectionResults: ExamResult['sectionResults'] = {};
+      const difficultyStats: Record<
+        Difficulty,
+        { correct: number; wrong: number; blank: number }
+      > = {
+        Kolay: { correct: 0, wrong: 0, blank: 0 },
+        Orta: { correct: 0, wrong: 0, blank: 0 },
+        Zor: { correct: 0, wrong: 0, blank: 0 },
+      };
+
+      qs.forEach((q) => {
+        if (!sectionResults[q.subject]) {
+          sectionResults[q.subject] = { correct: 0, wrong: 0, blank: 0, net: 0 };
+        }
+        const userAns = ans[q.id];
+        if (userAns === undefined) {
+          totalBlank++;
+          sectionResults[q.subject].blank++;
+          difficultyStats[q.difficulty].blank++;
+        } else if (userAns === q.correctAnswer) {
+          totalCorrect++;
+          sectionResults[q.subject].correct++;
+          difficultyStats[q.difficulty].correct++;
+        } else {
+          totalWrong++;
+          sectionResults[q.subject].wrong++;
+          difficultyStats[q.difficulty].wrong++;
+        }
+      });
+
+      let totalNet = 0;
+      Object.values(sectionResults).forEach((s) => {
+        s.net = s.correct - s.wrong * 0.25;
+        totalNet += s.net;
+      });
+
+      playTone('complete');
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+
+      const totalAllocated = Math.max(60, exam.durationMinutes * 60);
+      const result: ExamResult = {
+        id: `res-${Date.now()}`,
+        examId: exam.id,
+        examTitle: exam.title,
+        examType: exam.type,
+        date: new Date().toISOString(),
+        durationUsedSeconds: Math.max(0, totalAllocated - finalRemainingSeconds),
+        totalQuestions: qs.length,
+        totalCorrect,
+        totalWrong,
+        totalBlank,
+        totalNet,
+        sectionResults,
+        difficultyStats,
+        userAnswers: ans,
+        questions: qs,
+      };
+
+      onFinishExam(result);
+    },
+    [exam, onFinishExam]
+  );
+
+  // Reset questions AND wall-clock timer whenever exam changes
+  useEffect(() => {
+    const generated = generateQuestionsForExam(exam.id);
+    const totalSecs = Math.max(60, exam.durationMinutes * 60);
+    setBaseQuestions(generated);
+    setUserAnswers({});
+    setBookmarked({});
+    setCurrentIndex(0);
+    setSelectedSubject('ALL');
+    setIsPaused(false);
+    setTimeExpiredNotice(false);
+    setShowFinishConfirm(false);
+    setTimeRemaining(totalSecs);
+
+    deadlineMsRef.current = Date.now() + totalSecs * 1000;
+    pausedRemainingMsRef.current = totalSecs * 1000;
+    autoSubmittedRef.current = false;
+    warned5MinRef.current = false;
+    warned1MinRef.current = false;
+  }, [exam]);
+
+  // High-accuracy wall-clock countdown loop (250ms tick)
+  useEffect(() => {
+    if (isPaused || baseQuestions.length === 0) return;
+
+    const tick = () => {
+      if (autoSubmittedRef.current) return;
+      const remainingMs = Math.max(0, deadlineMsRef.current - Date.now());
+      const secs = Math.ceil(remainingMs / 1000);
+      setTimeRemaining((prev) => (prev !== secs ? secs : prev));
+
+      if (secs <= 300 && secs > 60 && !warned5MinRef.current) {
+        warned5MinRef.current = true;
+        playTone('alert');
+      }
+      if (secs <= 60 && secs > 0 && !warned1MinRef.current) {
+        warned1MinRef.current = true;
+        playTone('alert');
+      }
+      if (remainingMs <= 0) {
+        setTimeExpiredNotice(true);
+        submitExamInternal(0);
+      }
+    };
+
+    tick();
+    const interval = window.setInterval(tick, 250);
+    const handleVisibility = () => {
+      if (!document.hidden) tick();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isPaused, baseQuestions.length, submitExamInternal]);
+
+  const togglePause = () => {
+    if (autoSubmittedRef.current) return;
+    setIsPaused((prev) => {
+      if (!prev) {
+        // Freeze remaining milliseconds
+        pausedRemainingMsRef.current = Math.max(0, deadlineMsRef.current - Date.now());
+        setTimeRemaining(Math.ceil(pausedRemainingMsRef.current / 1000));
+        return true;
+      }
+      // Resume with a brand-new wall-clock deadline
+      deadlineMsRef.current = Date.now() + pausedRemainingMsRef.current;
+      return false;
+    });
+  };
 
   const toggleFullScreenMode = () => {
     setIsFullScreen((prev) => {
@@ -122,9 +288,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
         setShowPaletteInFull(false);
         try {
           if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(() => {
-              // gracefully keep CSS fullscreen inside restricted iframes
-            });
+            document.documentElement.requestFullscreen().catch(() => {});
           }
         } catch {
           // ignore iframe restrictions
@@ -142,23 +306,6 @@ export const TestArea: React.FC<TestAreaProps> = ({
     });
   };
 
-  useEffect(() => {
-    const onFsChange = () => {
-      if (!document.fullscreenElement && isFullScreen) {
-        // Keep CSS focus mode unless user explicitly presses Escape or Çık
-      }
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, [isFullScreen]);
-
-  useEffect(() => {
-    const generated = generateQuestionsForExam(exam.id);
-    setBaseQuestions(generated);
-    setCurrentIndex(0);
-    setSelectedSubject('ALL');
-  }, [exam]);
-
   const displayedQuestions = useMemo(() => {
     const bySubject =
       selectedSubject === 'ALL'
@@ -173,23 +320,10 @@ export const TestArea: React.FC<TestAreaProps> = ({
     }
   }, [displayedQuestions.length, currentIndex]);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Keyboard shortcuts for faster solving
+  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showCalculator || showFormulaModal || showFinishConfirm) return;
+      if (showCalculator || showFormulaModal || showFinishConfirm || isPaused) return;
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       const current = displayedQuestions[currentIndex];
@@ -223,11 +357,11 @@ export const TestArea: React.FC<TestAreaProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [displayedQuestions, currentIndex, showCalculator, showFormulaModal, showFinishConfirm, isFullScreen]);
+  }, [displayedQuestions, currentIndex, showCalculator, showFormulaModal, showFinishConfirm, isFullScreen, isPaused]);
 
   if (baseQuestions.length === 0 || displayedQuestions.length === 0) {
     return (
-      <div className="p-12 text-center text-sm text-slate-500">
+      <div className="p-16 text-center text-sm text-stone-500 dark:text-slate-400">
         Deneme soruları hazırlanıyor...
       </div>
     );
@@ -235,158 +369,127 @@ export const TestArea: React.FC<TestAreaProps> = ({
 
   const currentQ = displayedQuestions[currentIndex] || displayedQuestions[0];
 
-  const handleSelectAnswer = (optionIdx: number) => {
-    setUserAnswers((prev) => ({ ...prev, [currentQ.id]: optionIdx }));
-  };
-
-  const toggleBookmark = () => {
-    setBookmarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
-  };
-
   const formatTime = (secs: number) => {
     const hrs = Math.floor(secs / 3600);
     const mins = Math.floor((secs % 3600) / 60);
     const s = secs % 60;
-    return `${hrs > 0 ? hrs + ':' : ''}${mins.toString().padStart(2, '0')}:${s
+    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${s
       .toString()
       .padStart(2, '0')}`;
   };
 
-  const handleSubmitExam = () => {
-    let totalCorrect = 0;
-    let totalWrong = 0;
-    let totalBlank = 0;
+  const isWarning = !isPaused && timeRemaining <= 300 && timeRemaining > 60;
+  const isCritical = !isPaused && timeRemaining <= 60;
 
-    const sectionResults: ExamResult['sectionResults'] = {};
-    const difficultyStats: Record<
-      Difficulty,
-      { correct: number; wrong: number; blank: number }
-    > = {
-      Kolay: { correct: 0, wrong: 0, blank: 0 },
-      Orta: { correct: 0, wrong: 0, blank: 0 },
-      Zor: { correct: 0, wrong: 0, blank: 0 },
-    };
+  const timerToneClass = isPaused
+    ? 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+    : isCritical
+      ? 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300'
+      : isWarning
+        ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+        : 'border-stone-300 dark:border-[#243044] bg-stone-100/80 dark:bg-[#0c1018] text-stone-900 dark:text-slate-50';
 
-    baseQuestions.forEach((q) => {
-      if (!sectionResults[q.subject]) {
-        sectionResults[q.subject] = { correct: 0, wrong: 0, blank: 0, net: 0 };
-      }
-      const userAns = userAnswers[q.id];
-      if (userAns === undefined) {
-        totalBlank++;
-        sectionResults[q.subject].blank++;
-        difficultyStats[q.difficulty].blank++;
-      } else if (userAns === q.correctAnswer) {
-        totalCorrect++;
-        sectionResults[q.subject].correct++;
-        difficultyStats[q.difficulty].correct++;
-      } else {
-        totalWrong++;
-        sectionResults[q.subject].wrong++;
-        difficultyStats[q.difficulty].wrong++;
-      }
-    });
-
-    let totalNet = 0;
-    Object.values(sectionResults).forEach((s) => {
-      s.net = s.correct - s.wrong * 0.25;
-      totalNet += s.net;
-    });
-
-    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-
-    const result: ExamResult = {
-      id: `res-${Date.now()}`,
-      examId: exam.id,
-      examTitle: exam.title,
-      examType: exam.type,
-      date: new Date().toISOString(),
-      durationUsedSeconds: exam.durationMinutes * 60 - timeRemaining,
-      totalQuestions: baseQuestions.length,
-      totalCorrect,
-      totalWrong,
-      totalBlank,
-      totalNet,
-      sectionResults,
-      difficultyStats,
-      userAnswers,
-      questions: baseQuestions,
-    };
-
-    onFinishExam(result);
-  };
+  const timerLabel = isPaused
+    ? 'Duraklatıldı'
+    : isCritical
+      ? 'Son 1 Dakika'
+      : isWarning
+        ? 'Son 5 Dakika'
+        : 'Kalan Süre';
 
   const diffTextClass =
     currentQ.difficulty === 'Kolay'
       ? 'text-emerald-700 dark:text-emerald-400'
       : currentQ.difficulty === 'Orta'
-      ? 'text-amber-700 dark:text-amber-400'
-      : 'text-rose-700 dark:text-rose-400';
+        ? 'text-amber-700 dark:text-amber-400'
+        : 'text-rose-700 dark:text-rose-400';
 
   const answeredCount = Object.keys(userAnswers).length;
   const bookmarkedCount = Object.values(bookmarked).filter(Boolean).length;
 
   return (
     <div
-      className={`bg-slate-50 dark:bg-slate-950 pb-12 ${
-        isFullScreen ? 'fixed inset-0 z-50 overflow-y-auto' : 'rounded-xl'
+      className={`bg-[#f8f6f1] dark:bg-[#090c12] pb-12 ${
+        isFullScreen ? 'fixed inset-0 z-50 overflow-y-auto px-2 sm:px-4' : ''
       }`}
     >
       {/* Top Exam Bar */}
-      <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-[#f8f6f1]/95 dark:bg-[#0c1018]/95 backdrop-blur-xl border-b border-stone-200 dark:border-[#1f293b] px-4 py-3 flex flex-wrap items-center justify-between gap-3 rounded-t-xl">
         <div className="min-w-0">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {exam.type} · {displayedQuestions.length} soru görüntüleniyor
+          <p className="text-[11px] font-medium text-stone-500 dark:text-slate-400 tabular-nums">
+            {exam.type} · {displayedQuestions.length} soru · {answeredCount} cevaplandı
           </p>
-          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-50 truncate max-w-xs sm:max-w-lg">
+          <h2 className="font-display text-base sm:text-lg font-semibold text-stone-900 dark:text-slate-50 truncate max-w-xs sm:max-w-md">
             {exam.title}
           </h2>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="inline-flex items-center gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-50">
-            <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            {formatTime(timeRemaining)}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* Wall-Clock Real-Time Timer */}
+          <div
+            className={`inline-flex items-center gap-2.5 rounded-lg border px-3 py-1.5 ${timerToneClass}`}
+            aria-live="polite"
+          >
+            <Clock className="w-4 h-4 shrink-0" />
+            <div className="leading-none">
+              <span className="block text-[10px] font-medium opacity-80">{timerLabel}</span>
+              <span className="font-mono text-sm sm:text-base font-bold tabular-nums">
+                {formatTime(timeRemaining)}
+              </span>
+            </div>
           </div>
+
+          <button
+            onClick={togglePause}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#10151f] px-3 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:border-amber-500/60 transition-colors whitespace-nowrap"
+          >
+            {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+            <span>{isPaused ? 'Devam Et' : 'Duraklat'}</span>
+          </button>
 
           <button
             onClick={toggleFullScreenMode}
             title="Tam ekran okuma modu (Kısayol: F)"
             aria-label="Tam ekran"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#10151f] px-3 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:border-stone-400 dark:hover:border-slate-500 transition-colors"
           >
             {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            <span className="hidden sm:inline">{isFullScreen ? 'Tam Ekrandan Çık' : 'Tam Ekran Oku'}</span>
+            <span className="hidden sm:inline">{isFullScreen ? 'Küçült' : 'Tam Ekran'}</span>
           </button>
 
           {isFullScreen && (
             <button
               onClick={() => setShowPaletteInFull((v) => !v)}
-              title="Soru paletini göster/gizle (Kısayol: P)"
-              className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+              className="rounded-lg border border-stone-300 dark:border-[#243044] px-3 py-2 text-xs font-semibold text-stone-700 dark:text-slate-200 whitespace-nowrap"
             >
-              {showPaletteInFull ? 'Paleti Gizle' : 'Paleti Göster'}
+              {showPaletteInFull ? 'Paleti Gizle' : 'Palet'}
             </button>
           )}
 
           <button
             onClick={onCancel}
-            className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="rounded-lg border border-stone-300 dark:border-[#243044] px-3 py-2 text-xs font-semibold text-stone-600 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white transition-colors"
           >
             Çıkış
           </button>
 
           <button
             onClick={() => setShowFinishConfirm(true)}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors whitespace-nowrap"
+            className="rounded-lg bg-blue-700 hover:bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap"
           >
             Sınavı Bitir
           </button>
         </div>
       </header>
 
+      {timeExpiredNotice && (
+        <div className="mt-4 mx-auto max-w-4xl rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-700 dark:text-rose-300 text-center">
+          Süre doldu! Cevapların otomatik olarak hesaplandı.
+        </div>
+      )}
+
       {/* Subject Filter + Difficulty Sort + Tools */}
-      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 space-y-2">
+      <div className="bg-white dark:bg-[#10151f] border-x border-b border-stone-200 dark:border-[#1f293b] px-4 py-3 space-y-2.5">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           <button
             onClick={() => {
@@ -395,8 +498,8 @@ export const TestArea: React.FC<TestAreaProps> = ({
             }}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               selectedSubject === 'ALL'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                ? 'bg-stone-900 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
+                : 'bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-[#171e2e] dark:text-slate-300 dark:hover:bg-[#1f293d]'
             }`}
           >
             Tümü ({baseQuestions.length})
@@ -412,8 +515,8 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   selectedSubject === sec.name
-                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'bg-stone-900 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
+                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-[#171e2e] dark:text-slate-300 dark:hover:bg-[#1f293d]'
                 }`}
               >
                 {sec.name} ({count})
@@ -422,9 +525,9 @@ export const TestArea: React.FC<TestAreaProps> = ({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <div className="flex items-center gap-2 text-xs">
-            <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+            <ArrowUpDown className="w-3.5 h-3.5 text-stone-400 dark:text-slate-500" />
             <select
               value={difficultyMode}
               onChange={(e) => {
@@ -432,7 +535,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 setCurrentIndex(0);
               }}
               aria-label="Zorluk sıralaması"
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+              className="rounded-lg border border-stone-200 dark:border-[#243044] bg-stone-50 dark:bg-[#0c1018] px-2.5 py-1.5 text-xs font-semibold text-stone-800 dark:text-slate-200"
             >
               <option value="standard">Standart Sıra</option>
               <option value="easy-to-hard">Kolay → Orta → Zor</option>
@@ -446,13 +549,13 @@ export const TestArea: React.FC<TestAreaProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowFormulaModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-[#243044] px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
             >
               <BookOpen className="w-3.5 h-3.5" /> Formüller
             </button>
             <button
               onClick={() => setShowCalculator(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-[#243044] px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
             >
               <Calculator className="w-3.5 h-3.5" /> Hesap
             </button>
@@ -460,7 +563,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
               value={fontSize}
               onChange={(e) => setFontSize(e.target.value as 'normal' | 'large' | 'xlarge')}
               aria-label="Yazı boyutu"
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+              className="rounded-lg border border-stone-200 dark:border-[#243044] bg-stone-50 dark:bg-[#0c1018] px-2.5 py-1.5 text-xs font-semibold text-stone-800 dark:text-slate-200"
             >
               <option value="normal">Yazı: Normal</option>
               <option value="large">Yazı: Büyük</option>
@@ -476,9 +579,9 @@ export const TestArea: React.FC<TestAreaProps> = ({
           isFullScreen && !showPaletteInFull
             ? 'max-w-4xl'
             : isFullScreen
-            ? 'max-w-[1440px]'
-            : 'max-w-7xl'
-        } mx-auto px-4 sm:px-6 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start`}
+              ? 'max-w-[1440px]'
+              : 'max-w-7xl'
+        } mx-auto mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start`}
       >
         {/* Question Card */}
         <div
@@ -486,42 +589,63 @@ export const TestArea: React.FC<TestAreaProps> = ({
             isFullScreen && !showPaletteInFull
               ? 'lg:col-span-12'
               : isFullScreen
-              ? 'lg:col-span-9'
-              : 'lg:col-span-8'
+                ? 'lg:col-span-9'
+                : 'lg:col-span-8'
           }
         >
           <div
-            className={`rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${
-              isFullScreen ? 'p-8 sm:p-12 shadow-sm' : 'p-6 sm:p-10'
-            } space-y-8`}
+            className={`relative surface-card rounded-2xl ${
+              isFullScreen ? 'p-8 sm:p-12' : 'p-6 sm:p-10'
+            } space-y-8 overflow-hidden`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-3 text-xs">
-                <span className="font-mono font-bold text-base text-slate-900 dark:text-slate-50 tabular-nums">
+            {/* Privacy Overlay when Paused */}
+            {isPaused && (
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#f8f6f1]/96 dark:bg-[#090c12]/96 backdrop-blur-md p-8 text-center space-y-4">
+                <Pause className="w-10 h-10 text-amber-600 dark:text-amber-400" />
+                <div className="space-y-1">
+                  <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-white">
+                    Sınav Duraklatıldı
+                  </h3>
+                  <p className="text-sm text-stone-600 dark:text-slate-400 tabular-nums">
+                    Kalan süre: {formatTime(timeRemaining)} — Adil prova için sorular gizlendi.
+                  </p>
+                </div>
+                <button
+                  onClick={togglePause}
+                  className="inline-flex items-center gap-2 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] px-6 py-2.5 text-sm font-semibold"
+                >
+                  <Play className="w-4 h-4" /> Kaldığın Yerden Devam Et
+                </button>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-stone-200/80 dark:border-[#1f293b]">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <span className="font-mono font-bold text-base text-stone-900 dark:text-slate-50 tabular-nums">
                   Soru {currentIndex + 1}/{displayedQuestions.length}
                 </span>
-                <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-                <span className="font-medium text-slate-600 dark:text-slate-300">
+                <span aria-hidden="true" className="text-stone-300 dark:text-slate-700">·</span>
+                <span className="font-medium text-stone-700 dark:text-slate-300">
                   {currentQ.subject}
                 </span>
                 {currentQ.topic && (
                   <>
-                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-                    <span className="text-slate-500 dark:text-slate-400">{currentQ.topic}</span>
+                    <span aria-hidden="true" className="text-stone-300 dark:text-slate-700">·</span>
+                    <span className="text-stone-500 dark:text-slate-400">{currentQ.topic}</span>
                   </>
                 )}
-                <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+                <span aria-hidden="true" className="text-stone-300 dark:text-slate-700">·</span>
                 <span className={`font-semibold ${diffTextClass}`}>
                   Zorluk: {currentQ.difficulty}
                 </span>
               </div>
 
               <button
-                onClick={toggleBookmark}
+                onClick={() => setBookmarked((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   bookmarked[currentQ.id]
-                    ? 'border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                    : 'border-stone-200 dark:border-[#243044] text-stone-600 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-[#171e2e]'
                 }`}
               >
                 <Bookmark className="w-3.5 h-3.5" />
@@ -530,12 +654,12 @@ export const TestArea: React.FC<TestAreaProps> = ({
             </div>
 
             <div
-              className={`font-medium text-slate-900 dark:text-slate-50 leading-relaxed max-w-4xl ${
+              className={`font-medium text-stone-900 dark:text-slate-50 max-w-4xl ${
                 fontSize === 'xlarge'
-                  ? 'text-2xl sm:text-3xl leading-relaxed'
+                  ? 'text-2xl sm:text-3xl leading-[1.5]'
                   : fontSize === 'large'
-                  ? 'text-xl sm:text-2xl leading-relaxed'
-                  : 'text-base sm:text-lg leading-relaxed'
+                    ? 'text-xl sm:text-2xl leading-[1.55]'
+                    : 'text-base sm:text-lg leading-[1.6]'
               }`}
             >
               {currentQ.text}
@@ -547,24 +671,24 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 return (
                   <button
                     key={idx}
-                    onClick={() => handleSelectAnswer(idx)}
+                    onClick={() => setUserAnswers((prev) => ({ ...prev, [currentQ.id]: idx }))}
                     className={`w-full text-left p-4 rounded-xl border transition-colors flex items-center gap-4 ${
                       isSelected
-                        ? 'border-blue-600 bg-blue-50 text-blue-950 dark:bg-blue-950/50 dark:border-blue-500 dark:text-blue-100'
-                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200'
+                        ? 'border-blue-600 bg-blue-500/10 text-stone-950 dark:border-[#d99b38] dark:bg-[#d99b38]/12 dark:text-white'
+                        : 'border-stone-200 dark:border-[#1f293b] bg-stone-50/50 dark:bg-[#0c1018] hover:border-stone-400 dark:hover:border-slate-600 text-stone-800 dark:text-slate-200'
                     } ${
                       fontSize === 'xlarge'
                         ? 'text-xl py-5'
                         : fontSize === 'large'
-                        ? 'text-lg py-4'
-                        : 'text-sm sm:text-base py-3.5'
+                          ? 'text-lg py-4'
+                          : 'text-sm sm:text-base py-3.5'
                     }`}
                   >
                     <span
                       className={`w-8 h-8 rounded-lg flex items-center justify-center font-mono font-bold text-sm shrink-0 ${
                         isSelected
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                          ? 'bg-blue-700 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
+                          : 'bg-stone-200/80 dark:bg-[#171e2e] text-stone-700 dark:text-slate-300'
                       }`}
                     >
                       {String.fromCharCode(65 + idx)}
@@ -575,17 +699,17 @@ export const TestArea: React.FC<TestAreaProps> = ({
               })}
             </div>
 
-            <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="pt-6 border-t border-stone-200/80 dark:border-[#1f293b] flex items-center justify-between gap-3">
               <button
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
                 disabled={currentIndex === 0}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg border border-stone-300 dark:border-[#243044] px-5 py-2.5 text-sm font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e] disabled:opacity-35 transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" /> Önceki
               </button>
 
-              <span className="hidden sm:inline text-xs text-slate-400">
-                Kısayol: A–E şık · Oklar ilerle · F tam ekran{isFullScreen ? ' · P palet' : ''}
+              <span className="hidden sm:inline text-xs text-stone-400 dark:text-slate-500">
+                A–E şık · Oklar ilerle · F tam ekran{isFullScreen ? ' · P palet' : ''}
               </span>
 
               <button
@@ -593,7 +717,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                   setCurrentIndex((i) => Math.min(displayedQuestions.length - 1, i + 1))
                 }
                 disabled={currentIndex === displayedQuestions.length - 1}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40 transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg bg-stone-900 dark:bg-white text-white dark:text-[#090c12] px-5 py-2.5 text-sm font-semibold hover:opacity-90 disabled:opacity-35 transition-opacity"
               >
                 Sonraki <ChevronRight className="w-4 h-4" />
               </button>
@@ -601,75 +725,75 @@ export const TestArea: React.FC<TestAreaProps> = ({
           </div>
         </div>
 
-        {/* Palette */}
+        {/* Question Palette */}
         {(!isFullScreen || showPaletteInFull) && (
-        <div className={isFullScreen ? 'lg:col-span-3' : 'lg:col-span-4'}>
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sticky top-28 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">
-                Soru Paleti
-              </h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                {answeredCount}/{baseQuestions.length}
-              </span>
-            </div>
+          <div className={isFullScreen ? 'lg:col-span-3' : 'lg:col-span-4'}>
+            <div className="surface-card rounded-2xl p-5 sticky top-28 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-stone-900 dark:text-slate-50">
+                  Soru Paleti
+                </h3>
+                <span className="text-xs text-stone-500 dark:text-slate-400 tabular-nums font-mono">
+                  {answeredCount}/{baseQuestions.length}
+                </span>
+              </div>
 
-            <div className="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-1.5 max-h-[420px] overflow-y-auto pr-1">
-              {displayedQuestions.map((q, idx) => {
-                const isAnswered = userAnswers[q.id] !== undefined;
-                const isBookmarked = !!bookmarked[q.id];
-                const isCurrent = currentIndex === idx;
-                return (
-                  <button
-                    key={q.id}
-                    onClick={() => setCurrentIndex(idx)}
-                    title={`#${q.questionNumber} · ${q.subject} · ${q.difficulty}`}
-                    className={`h-9 rounded-md text-xs font-mono font-semibold tabular-nums transition-colors relative ${
-                      isCurrent ? 'ring-2 ring-blue-600 ring-offset-1 dark:ring-offset-slate-900' : ''
-                    } ${
-                      isAnswered
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                    }`}
-                  >
-                    {idx + 1}
-                    {isBookmarked && (
-                      <span className="sr-only"> (işaretli)</span>
-                    )}
-                    {isBookmarked && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+              <div className="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-1.5 max-h-[420px] overflow-y-auto pr-1">
+                {displayedQuestions.map((q, idx) => {
+                  const isAnswered = userAnswers[q.id] !== undefined;
+                  const isBookmarked = !!bookmarked[q.id];
+                  const isCurrent = currentIndex === idx;
+                  return (
+                    <button
+                      key={q.id}
+                      onClick={() => setCurrentIndex(idx)}
+                      title={`#${q.questionNumber} · ${q.subject} · ${q.difficulty}`}
+                      className={`h-9 rounded-md text-xs font-mono font-semibold tabular-nums transition-colors relative ${
+                        isCurrent ? 'ring-2 ring-[#d99b38] ring-offset-1 dark:ring-offset-[#10151f]' : ''
+                      } ${
+                        isAnswered
+                          ? 'bg-blue-700 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
+                          : 'bg-stone-100 dark:bg-[#171e2e] text-stone-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-[#222c42]'
+                      }`}
+                    >
+                      {idx + 1}
+                      {isBookmarked && (
+                        <span className="sr-only"> (işaretli)</span>
+                      )}
+                      {isBookmarked && (
+                        <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              <span>Cevaplandı: {answeredCount}</span>
-              <span>Boş: {baseQuestions.length - answeredCount}</span>
-              <span>İşaretli: {bookmarkedCount}</span>
+              <div className="pt-3 border-t border-stone-200/80 dark:border-[#1f293b] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500 dark:text-slate-400 tabular-nums">
+                <span>Cevaplandı: {answeredCount}</span>
+                <span>Boş: {baseQuestions.length - answeredCount}</span>
+                <span>İşaretli: {bookmarkedCount}</span>
+              </div>
             </div>
           </div>
-        </div>
         )}
       </div>
 
       {/* Safe Calculator Modal */}
       {showCalculator && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-xs surface-card rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">
+              <h3 className="text-sm font-bold text-stone-900 dark:text-slate-50">
                 Hesap Makinesi
               </h3>
               <button
                 onClick={() => setShowCalculator(false)}
-                className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                className="text-xs font-semibold text-stone-500 hover:text-stone-900 dark:hover:text-white"
               >
                 Kapat
               </button>
             </div>
-            <div className="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-3 text-right font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-50 overflow-x-auto">
+            <div className="surface-inset rounded-lg px-3 py-3 text-right font-mono text-xl font-bold tabular-nums text-stone-900 dark:text-slate-50 overflow-x-auto">
               {calcInput || '0'}
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -682,7 +806,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                         ? setCalcInput('')
                         : setCalcInput((prev) => (prev === 'Hata' ? btn : prev + btn))
                     }
-                    className="h-11 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-mono font-bold text-slate-800 dark:text-slate-100"
+                    className="h-11 rounded-lg bg-stone-100 dark:bg-[#171e2e] hover:bg-stone-200 dark:hover:bg-[#222c42] font-mono font-bold text-stone-900 dark:text-slate-100"
                   >
                     {btn}
                   </button>
@@ -692,7 +816,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setCalcInput((prev) => prev.slice(0, -1))}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="rounded-lg border border-stone-300 dark:border-[#243044] py-2.5 text-xs font-semibold text-stone-700 dark:text-slate-200"
               >
                 Sil
               </button>
@@ -704,7 +828,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                     setCalcInput('Hata');
                   }
                 }}
-                className="rounded-lg bg-blue-600 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+                className="rounded-lg bg-blue-700 py-2.5 text-xs font-semibold text-white hover:bg-blue-600"
               >
                 Hesapla (=)
               </button>
@@ -715,26 +839,26 @@ export const TestArea: React.FC<TestAreaProps> = ({
 
       {/* Formulas Modal */}
       {showFormulaModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 max-h-[80vh] overflow-y-auto space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg surface-card rounded-2xl p-6 max-h-[80vh] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
+              <h3 className="font-display text-lg font-bold text-stone-900 dark:text-slate-50">
                 YKS Formül & Özet Kartları
               </h3>
               <button
                 onClick={() => setShowFormulaModal(false)}
-                className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                className="text-xs font-semibold text-stone-500 hover:text-stone-900 dark:hover:text-white"
               >
                 Kapat
               </button>
             </div>
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-stone-200/80 dark:divide-[#1f293b]">
               {FORMULAS.map((f) => (
                 <div key={f.title} className="py-3 space-y-1.5">
-                  <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                  <p className="text-xs font-semibold text-amber-700 dark:text-[#f5b951]">
                     {f.subject} · {f.title}
                   </p>
-                  <pre className="text-xs font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap bg-slate-50 dark:bg-slate-800/70 p-3 rounded-lg">
+                  <pre className="surface-inset text-xs font-mono text-stone-800 dark:text-slate-300 whitespace-pre-wrap p-3 rounded-lg">
                     {f.content}
                   </pre>
                 </div>
@@ -746,25 +870,25 @@ export const TestArea: React.FC<TestAreaProps> = ({
 
       {/* Finish Confirm Modal */}
       {showFinishConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 text-center space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm surface-card rounded-2xl p-6 text-center space-y-4">
             <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto" />
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="font-display text-lg font-bold text-stone-900 dark:text-slate-50">
               Sınavı bitirmek istiyor musun?
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <p className="text-xs text-stone-500 dark:text-slate-400 tabular-nums">
               {answeredCount} soru cevaplandı · {baseQuestions.length - answeredCount} boş soru var.
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setShowFinishConfirm(false)}
-                className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="flex-1 rounded-lg border border-stone-300 dark:border-[#243044] py-2.5 text-xs font-semibold text-stone-700 dark:text-slate-200"
               >
                 Geri Dön
               </button>
               <button
-                onClick={handleSubmitExam}
-                className="flex-1 rounded-lg bg-blue-600 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+                onClick={() => submitExamInternal(timeRemaining)}
+                className="flex-1 rounded-lg bg-blue-700 py-2.5 text-xs font-semibold text-white hover:bg-blue-600"
               >
                 Bitir & Hesapla
               </button>
