@@ -548,7 +548,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
       {/* Moody Library Hero */}
       <section className="relative rounded-2xl overflow-hidden bg-[#090c12] min-h-[205px] flex items-end border border-[#1f293b]">
         <img
-          src="/src/assets/images/study_room_library_1798369642331.jpg"
+          src="/src/assets/images/study_room_library_1798369642331.webp"
           alt="4 kişilik masalı sanal kütüphane"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-55"

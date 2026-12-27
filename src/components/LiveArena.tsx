@@ -1322,7 +1322,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
       {/* Editorial Arena Hero */}
       <section className="relative rounded-2xl overflow-hidden bg-[#090c12] min-h-[205px] flex items-end border border-[#1f293b]">
         <img
-          src="/src/assets/images/arena_duel_banner_1798369641648.jpg"
+          src="/src/assets/images/arena_duel_banner_1798369641648.webp"
           alt="Çok oyunculu canlı düello arenası"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-50"

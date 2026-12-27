@@ -249,7 +249,7 @@ export const TarihAtlasMap: React.FC = () => {
           <div className="surface-card rounded-xl overflow-hidden flex-1 flex flex-col">
             <div className="relative h-36 bg-slate-900 overflow-hidden shrink-0">
               <img
-                src="/src/assets/images/tarih_atlas_desk_1798361285778.jpg"
+                src="/src/assets/images/tarih_atlas_desk_1798361285778.webp"
                 alt="Tarih haritası çalışma masası"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover opacity-85"

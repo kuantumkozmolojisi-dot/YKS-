@@ -206,7 +206,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
       {/* Editorial Hero Banner */}
       <section className="relative rounded-2xl overflow-hidden bg-[#0b0e14] border border-[#202938] min-h-[210px] flex items-end">
         <img
-          src="/src/assets/images/tarih_studio_hero_1798361285969.jpg"
+          src="/src/assets/images/tarih_studio_hero_1798361285969.webp"
           alt="Tarih çalışma alanı"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-55"

@@ -70,7 +70,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Calm Editorial Masthead Hero (single dominant focal anchor) */}
       <section className="relative rounded-2xl overflow-hidden bg-[#0b0e14] border border-[#202938] min-h-[300px] sm:min-h-[340px] flex items-end">
         <img
-          src="/src/assets/images/hero_campus_library_1798360446551.jpg"
+          src="/src/assets/images/hero_campus_library_1798360446551.webp"
           alt="Gece çalışma kütüphanesi"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-45"
@@ -179,7 +179,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="relative h-40 bg-[#0b0e14] overflow-hidden">
               <img
-                src="/src/assets/images/tarih_studio_hero_1798361285969.jpg"
+                src="/src/assets/images/tarih_studio_hero_1798361285969.webp"
                 alt="Tarih çalışma alanı"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover opacity-75 group-hover:scale-[1.03] transition-transform duration-300"
@@ -205,7 +205,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="relative h-40 bg-[#0b0e14] overflow-hidden">
               <img
-                src="/src/assets/images/study_room_library_1798369642331.jpg"
+                src="/src/assets/images/study_room_library_1798369642331.webp"
                 alt="Ortak kütüphane okuma masaları"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover opacity-75 group-hover:scale-[1.03] transition-transform duration-300"
@@ -231,7 +231,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="relative h-40 bg-[#0b0e14] overflow-hidden">
               <img
-                src="/src/assets/images/arena_duel_banner_1798369641648.jpg"
+                src="/src/assets/images/arena_duel_banner_1798369641648.webp"
                 alt="Canlı düello arenası"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover opacity-75 group-hover:scale-[1.03] transition-transform duration-300"

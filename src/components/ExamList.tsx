@@ -25,8 +25,8 @@ const MODE_OPTIONS: Array<{ value: DifficultyMode; label: string }> = [
 ];
 
 const EXAM_MEDIA: Record<string, string> = {
-  'tyt-deneme-1': '/src/assets/images/banner_tyt_exam_1798360447259.jpg',
-  'ayt-deneme-1': '/src/assets/images/banner_ayt_exam_1798360447207.jpg',
+  'tyt-deneme-1': '/src/assets/images/banner_tyt_exam_1798360447259.webp',
+  'ayt-deneme-1': '/src/assets/images/banner_ayt_exam_1798360447207.webp',
 };
 
 function formatDuration(seconds?: number): string {
@@ -224,7 +224,7 @@ export const ExamList: React.FC<ExamListProps> = ({ startExam, savedResults }) =
                 >
                   <div className="relative h-44 bg-slate-900 overflow-hidden">
                     <img
-                      src={EXAM_MEDIA[exam.id] || '/src/assets/images/banner_tyt_exam_1798360447259.jpg'}
+                      src={EXAM_MEDIA[exam.id] || '/src/assets/images/banner_tyt_exam_1798360447259.webp'}
                       alt={exam.title}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover opacity-85"
