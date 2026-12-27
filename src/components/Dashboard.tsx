@@ -168,10 +168,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
       completed: false,
       createdAt: new Date().toISOString(),
     };
-    if (isSupabaseConfigured && supabase) {
+    const userId =
+      isSupabaseConfigured && supabase
+        ? (await supabase.auth.getSession()).data.session?.user.id
+        : undefined;
+    if (supabase && userId) {
       const { data, error } = await supabase
         .from('study_goals')
-        .insert([{ title: goal.title, subject: goal.subject, completed: false }])
+        .insert([{ user_id: userId, title: goal.title, subject: goal.subject, completed: false }])
         .select()
         .single();
       if (!error && data?.id) goal.id = data.id;

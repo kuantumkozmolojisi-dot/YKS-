@@ -95,6 +95,7 @@ drop policy if exists "community_comments_select_all" on public.community_commen
 drop policy if exists "community_comments_insert_all" on public.community_comments;
 drop policy if exists "community_comments_select_public" on public.community_comments;
 drop policy if exists "community_comments_insert_own" on public.community_comments;
+drop policy if exists "community_comments_delete_own" on public.community_comments;
 drop policy if exists "study_goals_all" on public.study_goals;
 drop policy if exists "study_goals_select_own" on public.study_goals;
 drop policy if exists "study_goals_insert_own" on public.study_goals;
@@ -145,6 +146,10 @@ create policy "community_comments_insert_own"
     )
   );
 
+create policy "community_comments_delete_own"
+  on public.community_comments for delete to authenticated
+  using ((select auth.uid()) = user_id);
+
 create policy "study_goals_select_own"
   on public.study_goals for select to authenticated
   using ((select auth.uid()) = user_id);
@@ -165,5 +170,5 @@ grant select, insert, update on public.user_profiles to authenticated;
 grant select, insert on public.yks_results to authenticated;
 grant select on public.community_posts, public.community_comments to anon, authenticated;
 grant insert, update, delete on public.community_posts to authenticated;
-grant insert on public.community_comments to authenticated;
+grant insert, delete on public.community_comments to authenticated;
 grant select, insert, update, delete on public.study_goals to authenticated;

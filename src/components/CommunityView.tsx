@@ -337,7 +337,11 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
     setNewTitle('');
     setNewBody('');
     setShowNewForm(false);
-    showToast('Paylaşımın topluluğa eklendi.');
+    showToast(
+      isSupabaseConfigured && newPost.id === tempId
+        ? 'Paylaşım yalnızca bu cihaza kaydedildi. Herkese açık paylaşım için giriş yap.'
+        : 'Paylaşımın topluluğa eklendi.'
+    );
   };
 
   const handleStartEdit = (post: CommunityPost) => {

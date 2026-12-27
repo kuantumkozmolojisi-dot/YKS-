@@ -12,6 +12,7 @@ interface VercelReq {
       correctAnswer?: unknown;
     };
     userApiKey?: unknown;
+    history?: unknown;
   };
 }
 
@@ -78,6 +79,18 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       );
     } else if (contextType === 'study_plan') {
       prompt = `Öğrencinin durumu: ${message.slice(0, 1500)}. Bu duruma uygun haftalık bir YKS çalışma planı ve net artırma önerisi hazırla.`;
+    }
+
+    // Önceki konuşmayı ekle; aksi halde koç takip sorularını anlayamaz.
+    if (!contextType && prompt && Array.isArray(body.history)) {
+      const history = body.history
+        .slice(-6)
+        .filter((m: any) => m && typeof m.content === 'string')
+        .map((m: any) => `${m.role === 'assistant' ? 'Koç' : 'Öğrenci'}: ${m.content.slice(0, 1000)}`)
+        .join('\n');
+      if (history) {
+        prompt = `Önceki konuşma:\n${history.slice(-6000)}\n\nÖğrencinin yeni mesajı: ${prompt}`;
+      }
     }
 
     if (!prompt) {

@@ -961,7 +961,7 @@ const RAW_EXTRA_105_V2: RawV2Item[] = [
     topic: 'Kan Grupları',
     text: 'AB0 kan grubu sisteminde genel alıcı olarak bilinen ve plazmasında anti-A ile anti-B antikoru bulunmayan kan grubu hangisidir?',
     correct: 'AB',
-    distractors: ['0', 'A', 'B', 'Hiçbiri'],
+    distractors: ['0', 'A', 'B', 'A ve 0'],
     explanation: 'AB grubu bireylerin alyuvar zarında hem A hem B antijeni bulunduğundan plazmalarında antikor yoktur.',
     difficulty: 'Kolay',
   },
