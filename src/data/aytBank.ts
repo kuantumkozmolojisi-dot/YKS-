@@ -1,3 +1,4 @@
+import { AYT_EXTRA_MATEMATIK, AYT_EXTRA_FIZIK, AYT_EXTRA_KIMYA } from './aytExtraPools';
 import { Difficulty, Question, buildShuffledOptions } from './types';
 
 interface RawConceptItem {
@@ -1258,6 +1259,23 @@ function buildFromConcept(
   };
 }
 
+/** Parametrik üretecin birebir yinelediği soruları elle yazılmış sorularla değiştirir. */
+function replaceRepeats(questions: Question[]): Question[] {
+  const spares: Record<string, RawConceptItem[]> = {
+    'AYT Matematik': [...AYT_EXTRA_MATEMATIK],
+    'AYT Fizik': [...AYT_EXTRA_FIZIK],
+    'AYT Kimya': [...AYT_EXTRA_KIMYA],
+  };
+  const seen = new Set<string>();
+  return questions.map((q) => {
+    // "A) " gibi harf önekleri karıştırmaya göre değiştiği için karşılaştırmaya katılmaz.
+    const key = `${q.text}|${q.options.map((o) => o.slice(3)).sort().join('|')}`;
+    const spare = seen.has(key) ? spares[q.subject]?.shift() : undefined;
+    seen.add(key);
+    return spare ? buildFromConcept(spare, q.examType, q.subject, q.id, q.questionNumber) : q;
+  });
+}
+
 // 300 distinct AYT questions: Edebiyat (60) + Tarih (45) + Coğrafya (30) + Felsefe Grubu (25) + Matematik (65) + Fizik (25) + Kimya (25) + Biyoloji (25) = 300
 export function generateAyt300Bank(): Question[] {
   const questions: Question[] = [];
@@ -1626,7 +1644,7 @@ export function generateAyt300Bank(): Question[] {
     }
   }
 
-  return questions;
+  return replaceRepeats(questions);
 }
 
 // 1 Standard Full AYT Exam (80 questions: Matematik 40, Fizik 14, Kimya 13, Biyoloji 13)

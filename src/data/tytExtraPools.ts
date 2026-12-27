@@ -2,19 +2,9 @@
  * TYT 500 bankasındaki tekrarların yerine yazılan sorular.
  * Satır biçimi: konu | soru | doğru | yanlış1 | yanlış2 | yanlış3 | yanlış4 | açıklama
  */
-import type { RawConcept } from './tytVerbalPools';
+import { parsePool } from './parsePool';
 
-function parse(block: string): RawConcept[] {
-  return block
-    .trim()
-    .split('\n')
-    .map((line) => {
-      const [topic, text, correct, d1, d2, d3, d4, explanation] = line.split('|').map((s) => s.trim());
-      return { topic, text, correct, distractors: [d1, d2, d3, d4], explanation, difficulty: 'Orta' as const };
-    });
-}
-
-export const EXTRA2_TURKCE = parse(`
+export const EXTRA2_TURKCE = parsePool(`
 Yazım Kuralları|Aşağıdaki özel adların hangisine gelen ek kesme işaretiyle doğru ayrılmıştır?|Ankara'ya|Türkçe'nin|Ahmetler'e|Türk'lük|İzmirli'ler|Özel ada gelen çekim eki kesmeyle ayrılır; yapım eki ve sonrasındaki ekler ayrılmaz.
 Yazım Kuralları|Aşağıdaki sözcüklerden hangisinin yazımı doğrudur?|Herkes|Herkez|Yanlız|Yalnış|Kirbit|"Herkes" sözcüğü s ile yazılır.
 Yazım Kuralları|Aşağıdaki sözlerden hangisi bitişik yazılır?|Birkaç|Her şey|Hiçbir şey|Ya da|Pek çok|"Birkaç" bitişik yazılır; diğerlerinde ayrı yazılan sözcük vardır.
@@ -42,7 +32,7 @@ Anlatım Biçimi|"Sabah erkenden kalktı, çantasını aldı ve otobüse yetişm
 Düşünceyi Geliştirme|"Roman, yaşanmış ya da yaşanabilir olayları ayrıntılarıyla anlatan uzun bir türdür." cümlesinde hangi yol kullanılmıştır?|Tanımlama|Benzetme|Tanık gösterme|Karşılaştırma|Sayısal veri kullanma|"Roman nedir?" sorusu yanıtlanmaktadır.
 `);
 
-export const EXTRA2_TARIH = parse(`
+export const EXTRA2_TARIH = parsePool(`
 İnkılaplar|Cumhuriyet hangi tarihte ilan edilmiştir?|29 Ekim 1923|23 Nisan 1920|30 Ağustos 1922|3 Mart 1924|1 Kasım 1922|Cumhuriyet 29 Ekim 1923'te ilan edildi.
 İlk Çağ|Tarihte bilinen ilk yazılı antlaşma hangisidir?|Kadeş Antlaşması|Westphalia Antlaşması|Karlofça Antlaşması|Lozan Antlaşması|Küçük Kaynarca Antlaşması|Kadeş, Hititler ile Mısırlılar arasında imzalanmıştır.
 İlk Çağ|Çivi yazısını geliştiren uygarlık hangisidir?|Sümerler|Fenikeliler|Urartular|Frigler|Lidyalılar|Çivi yazısı Sümerlerce geliştirilmiştir.
@@ -73,7 +63,7 @@ Yeni Çağ|Matbaayı hareketli metal harflerle Avrupa'da geliştiren kimdir?|Gut
 Yakın Çağ|"Özgürlük, eşitlik, kardeşlik" düşünceleriyle anılan olay hangisidir?|Fransız İhtilali|Sanayi İnkılabı|Reform|Rönesans|Coğrafi Keşifler|1789 İhtilali bu ilkelerle anılır.
 `);
 
-export const EXTRA2_COGRAFYA = parse(`
+export const EXTRA2_COGRAFYA = parsePool(`
 Koordinat|Ekvator'un enlem derecesi kaçtır?|0°|23° 27′|66° 33′|90°|180°|Ekvator başlangıç paralelidir.
 Dünya'nın Hareketleri|Dünya'nın günlük hareketinin sonucu aşağıdakilerden hangisidir?|Gece ve gündüzün birbirini izlemesi|Mevsimlerin oluşması|Gündüz süresinin yıl içinde değişmesi|Dönencelerin oluşması|Güneş ışınlarının düşme açısının yıl boyunca değişmesi|Kendi ekseni etrafında dönüş gece-gündüzü sıralar.
 Dünya'nın Hareketleri|21 Haziran'da Kuzey Yarım Küre'de hangi durum yaşanır?|En uzun gündüz|En uzun gece|Gece-gündüz eşitliği|Kışın başlaması|Güneş ışınlarının Oğlak Dönencesi'ne dik gelmesi|Bu tarihte ışınlar Yengeç Dönencesi'ne dik gelir.
@@ -104,7 +94,7 @@ Bölge|Ortak özellikleri bakımından çevresinden ayrılan alanlara ne denir?|
 Koordinat|Başlangıç meridyeni nereden geçer?|Greenwich (Londra)|Paris|Ankara|Kahire|İzmit|0° meridyeni Greenwich'ten geçer.
 `);
 
-export const EXTRA2_FELSEFE = parse(`
+export const EXTRA2_FELSEFE = parsePool(`
 Bilgi Felsefesi|Bilginin kaynağının akıl olduğunu savunan yaklaşım hangisidir?|Rasyonalizm|Empirizm|Sezgicilik|Pragmatizm|Septisizm|Rasyonalizm aklı temel kaynak sayar.
 Felsefenin Doğası|"Felsefe" sözcüğünün köken anlamı nedir?|Bilgelik sevgisi|Doğa bilgisi|Güzel konuşma|Kesin bilim|İnanç öğretisi|Yunanca philia ve sophia sözcüklerinden gelir.
 Ahlak Felsefesi|Hazzı en yüksek iyi sayan görüş hangisidir?|Hedonizm|Stoacılık|Nihilizm|Determinizm|Kritisizm|Hedonizm hazcılıktır.
@@ -120,7 +110,7 @@ Felsefe Tarihi|"Düşünüyorum, öyleyse varım." sözü kime aittir?|Descartes
 Bilim Felsefesi|Nedensellik bağının alışkanlıktan doğduğunu savunan düşünür kimdir?|David Hume|Aristoteles|Spinoza|Hegel|Comte|Hume zorunlu bağın gözlemlenemediğini söyler.
 `);
 
-export const EXTRA2_DIN = parse(`
+export const EXTRA2_DIN = parsePool(`
 İbadet|Namazdan önce belirli organları yıkayarak yapılan temizliğe ne denir?|Abdest|Teyemmüm|Zekât|Sadaka|İtikâf|Abdest namazın hazırlık şartlarındandır.
 İbadet|Su bulunmadığında temiz toprakla yapılan temizlik hangisidir?|Teyemmüm|Gusül|Abdest|Tavaf|Sa'y|Teyemmüm özür durumunda uygulanır.
 İbadet|Ramazan ayında tutulan orucun başlangıç vakti hangisidir?|İmsak|İftar|Kuşluk|İkindi|Yatsı|Oruç imsakla başlar, iftarla açılır.
@@ -133,7 +123,7 @@ Kavram|Kişinin elinden geleni yaptıktan sonra sonucu Allah'a bırakmasına ne 
 İslam ve Toplum|Gelirinden sürekli yararlanılsın diye bir malı hayra ayırmaya ne denir?|Vakıf|Ganimet|Miras|Ticaret|Karz|Vakıf kalıcı toplumsal hizmet sağlar.
 `);
 
-export const EXTRA2_MATEMATIK = parse(`
+export const EXTRA2_MATEMATIK = parsePool(`
 Sayılar|12 ile 18 sayılarının en küçük ortak katı kaçtır?|36|6|54|72|216|12 = 2²·3 ve 18 = 2·3² olduğundan EKOK = 36.
 Sayılar|48 ile 72 sayılarının en büyük ortak böleni kaçtır?|24|12|36|48|144|48 = 2⁴·3, 72 = 2³·3²; EBOB = 24.
 Üslü Sayılar|2⁵ · 2³ / 2⁴ işleminin sonucu kaçtır?|16|8|32|64|12|2^(5+3-4) = 2⁴ = 16.

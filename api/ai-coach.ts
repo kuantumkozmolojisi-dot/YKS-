@@ -94,7 +94,8 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     let apiKey = suppliedKey;
     let provider: ResolvedProvider = detectProvider(requestedProvider, apiKey);
 
-    if (!apiKey) {
+    // Sunucu anahtarı yalnızca açıkça izin verilirse paylaşılır; aksi halde herkes sahibin kotasını harcayabilirdi.
+    if (!apiKey && process.env.ALLOW_SHARED_AI_KEY === 'true') {
       if ((requestedProvider === 'deepseek' || requestedProvider === 'auto') && process.env.DEEPSEEK_API_KEY) {
         apiKey = process.env.DEEPSEEK_API_KEY.trim();
         provider = 'deepseek';
