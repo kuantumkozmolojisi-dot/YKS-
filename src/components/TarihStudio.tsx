@@ -1,10 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Award,
   BookOpen,
   CheckCircle2,
   Clock,
+  Coins,
   Compass,
+  FileText,
   Gamepad2,
+  Map as MapIcon,
   NotebookPen,
   Search,
   Star,
@@ -15,16 +19,28 @@ import {
   HISTORY_GLOSSARY,
   HISTORY_UNITS,
 } from '../data/tarihStudioData';
+import { UNIT_MINI_CHECKS } from '../data/tarihParityData';
 import { ExamResult, Question } from '../data/types';
+import {
+  awardAkce,
+  BADGE_DEFS,
+  getAkce,
+  getNextYksCountdown,
+  getUnlockedBadges,
+} from '../lib/progressStore';
 import { TarihAtlasMap } from './TarihAtlasMap';
 import { TarihGames } from './TarihGames';
 import { TarihNotebook } from './TarihNotebook';
+import { TarihSeyyah } from './TarihSeyyah';
+import { TarihWrittenPrep } from './TarihWrittenPrep';
 
 type StudioTab =
   | 'units'
   | 'glossary'
   | 'chronology'
   | 'atlas'
+  | 'seyyah'
+  | 'written'
   | 'games'
   | 'notebook';
 
@@ -68,6 +84,10 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
 
   const [gameStats, setGameStats] = useState({ masteredCount: 0, bestChrono: 0 });
   const [openMistakes, setOpenMistakes] = useState(0);
+  const [akce, setAkce] = useState<number>(() => getAkce());
+  const [badges, setBadges] = useState<string[]>(() => getUnlockedBadges());
+  const [miniAnswers, setMiniAnswers] = useState<Record<string, boolean>>({});
+  const countdown = useMemo(() => getNextYksCountdown(), []);
 
   useEffect(() => {
     try {
@@ -146,9 +166,22 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
   }, [glossarySearch, glossaryCat, favTermIds]);
 
   const toggleUnitDone = (id: string) => {
-    setCompletedUnits((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
+    setCompletedUnits((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      const nextAkce = awardAkce(15);
+      setAkce(nextAkce);
+      setBadges(getUnlockedBadges());
+      return [...prev, id];
+    });
+  };
+
+  const handleMiniCheck = (key: string, guess: boolean, expected: boolean) => {
+    if (miniAnswers[key] !== undefined) return;
+    setMiniAnswers((prev) => ({ ...prev, [key]: guess }));
+    if (guess === expected) {
+      setAkce(awardAkce(5));
+      setBadges(getUnlockedBadges());
+    }
   };
 
   const toggleFavTerm = (id: string) => {
@@ -162,8 +195,10 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
     { id: 'glossary', label: 'Kavram Sözlüğü', icon: Search },
     { id: 'chronology', label: 'Kronoloji Arenası', icon: Clock },
     { id: 'atlas', label: 'Harita Atlası', icon: Compass },
+    { id: 'seyyah', label: 'Seyyah Oyunu', icon: MapIcon },
+    { id: 'written', label: 'Yazılı Provaları', icon: FileText },
     { id: 'games', label: 'Kartlar & Oyunlar', icon: Gamepad2 },
-    { id: 'notebook', label: 'Hata & Not Defteri', icon: NotebookPen },
+    { id: 'notebook', label: 'Hata & Çizimli Defter', icon: NotebookPen },
   ];
 
   return (
@@ -203,7 +238,21 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
       </section>
 
       {/* Unified KPI Rail */}
-      <div className="surface-card rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+      <div className="surface-card rounded-xl grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">YKS&apos;ye Kalan</p>
+          <p className="font-display text-2xl font-bold text-amber-700 dark:text-[#f5b951] mt-1 tabular-nums">
+            {countdown.days} gün
+          </p>
+        </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+            <Coins className="w-3.5 h-3.5 text-[#d99b38]" /> Akçe Puanı
+          </p>
+          <p className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
+            {akce}
+          </p>
+        </div>
         <div className="p-4 sm:p-5">
           <p className="text-xs text-slate-500 dark:text-slate-400">Tamamlanan Ünite</p>
           <p className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
@@ -211,15 +260,11 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
           </p>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Öğrenilen Kavram Kartı</p>
-          <p className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-            {gameStats.masteredCount} / {HISTORY_GLOSSARY.length}
+          <p className="text-xs text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+            <Award className="w-3.5 h-3.5 text-[#d99b38]" /> Rozetler
           </p>
-        </div>
-        <div className="p-4 sm:p-5">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Kronoloji Rekor Serisi</p>
           <p className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-            {gameStats.bestChrono}
+            {badges.length} / {BADGE_DEFS.length}
           </p>
         </div>
         <div className="p-4 sm:p-5">
@@ -353,8 +398,96 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
                   </p>
                 </div>
               </div>
+
+              {/* Unit Mini Reinforcement Activities (Doğru / Yanlış) */}
+              {(UNIT_MINI_CHECKS[activeUnit.id] || []).length > 0 && (
+                <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
+                  <p className="text-xs font-bold text-stone-900 dark:text-[#f5b951]">
+                    Hızlı Pekiştirme Etkinliği (Doğru / Yanlış · +5 Akçe)
+                  </p>
+                  {(UNIT_MINI_CHECKS[activeUnit.id] || []).map((mc, idx) => {
+                    const key = `${activeUnit.id}-${idx}`;
+                    const ans = miniAnswers[key];
+                    const answered = ans !== undefined;
+                    const right = ans === mc.isTrue;
+                    return (
+                      <div key={key} className="surface-inset rounded-xl p-4 space-y-2.5">
+                        <p className="text-xs font-medium text-stone-800 dark:text-slate-200 leading-relaxed">
+                          {mc.statement}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            disabled={answered}
+                            onClick={() => handleMiniCheck(key, true, mc.isTrue)}
+                            className={`px-3 py-1 rounded-md text-xs font-semibold border transition-colors ${
+                              answered && ans === true
+                                ? right
+                                  ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
+                                  : 'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300'
+                                : 'border-stone-300 dark:border-[#243044] text-stone-700 dark:text-slate-300'
+                            }`}
+                          >
+                            Doğru
+                          </button>
+                          <button
+                            disabled={answered}
+                            onClick={() => handleMiniCheck(key, false, mc.isTrue)}
+                            className={`px-3 py-1 rounded-md text-xs font-semibold border transition-colors ${
+                              answered && ans === false
+                                ? right
+                                  ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
+                                  : 'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300'
+                                : 'border-stone-300 dark:border-[#243044] text-stone-700 dark:text-slate-300'
+                            }`}
+                          >
+                            Yanlış
+                          </button>
+                          {answered && (
+                            <span className="text-[11px] text-stone-600 dark:text-slate-400">
+                              {mc.explanation}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </article>
           </div>
+
+          {/* Badges / Achievements Shelf */}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white flex items-center gap-2">
+                <Award className="w-4 h-4 text-[#d99b38]" /> Rozet Koleksiyonu ({badges.length}/{BADGE_DEFS.length})
+              </h2>
+              <p className="text-xs text-stone-500 dark:text-slate-400 tabular-nums">
+                Kavram kartı: {gameStats.masteredCount}/{HISTORY_GLOSSARY.length} · Kronoloji serisi: {gameStats.bestChrono}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {BADGE_DEFS.map((b) => {
+                const earned = badges.includes(b.id);
+                return (
+                  <div
+                    key={b.id}
+                    className={`rounded-xl p-3.5 border transition-colors ${
+                      earned
+                        ? 'border-[#d99b38]/60 bg-[#d99b38]/10'
+                        : 'surface-card opacity-60'
+                    }`}
+                  >
+                    <p className="text-xs font-bold text-stone-900 dark:text-white">{b.title}</p>
+                    <p className="text-[11px] text-stone-600 dark:text-slate-400 mt-0.5">{b.desc}</p>
+                    <p className="text-[10px] font-mono text-amber-700 dark:text-[#f5b951] mt-1.5">
+                      {earned ? 'Kazanıldı' : `Hedef: ${b.targetText}`}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
           {/* Kazandıran Tablolar */}
           <section className="space-y-4">
@@ -529,6 +662,24 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
       )}
 
       {activeTab === 'atlas' && <TarihAtlasMap />}
+
+      {activeTab === 'seyyah' && (
+        <TarihSeyyah
+          onAkceChange={(val) => {
+            setAkce(val);
+            setBadges(getUnlockedBadges());
+          }}
+        />
+      )}
+
+      {activeTab === 'written' && (
+        <TarihWrittenPrep
+          onAkceChange={(val) => {
+            setAkce(val);
+            setBadges(getUnlockedBadges());
+          }}
+        />
+      )}
 
       {activeTab === 'games' && (
         <TarihGames mode="oyunlar" onStatsChange={setGameStats} />

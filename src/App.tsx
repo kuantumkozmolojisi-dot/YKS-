@@ -12,6 +12,9 @@ import { LiveArena } from './components/LiveArena';
 import { StudyRooms } from './components/StudyRooms';
 import { AuthModal } from './components/AuthModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { Megaphone } from 'lucide-react';
+import { AdminPanel } from './components/AdminPanel';
+import { getSavedAnnouncement } from './lib/progressStore';
 import { DifficultyMode, Exam, ExamResult } from './data/yksData';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { AuthUser, getInitialSessionUser, logoutDirect } from './lib/auth';
@@ -19,12 +22,17 @@ import { AuthUser, getInitialSessionUser, logoutDirect } from './lib/auth';
 export default function App() {
   const [activeTab, setActiveTab] = useState(() => {
     try {
-      const code = new URLSearchParams(window.location.search).get('duel');
-      return code && code.trim().length >= 4 ? 'duels' : 'dashboard';
+      const params = new URLSearchParams(window.location.search);
+      const duelCode = params.get('duel');
+      if (duelCode && duelCode.trim().length >= 4) return 'duels';
+      const roomCode = params.get('room');
+      if (roomCode && roomCode.trim().length >= 4) return 'rooms';
+      return 'dashboard';
     } catch {
       return 'dashboard';
     }
   });
+  const [announcement, setAnnouncement] = useState<string>(() => getSavedAnnouncement());
   const [activeExam, setActiveExam] = useState<Exam | null>(null);
   const [examMode, setExamMode] = useState<DifficultyMode>('standard');
   const [currentResult, setCurrentResult] = useState<ExamResult | null>(null);
@@ -162,6 +170,13 @@ export default function App() {
         onOpenAuth={() => setShowAuthModal(true)}
       />
 
+      {!activeExam && announcement && (
+        <div className="bg-[#d99b38]/15 border-b border-[#d99b38]/30 px-4 py-2 text-center text-xs font-medium text-amber-900 dark:text-[#f5b951] flex items-center justify-center gap-2">
+          <Megaphone className="w-3.5 h-3.5 shrink-0" />
+          <span>{announcement}</span>
+        </div>
+      )}
+
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
         {activeExam ? (
           <TestArea
@@ -237,6 +252,12 @@ export default function App() {
               <AICoach questionContext={aiQuestionContext} setActiveTab={setActiveTab} />
             )}
             {activeTab === 'settings' && <SettingsView />}
+            {activeTab === 'admin' && (
+              <AdminPanel
+                currentUser={currentUser}
+                onAnnouncementChange={setAnnouncement}
+              />
+            )}
           </>
         )}
       </main>
@@ -278,6 +299,9 @@ export default function App() {
               </button>
               <button onClick={() => setActiveTab('settings')} className="hover:text-stone-900 dark:hover:text-white transition-colors">
                 Ayarlar
+              </button>
+              <button onClick={() => setActiveTab('admin')} className="hover:text-stone-900 dark:hover:text-white transition-colors">
+                Yönetim
               </button>
             </div>
           </div>

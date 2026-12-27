@@ -441,7 +441,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               Tarih Atölyesi
             </h2>
             <p className="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
-              Padişahlar, ilkler, isyanlar, etkileşimli harita, kronoloji arenası, kelime avı ve hata defteri.
+              Görsel notlar, mini etkinlikler, 8 tablo, harita, Seyyah, yazılı provaları, kelime avı, çizim defteri ve Akçe.
             </p>
           </div>
         </button>
@@ -479,21 +479,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="relative h-36 bg-[#090c12] overflow-hidden">
             <img
               src="/src/assets/images/study_room_library_1798369642331.jpg"
-              alt="Ortak Pomodoro çalışma odaları"
+              alt="4 kişilik masalı YPT sanal kütüphane"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover opacity-80 group-hover:scale-[1.03] transition-transform duration-300"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#090c12]/90 via-[#090c12]/30 to-transparent" />
             <span className="absolute bottom-3 left-4 text-[11px] font-medium text-[#f5b951]">
-              Ortak Pomodoro · Canlı Katılımcı
+              YPT · 4 Kişilik Masalar · Gruplar
             </span>
           </div>
           <div className="p-5 space-y-1.5 flex-1">
             <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white">
-              Sessiz Çalışma Odaları
+              Sanal Kütüphane
             </h2>
             <p className="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
-              Alanlara ayrılmış odak odalarında diğer öğrencilerle senkron sayaçla çalış.
+              4 kişilik masalara otur; çalıştığında lamban ve öğrenci figürün odadaki herkeste canlı yansın.
             </p>
           </div>
         </button>

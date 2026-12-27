@@ -4,6 +4,9 @@ import {
   BookMarked,
   Bot,
   CheckCircle2,
+  Download,
+  Eraser,
+  PenTool,
   Plus,
   Search,
   Trash2,
@@ -36,6 +39,7 @@ interface TarihNotebookProps {
 
 const RESOLVED_KEY = 'yks_hata_defteri_resolved_v1';
 const NOTES_KEY = 'yks_tarih_personal_notes_v1';
+const SKETCH_KEY = 'yks_tarih_sketch_data_v1';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 export const TarihNotebook: React.FC<TarihNotebookProps> = ({
@@ -43,7 +47,12 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
   onAskAIAboutQuestion,
   onMistakeCountChange,
 }) => {
-  const [subView, setSubView] = useState<'mistakes' | 'notes'>('mistakes');
+  const [subView, setSubView] = useState<'mistakes' | 'notes' | 'sketch'>('mistakes');
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const drawingRef = React.useRef(false);
+  const [penColor, setPenColor] = useState('#f5b951');
+  const [penSize, setPenSize] = useState(3);
+  const [sketchSavedNotice, setSketchSavedNotice] = useState(false);
   const [subjectFilter, setSubjectFilter] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'open' | 'resolved' | 'all'>('open');
   const [search, setSearch] = useState('');
@@ -173,6 +182,93 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
     setNotes((prev) => prev.filter((n) => n.id !== id));
   };
 
+  // Load saved sketch onto canvas when entering sketch tab
+  useEffect(() => {
+    if (subView !== 'sketch' || !canvasRef.current) return;
+    const ctx = canvasRef.current.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#0c1018';
+    ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+    try {
+      const dataUrl = localStorage.getItem(SKETCH_KEY);
+      if (dataUrl) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0);
+        img.src = dataUrl;
+      }
+    } catch {
+      // ignore
+    }
+  }, [subView]);
+
+  const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const scaleX = e.currentTarget.width / rect.width;
+    const scaleY = e.currentTarget.height / rect.height;
+    return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const ctx = canvasRef.current?.getContext('2d');
+    if (!ctx) return;
+    drawingRef.current = true;
+    const { x, y } = getCanvasPoint(e);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!drawingRef.current) return;
+    const ctx = canvasRef.current?.getContext('2d');
+    if (!ctx) return;
+    const { x, y } = getCanvasPoint(e);
+    ctx.strokeStyle = penColor;
+    ctx.lineWidth = penSize;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  };
+
+  const handlePointerUp = () => {
+    if (!drawingRef.current) return;
+    drawingRef.current = false;
+    try {
+      const url = canvasRef.current?.toDataURL('image/png');
+      if (url) localStorage.setItem(SKETCH_KEY, url);
+    } catch {
+      // ignore quota errors
+    }
+  };
+
+  const clearSketch = () => {
+    const ctx = canvasRef.current?.getContext('2d');
+    if (!ctx || !canvasRef.current) return;
+    ctx.fillStyle = '#0c1018';
+    ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+    try {
+      localStorage.removeItem(SKETCH_KEY);
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveAndDownloadSketch = () => {
+    const url = canvasRef.current?.toDataURL('image/png');
+    if (!url) return;
+    try {
+      localStorage.setItem(SKETCH_KEY, url);
+    } catch {
+      // ignore
+    }
+    setSketchSavedNotice(true);
+    window.setTimeout(() => setSketchSavedNotice(false), 1800);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tarih-cizim-notum.png';
+    a.click();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -206,10 +302,84 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
           >
             Not Defteri ({notes.length})
           </button>
+          <button
+            onClick={() => setSubView('sketch')}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap inline-flex items-center gap-1 ${
+              subView === 'sketch'
+                ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <PenTool className="w-3 h-3" /> Çizim Defteri
+          </button>
         </div>
       </div>
 
-      {subView === 'mistakes' ? (
+      {subView === 'sketch' ? (
+        <div className="surface-card rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {['#f5b951', '#f8fafc', '#38bdf8', '#34d399', '#fb7185'].map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => setPenColor(color)}
+                  aria-label={`Renk ${color}`}
+                  className={`w-6 h-6 rounded-full border-2 ${penColor === color ? 'border-white scale-110' : 'border-transparent'}`}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+              <select
+                value={penSize}
+                onChange={(e) => setPenSize(Number(e.target.value))}
+                className="ml-2 rounded-md border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#0c1018] px-2 py-1 text-xs text-stone-900 dark:text-white"
+              >
+                <option value={2}>İnce (2 px)</option>
+                <option value={4}>Orta (4 px)</option>
+                <option value={8}>Kalın (8 px)</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => setPenColor('#0c1018')}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-stone-300 dark:border-[#243044] text-xs font-medium text-stone-700 dark:text-slate-300"
+              >
+                <Eraser className="w-3.5 h-3.5" /> Silgi
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={clearSketch}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-700 dark:text-slate-300"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Temizle
+              </button>
+              <button
+                type="button"
+                onClick={saveAndDownloadSketch}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-xs font-semibold"
+              >
+                <Download className="w-3.5 h-3.5" />
+                {sketchSavedNotice ? 'Kaydedildi' : 'PNG İndir'}
+              </button>
+            </div>
+          </div>
+
+          <canvas
+            ref={canvasRef}
+            width={920}
+            height={420}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerLeave={handlePointerUp}
+            className="w-full h-[320px] sm:h-[400px] rounded-xl border border-[#243044] bg-[#0c1018] cursor-crosshair touch-none"
+          />
+          <p className="text-[11px] text-stone-500 dark:text-slate-400">
+            Zaman çizelgeleri, şemalar veya kısa tarih notları çizebilirsin. Çizimin otomatik olarak bu tarayıcıya kaydedilir.
+          </p>
+        </div>
+      ) : subView === 'mistakes' ? (
         <div className="space-y-4">
           {/* Controls */}
           <div className="flex flex-wrap items-center gap-3">
