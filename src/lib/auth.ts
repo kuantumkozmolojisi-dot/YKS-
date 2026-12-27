@@ -81,22 +81,23 @@ function isValidEmail(email: string): boolean {
 export async function getInitialSessionUser(): Promise<AuthUser | null> {
   if (isSupabaseConfigured && supabase) {
     try {
-      const { data } = await supabase.auth.getUser();
-      if (data?.user) {
-        const meta = data.user.user_metadata || {};
-        return {
-          id: data.user.id,
-          email: data.user.email || '',
-          fullName: String(meta.full_name || data.user.email?.split('@')[0] || 'Öğrenci'),
-          track: (['SAY', 'EA', 'SÖZ', 'DİL'].includes(meta.track) ? meta.track : 'SAY') as TrackType,
-          provider: 'supabase',
-        };
-      }
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data?.user) return null;
+
+      const meta = data.user.user_metadata || {};
+      return {
+        id: data.user.id,
+        email: data.user.email || '',
+        fullName: String(meta.full_name || data.user.email?.split('@')[0] || 'Öğrenci'),
+        track: (['SAY', 'EA', 'SÖZ', 'DİL'].includes(meta.track) ? meta.track : 'SAY') as TrackType,
+        provider: 'supabase',
+      };
     } catch {
-      // fall through
+      return null;
     }
   }
 
+  // The local-only account store is used only when no Supabase project is configured.
   try {
     const raw = localStorage.getItem(LOCAL_ACTIVE_PROFILE_KEY);
     if (raw) {
