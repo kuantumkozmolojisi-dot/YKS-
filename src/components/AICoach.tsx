@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Bot, Key, Loader2, Send, User } from 'lucide-react';
+import {
+  AiProviderId,
+  getProviderLabel,
+  loadAiSettings,
+  resolveActiveAiCredentials,
+  saveAiSettings,
+} from '../lib/aiConfig';
 
 interface AICoachProps {
   initialPrompt?: string;
@@ -22,16 +29,15 @@ export const AICoach: React.FC<AICoachProps> = ({
     {
       role: 'assistant',
       content:
-        'Merhaba. Ben YKS çalışma koçun. Takıldığın soruları adım adım açıklayabilir, çalışma programı hazırlayabilir veya deneme net analizine göre öneri sunabilirim. Ayarlar bölümünden kendi Gemini API anahtarını bağladıktan sonra hemen başlayabiliriz.',
+        'Merhaba. Ben YKS çalışma koçun. Takıldığın soruları adım adım açıklayabilir, çalışma programı hazırlayabilir veya deneme net analizine göre öneri sunabilirim. Ayarlar bölümünden DeepSeek, Gemini, OpenAI, Groq veya OpenRouter anahtarını bağladıktan sonra hemen başlayabiliriz.',
     },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [hasApiKey, setHasApiKey] = useState(false);
+  const [aiSettings, setAiSettings] = useState(() => loadAiSettings());
 
   useEffect(() => {
-    const key = localStorage.getItem('gemini_user_api_key');
-    setHasApiKey(!!key);
+    setAiSettings(loadAiSettings());
 
     if (questionContext) {
       handleSendQuestionExplanation(questionContext);
@@ -40,24 +46,41 @@ export const AICoach: React.FC<AICoachProps> = ({
     }
   }, [initialPrompt, questionContext]);
 
-  const getUserApiKey = () => localStorage.getItem('gemini_user_api_key') || '';
+  const activeCreds = resolveActiveAiCredentials(aiSettings);
+  const hasApiKey = Boolean(activeCreds.apiKey);
+  const activeProviderLabel = getProviderLabel(activeCreds.provider);
+
+  const handleQuickSwitch = (nextProvider: AiProviderId) => {
+    const next = { ...aiSettings, provider: nextProvider, model: '' };
+    saveAiSettings(next);
+    setAiSettings(next);
+  };
 
   const handleSendMessage = async (textToSend?: string) => {
     const prompt = textToSend || input;
     if (!prompt.trim()) return;
 
+    const historySnapshot = messages;
     const userMessage = { role: 'user' as const, content: prompt };
     setMessages((prev) => [...prev, userMessage]);
     if (!textToSend) setInput('');
     setLoading(true);
 
-    const userApiKey = getUserApiKey();
+    const settings = loadAiSettings();
+    setAiSettings(settings);
+    const creds = resolveActiveAiCredentials(settings);
 
     try {
       const res = await fetch('/api/ai-coach', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: prompt, history: messages, userApiKey }),
+        body: JSON.stringify({
+          message: prompt,
+          history: historySnapshot,
+          provider: settings.provider === 'auto' ? (creds.apiKey ? creds.provider : 'auto') : settings.provider,
+          model: creds.model || undefined,
+          userApiKey: creds.apiKey,
+        }),
       });
       const data = await res.json();
       if (data.success) {
@@ -83,7 +106,9 @@ export const AICoach: React.FC<AICoachProps> = ({
     setMessages((prev) => [...prev, userMessage]);
     setLoading(true);
 
-    const userApiKey = getUserApiKey();
+    const settings = loadAiSettings();
+    setAiSettings(settings);
+    const creds = resolveActiveAiCredentials(settings);
 
     try {
       const res = await fetch('/api/ai-coach', {
@@ -93,7 +118,9 @@ export const AICoach: React.FC<AICoachProps> = ({
           message: 'Soru çözümü isteği',
           contextType: 'explain_question',
           questionData: qData,
-          userApiKey,
+          provider: settings.provider === 'auto' ? (creds.apiKey ? creds.provider : 'auto') : settings.provider,
+          model: creds.model || undefined,
+          userApiKey: creds.apiKey,
         }),
       });
       const data = await res.json();
@@ -115,27 +142,54 @@ export const AICoach: React.FC<AICoachProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            AI Koç · Kendi Gemini API anahtarınla çalışır
+            AI Koç · {hasApiKey ? `${activeProviderLabel}${activeCreds.model ? ` (${activeCreds.model})` : ''}` : 'Gemini & DeepSeek hazır'}
           </p>
           <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Soru Çözüm ve Çalışma Koçu
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Kişisel API anahtarın tarayıcında saklanır ve yalnızca senin isteklerinde kullanılır.
+            Kayıtlı Gemini ve DeepSeek anahtarların arasında tek tıkla geçiş yapabilirsin.
           </p>
         </div>
 
-        <button
-          onClick={() => setActiveTab('settings')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-            hasApiKey
-              ? 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-              : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100'
-          }`}
-        >
-          <Key className="w-3.5 h-3.5" />
-          {hasApiKey ? 'API Anahtarını Güncelle' : 'API Anahtarı Bağla'}
-        </button>
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden text-xs">
+            <button
+              type="button"
+              onClick={() => handleQuickSwitch('gemini')}
+              className={`px-3 py-2 font-semibold transition-colors ${
+                activeCreds.provider === 'gemini'
+                  ? 'bg-slate-900 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              Gemini
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickSwitch('deepseek')}
+              className={`px-3 py-2 font-semibold transition-colors ${
+                activeCreds.provider === 'deepseek'
+                  ? 'bg-slate-900 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              DeepSeek
+            </button>
+          </div>
+
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              hasApiKey
+                ? 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100'
+            }`}
+          >
+            <Key className="w-3.5 h-3.5" />
+            {hasApiKey ? 'Anahtarları Yönet' : 'API Anahtarı Bağla'}
+          </button>
+        </div>
       </div>
 
       {/* Quick Prompts */}

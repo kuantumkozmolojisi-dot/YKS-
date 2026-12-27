@@ -6,6 +6,14 @@ import {
   isSupabaseConfigured,
   saveSupabaseConfig,
 } from '../lib/supabase';
+import {
+  AI_PROVIDER_PRESETS,
+  AiProviderId,
+  getProviderLabel,
+  loadAiSettings,
+  resolveActiveAiCredentials,
+  saveAiSettings,
+} from '../lib/aiConfig';
 
 const SUPABASE_SCHEMA_PREVIEW = `-- YKS Master PWA - Supabase SQL Editor'a yapıştırın
 -- Doğrulama olmadan direkt kayıt için:
@@ -76,39 +84,61 @@ alter table public.study_goals enable row level security;`;
 
 export const SettingsView: React.FC = () => {
   const currentCreds = getSupabaseCredentials();
+  const initialAi = loadAiSettings();
   const [url, setUrl] = useState(currentCreds.url);
   const [anonKey, setAnonKey] = useState(currentCreds.anonKey);
-  const [geminiKey, setGeminiKey] = useState(
-    () => localStorage.getItem('gemini_user_api_key') || ''
-  );
+  const [aiProvider, setAiProvider] = useState<AiProviderId>(initialAi.provider);
+  const [geminiApiKey, setGeminiApiKey] = useState(initialAi.geminiApiKey);
+  const [deepseekApiKey, setDeepseekApiKey] = useState(initialAi.deepseekApiKey);
+  const [otherApiKey, setOtherApiKey] = useState(initialAi.otherApiKey);
+  const [aiModel, setAiModel] = useState(initialAi.model);
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
   const [copiedSql, setCopiedSql] = useState(false);
 
-  const handleSaveGeminiOnly = () => {
-    const trimmed = geminiKey.trim();
-    if (trimmed) {
-      localStorage.setItem('gemini_user_api_key', trimmed);
+  const activeCreds = resolveActiveAiCredentials({
+    geminiApiKey,
+    deepseekApiKey,
+    otherApiKey,
+    provider: aiProvider,
+    model: aiModel,
+  });
+  const activePreset =
+    AI_PROVIDER_PRESETS.find((p) => p.id === activeCreds.provider) || AI_PROVIDER_PRESETS[1];
+  const activeCount = [geminiApiKey, deepseekApiKey, otherApiKey].filter((k) => k.trim()).length;
+
+  const handleSaveAiOnly = () => {
+    saveAiSettings({
+      geminiApiKey,
+      deepseekApiKey,
+      otherApiKey,
+      provider: aiProvider,
+      model: aiModel,
+    });
+    if (activeCreds.apiKey) {
       setStatusMessage({
         type: 'success',
-        text: 'Gemini API anahtarınız kaydedildi. Artık AI Koç sekmesinde kullanabilirsiniz.',
+        text: `${getProviderLabel(activeCreds.provider)} aktif olacak şekilde API anahtarlarınız kaydedildi.`,
       });
     } else {
-      localStorage.removeItem('gemini_user_api_key');
       setStatusMessage({
         type: 'success',
-        text: 'Kayıtlı Gemini API anahtarı kaldırıldı.',
+        text: 'AI API ayarları güncellendi (kayıtlı anahtar yok).',
       });
     }
   };
 
   const handleSaveAll = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedGemini = geminiKey.trim();
-    if (trimmedGemini) localStorage.setItem('gemini_user_api_key', trimmedGemini);
-    else localStorage.removeItem('gemini_user_api_key');
+    saveAiSettings({
+      geminiApiKey,
+      deepseekApiKey,
+      otherApiKey,
+      provider: aiProvider,
+      model: aiModel,
+    });
 
     const supabaseChanged =
       url.trim() !== currentCreds.url || anonKey.trim() !== currentCreds.anonKey;
@@ -148,13 +178,13 @@ export const SettingsView: React.FC = () => {
     <div className="max-w-3xl mx-auto space-y-8 pb-12">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-6 space-y-1.5">
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Ayarlar · BYOK Gemini API · Supabase & Vercel
+          Ayarlar · Çoklu AI (DeepSeek, Gemini, OpenAI, Groq, OpenRouter) · Supabase & Vercel
         </p>
         <h1 className="font-display text-3xl sm:text-[36px] font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-tight">
           API ve Veritabanı Bağlantıları
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Platform ücretsiz/paylaşımlı bir Gemini API anahtarı barındırmaz. Kendi anahtarınızı bağlayarak ve Supabase bilgilerinizi girerek bulut senkronizasyonunu aktif edebilirsiniz.
+          Hem Google Gemini hem DeepSeek (ayrıca isteğe bağlı OpenAI, Groq veya OpenRouter) anahtarlarınızı aynı anda saklayıp aralarında tek tıkla geçiş yapabilirsiniz.
         </p>
       </div>
 
@@ -162,39 +192,121 @@ export const SettingsView: React.FC = () => {
         onSubmit={handleSaveAll}
         className="surface-card rounded-2xl p-6 sm:p-8 space-y-8"
       >
-        {/* Gemini BYOK */}
+        {/* Multi-provider AI BYOK */}
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <Key className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <Key className="w-5 h-5 text-amber-600 dark:text-[#f2bd63]" />
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-                Gemini API Anahtarı (Kendi Anahtarını Getir)
+                Gemini, DeepSeek ve Diğer AI Anahtarları
               </h2>
             </div>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {geminiKey.trim() ? 'Anahtar girildi' : 'Bağlı değil'}
+              {activeCount > 0 ? `${activeCount} anahtar kayıtlı · Aktif: ${activePreset.label}` : 'Bağlı değil'}
             </span>
           </div>
 
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Anahtarınız yalnızca kendi tarayıcınızda saklanır ve yalnızca soru çözümü veya koçluk isteği gönderdiğinizde güvenli proxy üzerinden kullanılır.
+            Anahtarlarınız yalnızca kendi tarayıcınızda saklanır ve yalnızca soru çözümü veya koçluk isteğinde ilgili resmi HTTPS API’ye iletilir. Güvenliğiniz için anahtarlarınızı sohbet mesajına yazmayın.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="password"
-              value={geminiKey}
-              onChange={(e) => setGeminiKey(e.target.value)}
-              placeholder="AIzaSy..."
-              autoComplete="off"
-              className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Varsayılan AI Sağlayıcı
+              </label>
+              <select
+                value={aiProvider}
+                onChange={(e) => {
+                  const next = e.target.value as AiProviderId;
+                  setAiProvider(next);
+                  const preset = AI_PROVIDER_PRESETS.find((p) => p.id === next);
+                  setAiModel(preset?.defaultModel || '');
+                }}
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+              >
+                {AI_PROVIDER_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Model Adı (İsteğe bağlı)
+              </label>
+              <input
+                type="text"
+                list="ai-model-options"
+                value={aiModel}
+                onChange={(e) => setAiModel(e.target.value)}
+                placeholder={activePreset.defaultModel || 'Örn. gemini-2.5-flash'}
+                autoComplete="off"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+              />
+              <datalist id="ai-model-options">
+                {activePreset.models.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </datalist>
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-1">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Google Gemini API Key <span className="font-normal text-slate-400">(AIzaSy...)</span>
+              </label>
+              <input
+                type="password"
+                value={geminiApiKey}
+                onChange={(e) => setGeminiApiKey(e.target.value)}
+                placeholder="AIzaSy..."
+                autoComplete="off"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                DeepSeek API Key <span className="font-normal text-slate-400">(sk-...)</span>
+              </label>
+              <input
+                type="password"
+                value={deepseekApiKey}
+                onChange={(e) => setDeepseekApiKey(e.target.value)}
+                placeholder="sk-..."
+                autoComplete="off"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Diğer Sağlayıcı Anahtarı <span className="font-normal text-slate-400">(OpenAI / Groq / OpenRouter — isteğe bağlı)</span>
+              </label>
+              <input
+                type="password"
+                value={otherApiKey}
+                onChange={(e) => setOtherApiKey(e.target.value)}
+                placeholder="sk-proj-... / gsk_... / sk-or-v1-..."
+                autoComplete="off"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
             <button
               type="button"
-              onClick={handleSaveGeminiOnly}
+              onClick={handleSaveAiOnly}
               className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
             >
-              Anahtarı Kaydet
+              AI Anahtarlarını Kaydet
             </button>
           </div>
         </section>
