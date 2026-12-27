@@ -166,7 +166,7 @@ async function startServer() {
 
         const interaction = await ai.interactions.create({
           model,
-          input: `${historyPrefix}${userPrompt}`.slice(0, MAX_PROMPT_LENGTH),
+          input: `${historyPrefix.slice(-6000)}${userPrompt}`,
           system_instruction: systemInstruction,
           store: false,
         });
