@@ -112,7 +112,45 @@ export const TestArea: React.FC<TestAreaProps> = ({
   const [calcInput, setCalcInput] = useState('');
   const [fontSize, setFontSize] = useState<'normal' | 'large' | 'xlarge'>('large');
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [showPaletteInFull, setShowPaletteInFull] = useState(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
+
+  const toggleFullScreenMode = () => {
+    setIsFullScreen((prev) => {
+      const next = !prev;
+      if (next) {
+        setShowPaletteInFull(false);
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {
+              // gracefully keep CSS fullscreen inside restricted iframes
+            });
+          }
+        } catch {
+          // ignore iframe restrictions
+        }
+      } else {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch {
+          // ignore
+        }
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement && isFullScreen) {
+        // Keep CSS focus mode unless user explicitly presses Escape or Çık
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, [isFullScreen]);
 
   useEffect(() => {
     const generated = generateQuestionsForExam(exam.id);
@@ -157,6 +195,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
       const current = displayedQuestions[currentIndex];
       if (!current) return;
 
+      const lower = e.key.toLowerCase();
       if (e.key === 'ArrowRight' && currentIndex < displayedQuestions.length - 1) {
         setCurrentIndex((i) => i + 1);
       } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
@@ -164,11 +203,22 @@ export const TestArea: React.FC<TestAreaProps> = ({
       } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
         const idx = Number(e.key) - 1;
         setUserAnswers((prev) => ({ ...prev, [current.id]: idx }));
-      } else if (['a', 'b', 'c', 'd', 'e'].includes(e.key.toLowerCase())) {
-        const idx = e.key.toLowerCase().charCodeAt(0) - 97;
+      } else if (['a', 'b', 'c', 'd', 'e'].includes(lower)) {
+        const idx = lower.charCodeAt(0) - 97;
         setUserAnswers((prev) => ({ ...prev, [current.id]: idx }));
+      } else if (lower === 'f') {
+        toggleFullScreenMode();
+      } else if (lower === 'p' && isFullScreen) {
+        setShowPaletteInFull((v) => !v);
       } else if (e.key === 'Escape' && isFullScreen) {
         setIsFullScreen(false);
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch {
+          // ignore
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -300,14 +350,24 @@ export const TestArea: React.FC<TestAreaProps> = ({
           </div>
 
           <button
-            onClick={() => setIsFullScreen(!isFullScreen)}
-            title="Tam ekran okuma modu"
+            onClick={toggleFullScreenMode}
+            title="Tam ekran okuma modu (Kısayol: F)"
             aria-label="Tam ekran"
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            <span className="hidden sm:inline">{isFullScreen ? 'Çık' : 'Tam Ekran'}</span>
+            <span className="hidden sm:inline">{isFullScreen ? 'Tam Ekrandan Çık' : 'Tam Ekran Oku'}</span>
           </button>
+
+          {isFullScreen && (
+            <button
+              onClick={() => setShowPaletteInFull((v) => !v)}
+              title="Soru paletini göster/gizle (Kısayol: P)"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+            >
+              {showPaletteInFull ? 'Paleti Gizle' : 'Paleti Göster'}
+            </button>
+          )}
 
           <button
             onClick={onCancel}
@@ -413,12 +473,28 @@ export const TestArea: React.FC<TestAreaProps> = ({
       {/* Main Layout */}
       <div
         className={`${
-          isFullScreen ? 'max-w-[1440px]' : 'max-w-7xl'
+          isFullScreen && !showPaletteInFull
+            ? 'max-w-4xl'
+            : isFullScreen
+            ? 'max-w-[1440px]'
+            : 'max-w-7xl'
         } mx-auto px-4 sm:px-6 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start`}
       >
         {/* Question Card */}
-        <div className={isFullScreen ? 'lg:col-span-9' : 'lg:col-span-8'}>
-          <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 space-y-8">
+        <div
+          className={
+            isFullScreen && !showPaletteInFull
+              ? 'lg:col-span-12'
+              : isFullScreen
+              ? 'lg:col-span-9'
+              : 'lg:col-span-8'
+          }
+        >
+          <div
+            className={`rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${
+              isFullScreen ? 'p-8 sm:p-12 shadow-sm' : 'p-6 sm:p-10'
+            } space-y-8`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-3 text-xs">
                 <span className="font-mono font-bold text-base text-slate-900 dark:text-slate-50 tabular-nums">
@@ -509,7 +585,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
               </button>
 
               <span className="hidden sm:inline text-xs text-slate-400">
-                Kısayol: A–E şık seç, ok tuşları ilerle
+                Kısayol: A–E şık · Oklar ilerle · F tam ekran{isFullScreen ? ' · P palet' : ''}
               </span>
 
               <button
@@ -526,6 +602,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
         </div>
 
         {/* Palette */}
+        {(!isFullScreen || showPaletteInFull) && (
         <div className={isFullScreen ? 'lg:col-span-3' : 'lg:col-span-4'}>
           <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sticky top-28 space-y-4">
             <div className="flex items-center justify-between">
@@ -574,6 +651,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* Safe Calculator Modal */}

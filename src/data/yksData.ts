@@ -1,6 +1,8 @@
 import { Exam, FormulaItem, Question } from './types';
 import { generateAyt300Bank, generateAytStandard80 } from './aytBank';
 import { generateTyt500Bank, generateTytStandard120 } from './tytBank';
+import { generateAytEdebiyatTarihBank } from './extraAytPools';
+import { generateOdakBank } from './extraFocusPools';
 
 export type {
   Difficulty,
@@ -26,7 +28,7 @@ export const EXAMS: Exam[] = [
     durationMinutes: 165,
     totalQuestions: 120,
     description:
-      'Türkçe (40), Sosyal Bilgiler (20), Temel Matematik (40) ve Fen Bilimleri (20) bölümlerinden oluşan gerçek süreli TYT deneme sınavı. Kolay-Orta-Zor sıralanabilir.',
+      'Türkçe (40), Sosyal Bilgiler (20), Temel Matematik (40) ve Fen Bilimleri (20) bölümlerinden oluşan gerçek süreli TYT deneme sınavı.',
     sections: [
       { name: 'Türkçe', questionCount: 40, startNum: 1, endNum: 40 },
       { name: 'Sosyal Bilgiler', questionCount: 20, startNum: 41, endNum: 60 },
@@ -44,12 +46,49 @@ export const EXAMS: Exam[] = [
     durationMinutes: 180,
     totalQuestions: 80,
     description:
-      'Matematik (40), Fizik (14), Kimya (13) ve Biyoloji (13) derslerinden oluşan gerçek süreli AYT Sayısal deneme sınavı. Çözümlü ve zorluk filtreli.',
+      'Matematik (40), Fizik (14), Kimya (13) ve Biyoloji (13) derslerinden oluşan gerçek süreli AYT Sayısal deneme sınavı.',
     sections: [
       { name: 'Matematik', questionCount: 40, startNum: 1, endNum: 40 },
       { name: 'Fizik', questionCount: 14, startNum: 41, endNum: 54 },
       { name: 'Kimya', questionCount: 13, startNum: 55, endNum: 67 },
       { name: 'Biyoloji', questionCount: 13, startNum: 68, endNum: 80 },
+    ],
+  },
+  {
+    id: 'ayt-edeb-tar',
+    title: 'AYT Edebiyat & Tarih Özel Bankası (115 Özgün Soru)',
+    shortTitle: 'AYT Edebiyat & Tarih',
+    type: 'AYT',
+    kind: 'bank',
+    track: 'EA / Sözel / Sayısal',
+    durationMinutes: 160,
+    totalQuestions: 115,
+    description:
+      'İslamiyet öncesinden Cumhuriyet romanına 60 AYT Edebiyat ve İlk Çağ\'dan Soğuk Savaş\'a 55 AYT Tarih sorusundan oluşan özel tekrar bankası.',
+    sections: [
+      { name: 'AYT Edebiyat', questionCount: 60, startNum: 1, endNum: 60 },
+      { name: 'AYT Tarih', questionCount: 55, startNum: 61, endNum: 115 },
+    ],
+  },
+  {
+    id: 'odak-karma',
+    title: 'Odak Karma Banka: Paragraf, Biyoloji, Fizik, Sosyal (188 Soru)',
+    shortTitle: 'Odak Karma (188)',
+    type: 'TYT',
+    kind: 'bank',
+    track: 'Genel',
+    durationMinutes: 240,
+    totalQuestions: 188,
+    description:
+      'Paragraf (35), Biyoloji (35), Fizik (35) ve Sosyal Bilgiler (36) ağırlıklı; ayrıca Din Kültürü (15), Matematik (16) ve Kimya (16) içeren yoğunlaştırılmış yeni nesil havuz.',
+    sections: [
+      { name: 'Paragraf', questionCount: 35, startNum: 1, endNum: 35 },
+      { name: 'Biyoloji', questionCount: 35, startNum: 36, endNum: 70 },
+      { name: 'Fizik', questionCount: 35, startNum: 71, endNum: 105 },
+      { name: 'Sosyal Bilgiler', questionCount: 36, startNum: 106, endNum: 141 },
+      { name: 'Din Kültürü', questionCount: 15, startNum: 142, endNum: 156 },
+      { name: 'Matematik', questionCount: 16, startNum: 157, endNum: 172 },
+      { name: 'Kimya', questionCount: 16, startNum: 173, endNum: 188 },
     ],
   },
   {
@@ -62,7 +101,7 @@ export const EXAMS: Exam[] = [
     durationMinutes: 450,
     totalQuestions: 500,
     description:
-      'Türkçe, Tarih, Coğrafya, Felsefe, Din Kültürü, Matematik, Fizik, Kimya ve Biyoloji derslerinin tamamını kapsayan 500 soruluk TYT pratik havuzu.',
+      'Türkçe, Paragraf, Tarih, Coğrafya, Felsefe, Din Kültürü, Matematik, Fizik, Kimya ve Biyoloji derslerinin tamamını kapsayan 500 soruluk genişletilmiş TYT havuzu.',
     sections: [
       { name: 'Türkçe', questionCount: 100, startNum: 1, endNum: 100 },
       { name: 'Tarih', questionCount: 60, startNum: 101, endNum: 160 },
@@ -85,7 +124,7 @@ export const EXAMS: Exam[] = [
     durationMinutes: 360,
     totalQuestions: 300,
     description:
-      'AYT Edebiyat (60), AYT Tarih (45), AYT Coğrafya (30), AYT Felsefe Grubu (25), AYT Matematik (65), AYT Fizik (25), AYT Kimya (25) ve AYT Biyoloji (25) olmak üzere 300 yeni soru.',
+      'AYT Edebiyat (60), AYT Tarih (45), AYT Coğrafya (30), AYT Felsefe Grubu (25), AYT Matematik (65), AYT Fizik (25), AYT Kimya (25) ve AYT Biyoloji (25) olmak üzere 300 soru.',
     sections: [
       { name: 'AYT Edebiyat', questionCount: 60, startNum: 1, endNum: 60 },
       { name: 'AYT Tarih', questionCount: 45, startNum: 61, endNum: 105 },
@@ -108,6 +147,12 @@ export function generateQuestionsForExam(examId: string): Question[] {
   switch (examId) {
     case 'tyt-deneme-1':
       questions = generateTytStandard120();
+      break;
+    case 'ayt-edeb-tar':
+      questions = generateAytEdebiyatTarihBank();
+      break;
+    case 'odak-karma':
+      questions = generateOdakBank();
       break;
     case 'tyt-500':
       questions = generateTyt500Bank();

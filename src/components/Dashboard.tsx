@@ -261,54 +261,68 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <div className="space-y-8 pb-12">
       {/* Hero Split */}
-      <section className="rounded-xl bg-slate-900 dark:bg-slate-900 text-white border border-slate-800 p-7 sm:p-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <p className="text-xs font-medium text-slate-300">
-              YKS 2026 Hazırlık Paneli · TYT 620+ & AYT 380+ Soru
-            </p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-balance">
-              Denemeni çöz, netlerini analiz et ve toplulukla birlikte ilerle.
-            </h1>
-            <p className="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
-              Kolay, Orta ve Zor sıralamalı deneme deneyimi, tam ekran okuma modu, öğrenci topluluğu ve kendi Gemini API anahtarınla çalışan yapay zeka koçluğu tek panelde.
-            </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <button
-                onClick={() => setActiveTab('exams')}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                Denemelere Başla
-              </button>
-              <button
-                onClick={() => setActiveTab('community')}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-100 transition-colors"
-              >
-                <Users className="w-4 h-4" />
-                Öğrenci Topluluğu
-              </button>
+      <section className="relative overflow-hidden rounded-2xl bg-slate-900 text-white border border-slate-800">
+        <img
+          src="/src/assets/images/yks_study_hero_1798356894653.jpg"
+          alt="YKS çalışma masası"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none"
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).style.display = 'none';
+          }}
+        />
+        <div className="relative bg-gradient-to-r from-slate-950/92 via-slate-900/82 to-slate-900/60 p-7 sm:p-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="text-xs font-medium text-blue-300">
+                YKS 2026 Hazırlık Platformu · 1.300+ Özgün &amp; Güncel Soru
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-balance">
+                Denemeni tam ekran çöz, netlerini izle ve toplulukla birlikte yüksel.
+              </h1>
+              <p className="text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed">
+                AYT Edebiyat ve Tarih özel bankası, Paragraf, Biyoloji, Fizik ve Sosyal ağırlıklı odak havuzu, zorluk sıralaması ve e-posta doğrulamasız hızlı kayıt tek platformda.
+              </p>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <button
+                  onClick={() => setActiveTab('exams')}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  Denemelere Başla
+                </button>
+                <button
+                  onClick={() => setActiveTab('community')}
+                  className="inline-flex items-center gap-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors"
+                >
+                  <Users className="w-4 h-4" />
+                  Öğrenci Topluluğu
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-5 rounded-xl bg-slate-800/70 border border-slate-700 p-6">
-            <p className="text-xs font-medium text-slate-300 mb-4">
-              {timeLeft.days > 0 ? '20 Haziran 2026 YKS geri sayım' : 'YKS 2026 sınav dönemi aktif'}
-            </p>
-            <div className="grid grid-cols-4 gap-3 text-center tabular-nums">
-              {[
-                { label: 'Gün', value: timeLeft.days },
-                { label: 'Saat', value: timeLeft.hours },
-                { label: 'Dakika', value: timeLeft.minutes },
-                { label: 'Saniye', value: timeLeft.seconds },
-              ].map((cell) => (
-                <div key={cell.label} className="rounded-lg bg-slate-900/80 border border-slate-700/80 py-3 px-2">
-                  <div className="text-2xl sm:text-3xl font-bold font-mono text-white">
-                    {String(cell.value).padStart(2, '0')}
+            <div className="lg:col-span-5 rounded-xl bg-slate-950/65 backdrop-blur-md border border-white/15 p-6">
+              <p className="text-xs font-medium text-slate-300 mb-4">
+                {timeLeft.days > 0 ? '20 Haziran 2026 YKS geri sayım' : 'YKS 2026 sınav dönemi aktif'}
+              </p>
+              <div className="grid grid-cols-4 gap-3 text-center tabular-nums">
+                {[
+                  { label: 'Gün', value: timeLeft.days },
+                  { label: 'Saat', value: timeLeft.hours },
+                  { label: 'Dakika', value: timeLeft.minutes },
+                  { label: 'Saniye', value: timeLeft.seconds },
+                ].map((cell) => (
+                  <div
+                    key={cell.label}
+                    className="rounded-lg bg-slate-900/80 border border-white/10 py-3 px-2"
+                  >
+                    <div className="text-2xl sm:text-3xl font-bold font-mono text-white">
+                      {String(cell.value).padStart(2, '0')}
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-1">{cell.label}</div>
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1">{cell.label}</div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </div>

@@ -12,6 +12,11 @@ import {
 } from 'lucide-react';
 import { CommunityComment, CommunityPost } from '../data/types';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { AuthUser } from '../lib/auth';
+
+interface CommunityViewProps {
+  currentUser?: AuthUser | null;
+}
 
 const STORAGE_KEY = 'yks_master_community_posts_v1';
 const LIKES_KEY = 'yks_master_community_likes_v1';
@@ -126,7 +131,7 @@ function formatRelativeTime(iso: string): string {
   return `${diffDays} gün önce`;
 }
 
-export const CommunityView: React.FC = () => {
+export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => {
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
   const [category, setCategory] = useState<'Tümü' | CommunityPost['category']>('Tümü');
@@ -139,13 +144,22 @@ export const CommunityView: React.FC = () => {
 
   // New post form state
   const [authorName, setAuthorName] = useState(
-    () => localStorage.getItem('yks_student_nickname') || ''
+    () => currentUser?.fullName || localStorage.getItem('yks_student_nickname') || ''
   );
-  const [authorTrack, setAuthorTrack] = useState<CommunityPost['authorTrack']>('SAY');
+  const [authorTrack, setAuthorTrack] = useState<CommunityPost['authorTrack']>(
+    () => currentUser?.track || 'SAY'
+  );
   const [newCategory, setNewCategory] = useState<CommunityPost['category']>('Soru Paylaşımı');
-  const [newSubject, setNewSubject] = useState('AYT Matematik');
+  const [newSubject, setNewSubject] = useState('AYT Edebiyat');
   const [newTitle, setNewTitle] = useState('');
   const [newBody, setNewBody] = useState('');
+
+  useEffect(() => {
+    if (currentUser) {
+      setAuthorName(currentUser.fullName);
+      setAuthorTrack(currentUser.track);
+    }
+  }, [currentUser]);
 
   // Comment drafts keyed by postId
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
@@ -254,20 +268,22 @@ export const CommunityView: React.FC = () => {
     };
 
     if (isSupabaseConfigured && supabase) {
+      const insertPayload: Record<string, any> = {
+        author_name: newPost.authorName,
+        author_track: newPost.authorTrack,
+        category: newPost.category,
+        subject: newPost.subject,
+        title: newPost.title,
+        body: newPost.body,
+        likes: 0,
+        solved: false,
+      };
+      if (currentUser?.provider === 'supabase') {
+        insertPayload.user_id = currentUser.id;
+      }
       const { data, error } = await supabase
         .from('community_posts')
-        .insert([
-          {
-            author_name: newPost.authorName,
-            author_track: newPost.authorTrack,
-            category: newPost.category,
-            subject: newPost.subject,
-            title: newPost.title,
-            body: newPost.body,
-            likes: 0,
-            solved: false,
-          },
-        ])
+        .insert([insertPayload])
         .select()
         .single();
       if (!error && data?.id) {
@@ -329,16 +345,18 @@ export const CommunityView: React.FC = () => {
     };
 
     if (isSupabaseConfigured && supabase && !post.id.startsWith('seed-')) {
+      const commentPayload: Record<string, any> = {
+        post_id: post.id,
+        author_name: newComment.authorName,
+        author_track: newComment.authorTrack,
+        body: newComment.body,
+      };
+      if (currentUser?.provider === 'supabase') {
+        commentPayload.user_id = currentUser.id;
+      }
       const { data, error } = await supabase
         .from('community_comments')
-        .insert([
-          {
-            post_id: post.id,
-            author_name: newComment.authorName,
-            author_track: newComment.authorTrack,
-            body: newComment.body,
-          },
-        ])
+        .insert([commentPayload])
         .select()
         .single();
       if (!error && data?.id) {

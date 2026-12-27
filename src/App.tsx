@@ -7,9 +7,11 @@ import { TestArea } from './components/TestArea';
 import { ResultView } from './components/ResultView';
 import { AICoach } from './components/AICoach';
 import { SettingsView } from './components/SettingsView';
+import { AuthModal } from './components/AuthModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { DifficultyMode, Exam, ExamResult } from './data/yksData';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
+import { AuthUser, getInitialSessionUser, logoutDirect } from './lib/auth';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -18,6 +20,8 @@ export default function App() {
   const [currentResult, setCurrentResult] = useState<ExamResult | null>(null);
   const [savedResults, setSavedResults] = useState<ExamResult[]>([]);
   const [aiQuestionContext, setAiQuestionContext] = useState<any | undefined>(undefined);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return localStorage.getItem('yks_theme') === 'dark';
@@ -36,6 +40,12 @@ export default function App() {
       localStorage.setItem('yks_theme', 'light');
     }
   }, [isDark]);
+
+  useEffect(() => {
+    getInitialSessionUser().then((u) => {
+      if (u) setCurrentUser(u);
+    });
+  }, []);
 
   useEffect(() => {
     const loadResults = async () => {
@@ -71,7 +81,7 @@ export default function App() {
       }
     };
     loadResults();
-  }, []);
+  }, [currentUser]);
 
   const handleStartExam = (exam: Exam, mode: DifficultyMode = 'standard') => {
     setExamMode(mode);
@@ -85,19 +95,21 @@ export default function App() {
 
     if (isSupabaseConfigured && supabase) {
       try {
-        await supabase.from('yks_results').insert([
-          {
-            exam_id: result.examId,
-            exam_title: result.examTitle,
-            exam_type: result.examType,
-            total_net: result.totalNet,
-            total_correct: result.totalCorrect,
-            total_wrong: result.totalWrong,
-            total_blank: result.totalBlank,
-            duration_used_seconds: result.durationUsedSeconds ?? null,
-            result_data: result,
-          },
-        ]);
+        const payload: Record<string, any> = {
+          exam_id: result.examId,
+          exam_title: result.examTitle,
+          exam_type: result.examType,
+          total_net: result.totalNet,
+          total_correct: result.totalCorrect,
+          total_wrong: result.totalWrong,
+          total_blank: result.totalBlank,
+          duration_used_seconds: result.durationUsedSeconds ?? null,
+          result_data: result,
+        };
+        if (currentUser?.provider === 'supabase') {
+          payload.user_id = currentUser.id;
+        }
+        await supabase.from('yks_results').insert([payload]);
       } catch {
         // already persisted locally
       }
@@ -106,6 +118,11 @@ export default function App() {
     setActiveExam(null);
     setCurrentResult(result);
     setActiveTab('results');
+  };
+
+  const handleLogout = async () => {
+    await logoutDirect();
+    setCurrentUser(null);
   };
 
   return (
@@ -120,6 +137,8 @@ export default function App() {
         examInProgress={activeExam !== null}
         isDark={isDark}
         toggleDark={() => setIsDark((d) => !d)}
+        currentUser={currentUser}
+        onOpenAuth={() => setShowAuthModal(true)}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -154,7 +173,7 @@ export default function App() {
             {activeTab === 'exams' && (
               <ExamList startExam={handleStartExam} savedResults={savedResults} />
             )}
-            {activeTab === 'community' && <CommunityView />}
+            {activeTab === 'community' && <CommunityView currentUser={currentUser} />}
             {activeTab === 'results' &&
               (savedResults.length > 0 ? (
                 <ResultView
@@ -188,6 +207,15 @@ export default function App() {
           </>
         )}
       </main>
+
+      {showAuthModal && (
+        <AuthModal
+          currentUser={currentUser}
+          onClose={() => setShowAuthModal(false)}
+          onAuthSuccess={(user) => setCurrentUser(user)}
+          onLogout={handleLogout}
+        />
+      )}
 
       <OfflineIndicator />
     </div>

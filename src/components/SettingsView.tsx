@@ -8,8 +8,20 @@ import {
 } from '../lib/supabase';
 
 const SUPABASE_SCHEMA_PREVIEW = `-- YKS Master PWA - Supabase SQL Editor'a yapıştırın
+-- Doğrulama olmadan direkt kayıt için:
+-- Authentication > Providers > Email > "Confirm email" = OFF
+
+create table if not exists public.user_profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null,
+  email text not null,
+  track text not null default 'SAY',
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.yks_results (
   id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
   exam_id text not null,
   exam_title text not null,
   exam_type text not null check (exam_type in ('TYT', 'AYT')),
@@ -24,6 +36,7 @@ create table if not exists public.yks_results (
 
 create table if not exists public.community_posts (
   id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
   author_name text not null,
   author_track text not null default 'SAY',
   category text not null,
@@ -38,6 +51,7 @@ create table if not exists public.community_posts (
 create table if not exists public.community_comments (
   id uuid primary key default gen_random_uuid(),
   post_id uuid not null references public.community_posts(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete set null,
   author_name text not null,
   author_track text not null default 'SAY',
   body text not null,
@@ -46,6 +60,7 @@ create table if not exists public.community_comments (
 
 create table if not exists public.study_goals (
   id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
   title text not null,
   subject text not null default 'Genel',
   target_questions integer,
@@ -53,6 +68,7 @@ create table if not exists public.study_goals (
   created_at timestamptz not null default now()
 );
 
+alter table public.user_profiles enable row level security;
 alter table public.yks_results enable row level security;
 alter table public.community_posts enable row level security;
 alter table public.community_comments enable row level security;
@@ -303,13 +319,16 @@ export const SettingsView: React.FC = () => {
         </pre>
       </div>
 
-      {/* Vercel Deploy Guide */}
+      {/* Vercel & Auth Deploy Guide */}
       <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-3">
         <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-          Vercel & PWA Yayınlama Hazırlığı
+          Vercel Yayınlama &amp; Doğrulamasız Direkt Kayıt
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-          Depo kökündeki <code className="font-mono text-xs">vercel.json</code> dosyası SPA yönlendirmelerini ve PWA başlıklarını otomatik ayarlar; <code className="font-mono text-xs">api/ai-coach.ts</code> dosyası Vercel Serverless Function olarak çalışır. Vercel Environment Variables bölümüne yalnızca <code className="font-mono text-xs">VITE_SUPABASE_URL</code> ve <code className="font-mono text-xs">VITE_SUPABASE_ANON_KEY</code> ekleyip yayınlayabilirsiniz.
+          Depo kökündeki <code className="font-mono text-xs">vercel.json</code> dosyası SPA yönlendirmelerini ve PWA başlıklarını otomatik ayarlar; <code className="font-mono text-xs">api/ai-coach.ts</code> dosyası Vercel Serverless Function olarak çalışır. Vercel Environment Variables bölümüne <code className="font-mono text-xs">VITE_SUPABASE_URL</code> ve <code className="font-mono text-xs">VITE_SUPABASE_ANON_KEY</code> ekleyip yayınlayabilirsiniz.
+        </p>
+        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Öğrencilerin e-posta doğrulaması beklemeden anında kayıt olabilmesi için Supabase Dashboard &gt; <strong>Authentication</strong> &gt; <strong>Providers</strong> &gt; <strong>Email</strong> bölümünde <strong>Confirm email</strong> ayarını kapalı (OFF) konuma getirmeniz yeterlidir.
         </p>
       </div>
     </div>

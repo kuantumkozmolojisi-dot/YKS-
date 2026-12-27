@@ -12,6 +12,14 @@ import {
   TYT_KIMYA_ITEMS,
   TYT_BIYO_ITEMS,
 } from './tytSciencePools';
+import {
+  EXTRA_PARAGRAF_ITEMS,
+  EXTRA_BIYO_ITEMS,
+  EXTRA_FIZIK_ITEMS,
+  EXTRA_KIMYA_ITEMS,
+  EXTRA_DIN_ITEMS,
+  EXTRA_SOSYAL_ITEMS,
+} from './extraFocusPools';
 
 function makeTytMathQuestion(idx: number, qNum: number): Question {
   const seed = qNum * 17 + idx * 5;
@@ -341,36 +349,49 @@ export function generateTytStandard120(): Question[] {
   return questions;
 }
 
-// 500-question Mega TYT Bank across all 9 TYT subjects
+// 500-question Mega TYT Bank across all 9 TYT subjects (enriched with extra unique pools)
 export function generateTyt500Bank(): Question[] {
   const questions: Question[] = [];
   let n = 1;
 
-  for (const q of expandConceptPool(TYT_TURKCE_ITEMS, 100, 'Türkçe', 'tyt500-tr', n)) {
+  const extraTarih = EXTRA_SOSYAL_ITEMS.filter((i) => i.topic === 'Sosyal - Tarih');
+  const extraCog = EXTRA_SOSYAL_ITEMS.filter((i) => i.topic === 'Sosyal - Coğrafya');
+  const extraFel = EXTRA_SOSYAL_ITEMS.filter((i) => i.topic === 'Sosyal - Felsefe');
+
+  const trPool = [...TYT_TURKCE_ITEMS, ...EXTRA_PARAGRAF_ITEMS];
+  const tarPool = [...TYT_TARIH_ITEMS, ...extraTarih];
+  const cogPool = [...TYT_COGRAFYA_ITEMS, ...extraCog];
+  const felPool = [...TYT_FELSEFE_ITEMS, ...extraFel];
+  const dinPool = [...TYT_DIN_ITEMS, ...EXTRA_DIN_ITEMS];
+  const fizPool = [...TYT_FIZIK_ITEMS, ...EXTRA_FIZIK_ITEMS];
+  const kimPool = [...TYT_KIMYA_ITEMS, ...EXTRA_KIMYA_ITEMS];
+  const bioPool = [...TYT_BIYO_ITEMS, ...EXTRA_BIYO_ITEMS];
+
+  for (const q of expandConceptPool(trPool, 100, 'Türkçe', 'tyt500-tr', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
-  for (const q of expandConceptPool(TYT_TARIH_ITEMS, 60, 'Tarih', 'tyt500-tar', n)) {
+  for (const q of expandConceptPool(tarPool, 60, 'Tarih', 'tyt500-tar', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
-  for (const q of expandConceptPool(TYT_COGRAFYA_ITEMS, 60, 'Coğrafya', 'tyt500-cog', n)) {
+  for (const q of expandConceptPool(cogPool, 60, 'Coğrafya', 'tyt500-cog', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
-  for (const q of expandConceptPool(TYT_FELSEFE_ITEMS, 40, 'Felsefe', 'tyt500-fel', n)) {
+  for (const q of expandConceptPool(felPool, 40, 'Felsefe', 'tyt500-fel', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
-  for (const q of expandConceptPool(TYT_DIN_ITEMS, 40, 'Din Kültürü', 'tyt500-din', n)) {
+  for (const q of expandConceptPool(dinPool, 40, 'Din Kültürü', 'tyt500-din', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
   for (let i = 0; i < 100; i++) {
     questions.push({ ...makeTytMathQuestion(i, n++), subject: 'Matematik', id: `tyt500-mat-${i + 1}` });
   }
-  for (const q of expandConceptPool(TYT_FIZIK_ITEMS, 40, 'Fizik', 'tyt500-fiz', n)) {
+  for (const q of expandConceptPool(fizPool, 40, 'Fizik', 'tyt500-fiz', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
-  for (const q of expandConceptPool(TYT_KIMYA_ITEMS, 30, 'Kimya', 'tyt500-kim', n)) {
+  for (const q of expandConceptPool(kimPool, 30, 'Kimya', 'tyt500-kim', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
-  for (const q of expandConceptPool(TYT_BIYO_ITEMS, 30, 'Biyoloji', 'tyt500-bio', n)) {
+  for (const q of expandConceptPool(bioPool, 30, 'Biyoloji', 'tyt500-bio', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
   return questions;
