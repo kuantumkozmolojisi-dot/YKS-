@@ -17,7 +17,14 @@ import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { AuthUser, getInitialSessionUser, logoutDirect } from './lib/auth';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const code = new URLSearchParams(window.location.search).get('duel');
+      return code && code.trim().length >= 4 ? 'duels' : 'dashboard';
+    } catch {
+      return 'dashboard';
+    }
+  });
   const [activeExam, setActiveExam] = useState<Exam | null>(null);
   const [examMode, setExamMode] = useState<DifficultyMode>('standard');
   const [currentResult, setCurrentResult] = useState<ExamResult | null>(null);
