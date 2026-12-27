@@ -52,6 +52,8 @@ export interface ExamResult {
   examId: string;
   examTitle: string;
   examType: 'TYT' | 'AYT';
+  userName?: string;
+  userTrack?: string;
   date: string;
   durationUsedSeconds?: number;
   totalQuestions: number;
@@ -117,25 +119,94 @@ export function buildShuffledOptions(
   seed: number
 ): { options: string[]; correctAnswer: number } {
   const cleanCorrect = correctText.trim();
-  const cleanDistractors = distractors
-    .map((d) => d.trim())
-    .filter((d) => d !== cleanCorrect)
-    .slice(0, 4);
+  const seen = new Set<string>([cleanCorrect.toLowerCase()]);
+  const cleanDistractors: string[] = [];
 
-  while (cleanDistractors.length < 4) {
-    cleanDistractors.push(`Yukarıdaki ifadelerden farklı olarak (${cleanDistractors.length + 1})`);
+  for (const raw of distractors) {
+    const d = raw.trim();
+    const key = d.toLowerCase();
+    if (!d || seen.has(key)) continue;
+    seen.add(key);
+    cleanDistractors.push(d);
+    if (cleanDistractors.length === 4) break;
+  }
+
+  // Generate smart, domain-consistent fallback distractors if a parametric collision occurred
+  if (cleanDistractors.length < 4) {
+    const numUnitMatch = cleanCorrect.match(/^([A-Za-zİıŞşĞğÜüÖöÇç\s=]+?)?(-?\d+(?:[.,]\d+)?)(\s*[%A-Za-z°²³/\-·]+)?$/);
+    const fracMatch = cleanCorrect.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+
+    if (fracMatch) {
+      const num = parseInt(fracMatch[1], 10);
+      const den = parseInt(fracMatch[2], 10);
+      const candidates = [
+        `${num + 1}/${den}`,
+        `${num}/${den + 1}`,
+        `${Math.max(1, num - 1)}/${den}`,
+        `${num + 2}/${den + 1}`,
+        `${num}/${Math.max(2, den - 1)}`,
+        `${den}/${Math.max(1, Math.abs(num))}`,
+        `${num + 3}/${den}`,
+      ];
+      for (const c of candidates) {
+        if (cleanDistractors.length === 4) break;
+        const k = c.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          cleanDistractors.push(c);
+        }
+      }
+    } else if (numUnitMatch) {
+      const prefix = numUnitMatch[1] ?? '';
+      const rawNum = numUnitMatch[2];
+      const suffix = numUnitMatch[3] ?? '';
+      const usesComma = rawNum.includes(',');
+      const isDecimal = rawNum.includes('.') || rawNum.includes(',');
+      const numVal = parseFloat(rawNum.replace(',', '.'));
+      const step = isDecimal ? 0.5 : Math.abs(numVal) >= 100 ? 10 : Math.abs(numVal) >= 20 ? 5 : 2;
+      const offsets = [step, -step, step * 2, -step * 2, step * 3, 1, -1, 3, -3, 4, 6, 8];
+      for (const off of offsets) {
+        if (cleanDistractors.length === 4) break;
+        const v = numVal + off;
+        if (v < 0 && numVal >= 0 && !prefix.includes('=') && Math.abs(off) > numVal) continue;
+        const formatted = isDecimal
+          ? v.toFixed(rawNum.split(/[.,]/)[1].length).replace('.', usesComma ? ',' : '.')
+          : `${Math.round(v)}`;
+        const candidate = `${prefix}${formatted}${suffix}`.trim();
+        const k = candidate.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          cleanDistractors.push(candidate);
+        }
+      }
+    }
+
+    const neutralFallbacks = ['Hiçbiri', 'Belirlenemez', 'Yalnız III', 'I ve II', 'I, II ve III'];
+    for (const nf of neutralFallbacks) {
+      if (cleanDistractors.length === 4) break;
+      const k = nf.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        cleanDistractors.push(nf);
+      }
+    }
   }
 
   const pool = [
     { text: cleanCorrect, isCorrect: true },
-    ...cleanDistractors.map((text) => ({ text, isCorrect: false })),
+    ...cleanDistractors.slice(0, 4).map((text) => ({ text, isCorrect: false })),
   ];
 
-  // Simple deterministic LCG shuffle
-  let s = Math.abs(seed * 9301 + 49297) % 233280;
+  // Well-mixed deterministic PRNG (mulberry32) for balanced A-E distribution
+  let a = (Math.floor(Math.abs(seed)) ^ 0x6d2b79f5) >>> 0;
+  const nextRand = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   for (let i = pool.length - 1; i > 0; i--) {
-    s = (s * 9301 + 49297) % 233280;
-    const j = Math.floor((s / 233280) * (i + 1));
+    const j = Math.floor(nextRand() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
 

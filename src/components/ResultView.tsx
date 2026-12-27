@@ -1,5 +1,11 @@
-import React, { useState } from 'react';
-import { Trophy, CheckCircle2, XCircle, AlertCircle, ArrowLeft, Bot, BookOpen, Sparkles } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Bot,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react';
 
 interface ResultViewProps {
   result: any;
@@ -7,105 +13,157 @@ interface ResultViewProps {
   onAskAIAboutQuestion: (question: any) => void;
 }
 
-export const ResultView: React.FC<ResultViewProps> = ({ result, onBackToDashboard, onAskAIAboutQuestion }) => {
-  const [selectedSection, setSelectedSection] = useState<string>(Object.keys(result.sectionResults)[0]);
+export const ResultView: React.FC<ResultViewProps> = ({
+  result,
+  onBackToDashboard,
+  onAskAIAboutQuestion,
+}) => {
+  const sectionKeys = Object.keys(result.sectionResults || {});
+  const [selectedSection, setSelectedSection] = useState<string>(sectionKeys[0] || '');
 
-  const { totalCorrect, totalWrong, totalBlank, totalNet, sectionResults, questions, userAnswers } = result;
+  const {
+    totalCorrect,
+    totalWrong,
+    totalBlank,
+    totalNet,
+    sectionResults,
+    questions,
+    userAnswers,
+  } = result;
+
+  const accuracyPct = useMemo(() => {
+    const attempted = totalCorrect + totalWrong;
+    return attempted > 0 ? Math.round((totalCorrect / attempted) * 100) : 0;
+  }, [totalCorrect, totalWrong]);
+
+  const filteredQuestions = useMemo(
+    () => (questions || []).filter((q: any) => !selectedSection || q.subject === selectedSection),
+    [questions, selectedSection]
+  );
 
   return (
     <div className="space-y-8 pb-12">
-      {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-700 p-8 text-white shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-3">
-            <Trophy className="w-4 h-4 text-amber-300" /> Sınav Tamamlandı & Net Hesaplandı
-          </div>
-          <h1 className="text-3xl font-black">{result.examTitle}</h1>
-          <p className="text-emerald-100 text-sm mt-1">ÖSYM 4 yanlış 1 doğru kuralına göre netlerin hesaplandı.</p>
+      {/* Executive Result Header */}
+      <section className="rounded-2xl bg-[#0d1422] text-white p-7 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2.5">
+          <p className="text-xs font-medium text-slate-300">
+            Sınav Sonucu · ÖSYM 4 yanlış 1 doğru hesabı
+          </p>
+          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+            {result.examTitle}
+          </h1>
+          <p className="text-sm text-slate-300 max-w-xl">
+            Bölüm bazlı performans özetin ve tüm soruların açıklamalı çözümleri aşağıda yer alıyor.
+          </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 text-center min-w-[200px]">
-          <span className="text-xs uppercase font-bold text-emerald-200">Toplam Net</span>
-          <span className="block text-4xl font-black mt-1">{totalNet.toFixed(2)}</span>
+        <div className="md:text-right md:border-l md:border-white/15 md:pl-8 shrink-0">
+          <span className="text-xs text-slate-400 block">Toplam Net</span>
+          <span className="font-display text-4xl sm:text-5xl font-bold tabular-nums tracking-tight text-white">
+            {totalNet.toFixed(2)}
+          </span>
+          <span className="text-xs text-emerald-400 block mt-1 tabular-nums">
+            %{accuracyPct} isabet oranı
+          </span>
         </div>
-      </div>
+      </section>
 
-      {/* Summary Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white p-5 shadow-xl border border-gray-100 dark:bg-gray-900 dark:border-gray-800 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-            <CheckCircle2 className="w-6 h-6" />
+      {/* Unified KPI Rail */}
+      <section className="surface-card rounded-2xl overflow-hidden">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 divide-x divide-slate-200/80 dark:divide-slate-800/80">
+          <div className="p-6 space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Doğru
+            </span>
+            <div className="font-display text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+              {totalCorrect}
+            </div>
           </div>
-          <div>
-            <span className="text-xs font-bold text-gray-400 uppercase">Doğru</span>
-            <h4 className="text-2xl font-black text-gray-900 dark:text-white">{totalCorrect}</h4>
-          </div>
-        </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xl border border-gray-100 dark:bg-gray-900 dark:border-gray-800 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold">
-            <XCircle className="w-6 h-6" />
+          <div className="p-6 space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-400">
+              <XCircle className="w-3.5 h-3.5" />
+              Yanlış
+            </span>
+            <div className="font-display text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+              {totalWrong}
+            </div>
           </div>
-          <div>
-            <span className="text-xs font-bold text-gray-400 uppercase">Yanlış</span>
-            <h4 className="text-2xl font-black text-gray-900 dark:text-white">{totalWrong}</h4>
-          </div>
-        </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xl border border-gray-100 dark:bg-gray-900 dark:border-gray-800 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-            <AlertCircle className="w-6 h-6" />
+          <div className="p-6 space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+              <AlertCircle className="w-3.5 h-3.5" />
+              Boş
+            </span>
+            <div className="font-display text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+              {totalBlank}
+            </div>
           </div>
-          <div>
-            <span className="text-xs font-bold text-gray-400 uppercase">Boş</span>
-            <h4 className="text-2xl font-black text-gray-900 dark:text-white">{totalBlank}</h4>
-          </div>
-        </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xl border border-gray-100 dark:bg-gray-900 dark:border-gray-800 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-            <Trophy className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-xs font-bold text-gray-400 uppercase">Net Puan</span>
-            <h4 className="text-2xl font-black text-gray-900 dark:text-white">{totalNet.toFixed(2)}</h4>
+          <div className="p-6 space-y-1">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+              Toplam Soru
+            </span>
+            <div className="font-display text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+              {totalCorrect + totalWrong + totalBlank}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Section Breakdown */}
-      <div className="rounded-3xl bg-white p-6 shadow-xl border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
-        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Bölüm Bazlı Net Analizi</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {Object.entries(sectionResults).map(([secName, stats]: [string, any]) => (
-            <div key={secName} className="bg-gray-50 p-5 rounded-2xl dark:bg-gray-800/50">
-              <h4 className="font-extrabold text-gray-900 dark:text-white mb-2">{secName}</h4>
-              <div className="space-y-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
-                <p>Doğru: {stats.correct}</p>
-                <p>Yanlış: {stats.wrong}</p>
-                <p>Boş: {stats.blank}</p>
-                <p className="text-blue-600 dark:text-blue-400 font-bold pt-1 border-t border-gray-200 dark:border-gray-700">
-                  Net: {stats.net.toFixed(2)}
+      <section className="surface-card rounded-2xl p-6 sm:p-7 space-y-5">
+        <h2 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+          Bölüm Bazlı Net Analizi
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {Object.entries(sectionResults).map(([secName, stats]: [string, any]) => {
+            const totalInSec = Math.max(1, stats.correct + stats.wrong + stats.blank);
+            const pct = Math.max(4, Math.min(100, (Math.max(0, stats.net) / totalInSec) * 100));
+            return (
+              <div
+                key={secName}
+                className="space-y-2.5 pb-4 border-b sm:border-b-0 border-slate-100 dark:border-slate-800"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                    {secName}
+                  </h3>
+                  <span className="font-mono text-sm font-bold text-blue-700 dark:text-blue-400 tabular-nums">
+                    {stats.net.toFixed(2)}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-slate-900 dark:bg-blue-400"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  {stats.correct} D · {stats.wrong} Y · {stats.blank} B
                 </p>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-      </div>
+      </section>
 
-      {/* Detailed Question Solutions & Review */}
-      <div className="rounded-3xl bg-white p-6 shadow-xl border border-gray-100 dark:bg-gray-900 dark:border-gray-800 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white">Soru Çözümleri & İnceleme</h3>
-          <div className="flex items-center gap-2 overflow-x-auto">
-            {Object.keys(sectionResults).map((sec) => (
+      {/* Detailed Solutions & Review */}
+      <section className="surface-card rounded-2xl overflow-hidden">
+        <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h2 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            Soru Çözümleri ve İnceleme
+          </h2>
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg overflow-x-auto">
+            {sectionKeys.map((sec) => (
               <button
                 key={sec}
                 onClick={() => setSelectedSection(sec)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   selectedSection === sec
-                    ? 'bg-blue-600 text-white shadow'
-                    : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {sec}
@@ -114,40 +172,49 @@ export const ResultView: React.FC<ResultViewProps> = ({ result, onBackToDashboar
           </div>
         </div>
 
-        <div className="space-y-6">
-          {questions.filter((q: any) => q.subject === selectedSection).map((q: any) => {
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          {filteredQuestions.map((q: any) => {
             const userAns = userAnswers[q.id];
             const isCorrect = userAns === q.correctAnswer;
             const isBlank = userAns === undefined;
 
             return (
-              <div key={q.id} className="bg-gray-50 p-6 rounded-2xl dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm text-gray-900 dark:text-white">
-                    Soru #{q.questionNumber}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                      isBlank
-                        ? 'bg-amber-100 text-amber-700'
-                        : isCorrect
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-red-100 text-red-700'
-                    }`}>
-                      {isBlank ? 'Boş Bırakıldı' : isCorrect ? 'Doğru' : 'Yanlış'}
+              <article key={q.id} className="p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      Soru #{q.questionNumber}
                     </span>
-                    <button
-                      onClick={() => onAskAIAboutQuestion(q)}
-                      className="flex items-center gap-1 px-3 py-1 bg-blue-600 text-white rounded-lg text-xs font-bold shadow hover:bg-blue-700 transition"
+                    <span aria-hidden="true">·</span>
+                    <span>{q.topic || q.subject}</span>
+                    <span aria-hidden="true">·</span>
+                    <span
+                      className={`font-semibold ${
+                        isBlank
+                          ? 'text-amber-700 dark:text-amber-400'
+                          : isCorrect
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-rose-700 dark:text-rose-400'
+                      }`}
                     >
-                      <Bot className="w-3.5 h-3.5" /> AI'a Sor
-                    </button>
+                      {isBlank ? 'Boş Bırakıldı' : isCorrect ? '✓ Doğru' : '✗ Yanlış'}
+                    </span>
                   </div>
+
+                  <button
+                    onClick={() => onAskAIAboutQuestion(q)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-slate-900 dark:hover:border-slate-400 transition-colors"
+                  >
+                    <Bot className="w-3.5 h-3.5" />
+                    AI Koç&apos;a Sor
+                  </button>
                 </div>
 
-                <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{q.text}</p>
+                <p className="text-[15px] leading-relaxed text-slate-800 dark:text-slate-100">
+                  {q.text}
+                </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {q.options.map((opt: string, idx: number) => {
                     const isUserChoice = userAns === idx;
                     const isRightChoice = q.correctAnswer === idx;
@@ -155,36 +222,49 @@ export const ResultView: React.FC<ResultViewProps> = ({ result, onBackToDashboar
                     return (
                       <div
                         key={idx}
-                        className={`p-3 rounded-xl text-xs font-semibold border ${
+                        className={`px-3.5 py-2.5 rounded-lg text-xs font-medium border flex items-center justify-between gap-2 ${
                           isRightChoice
-                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-700 dark:text-emerald-200'
+                            ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950 dark:bg-emerald-950/35 dark:border-emerald-800 dark:text-emerald-200'
                             : isUserChoice && !isRightChoice
-                            ? 'bg-red-50 border-red-300 text-red-900 dark:bg-red-950/40 dark:border-red-700 dark:text-red-200'
-                            : 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-300'
+                            ? 'bg-rose-50/80 border-rose-300 text-rose-950 dark:bg-rose-950/35 dark:border-rose-800 dark:text-rose-200'
+                            : 'bg-slate-50/60 border-slate-200/80 text-slate-700 dark:bg-slate-900/60 dark:border-slate-800 dark:text-slate-300'
                         }`}
                       >
-                        {opt} {isRightChoice && '✓ (Doğru)'} {isUserChoice && !isRightChoice && '✗ (Senin Cevabın)'}
+                        <span>{opt}</span>
+                        {isRightChoice && (
+                          <span className="font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+                            ✓ Doğru
+                          </span>
+                        )}
+                        {isUserChoice && !isRightChoice && (
+                          <span className="font-semibold text-rose-700 dark:text-rose-400 shrink-0">
+                            ✗ Cevabın
+                          </span>
+                        )}
                       </div>
                     );
                   })}
                 </div>
 
-                <div className="bg-blue-50/60 p-4 rounded-xl dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50">
-                  <span className="text-xs font-bold text-blue-700 dark:text-blue-300 block mb-1">Detaylı Çözüm:</span>
-                  <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">{q.explanation}</p>
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                  <span className="font-semibold text-slate-900 dark:text-white mr-1.5">
+                    Çözüm:
+                  </span>
+                  {q.explanation}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      <div className="flex justify-start">
+      <div>
         <button
           onClick={onBackToDashboard}
-          className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gray-900 text-white text-sm font-bold shadow hover:bg-gray-800 dark:bg-white dark:text-gray-900 transition"
+          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-white px-5 py-2.5 text-sm font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" /> Ana Sayfaya Dön
+          <ArrowLeft className="w-4 h-4" />
+          Panele Dön
         </button>
       </div>
     </div>

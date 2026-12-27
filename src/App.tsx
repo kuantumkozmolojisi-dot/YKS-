@@ -89,22 +89,33 @@ export default function App() {
   };
 
   const handleFinishExam = async (result: ExamResult) => {
-    const updated = [result, ...savedResults];
+    const displayName =
+      currentUser?.fullName ||
+      localStorage.getItem('yks_student_nickname')?.trim() ||
+      'Kayıtsız Öğrenci';
+    const displayTrack = currentUser?.track || 'SAY';
+    const enrichedResult: ExamResult = {
+      ...result,
+      userName: result.userName || displayName,
+      userTrack: result.userTrack || displayTrack,
+    };
+
+    const updated = [enrichedResult, ...savedResults];
     setSavedResults(updated);
     localStorage.setItem('yks_master_results', JSON.stringify(updated));
 
     if (isSupabaseConfigured && supabase) {
       try {
         const payload: Record<string, any> = {
-          exam_id: result.examId,
-          exam_title: result.examTitle,
-          exam_type: result.examType,
-          total_net: result.totalNet,
-          total_correct: result.totalCorrect,
-          total_wrong: result.totalWrong,
-          total_blank: result.totalBlank,
-          duration_used_seconds: result.durationUsedSeconds ?? null,
-          result_data: result,
+          exam_id: enrichedResult.examId,
+          exam_title: enrichedResult.examTitle,
+          exam_type: enrichedResult.examType,
+          total_net: enrichedResult.totalNet,
+          total_correct: enrichedResult.totalCorrect,
+          total_wrong: enrichedResult.totalWrong,
+          total_blank: enrichedResult.totalBlank,
+          duration_used_seconds: enrichedResult.durationUsedSeconds ?? null,
+          result_data: enrichedResult,
         };
         if (currentUser?.provider === 'supabase') {
           payload.user_id = currentUser.id;
@@ -116,7 +127,7 @@ export default function App() {
     }
 
     setActiveExam(null);
-    setCurrentResult(result);
+    setCurrentResult(enrichedResult);
     setActiveTab('results');
   };
 
@@ -126,7 +137,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-[#f6f7f9] text-slate-900 dark:bg-[#0a0e16] dark:text-slate-100 flex flex-col selection:bg-blue-700 selection:text-white">
       <Navbar
         activeTab={activeTab}
         setActiveTab={(tab) => {
@@ -141,7 +152,7 @@ export default function App() {
         onOpenAuth={() => setShowAuthModal(true)}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
         {activeExam ? (
           <TestArea
             exam={activeExam}
@@ -215,6 +226,40 @@ export default function App() {
           onAuthSuccess={(user) => setCurrentUser(user)}
           onLogout={handleLogout}
         />
+      )}
+
+      {!activeExam && (
+        <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#0a0e16]/80 mt-6">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-2">
+              <span className="font-display font-bold text-slate-800 dark:text-slate-200">
+                YKS Master
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>TYT &amp; AYT Deneme ve Çalışma Platformu</span>
+            </div>
+            <div className="flex items-center gap-5">
+              <button
+                onClick={() => setActiveTab('exams')}
+                className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              >
+                Denemeler
+              </button>
+              <button
+                onClick={() => setActiveTab('community')}
+                className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              >
+                Topluluk
+              </button>
+              <button
+                onClick={() => setActiveTab('settings')}
+                className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              >
+                Ayarlar
+              </button>
+            </div>
+          </div>
+        </footer>
       )}
 
       <OfflineIndicator />

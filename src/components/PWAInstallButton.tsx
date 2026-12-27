@@ -57,10 +57,10 @@ export const PWAInstallButton: React.FC = () => {
     return (
       <button
         onClick={install}
-        className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:from-blue-700 hover:to-indigo-700 transition"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
       >
-        <Download className="w-4 h-4" />
-        Uygulamayı Yükle (PWA)
+        <Download className="w-3.5 h-3.5" />
+        Yükle
       </button>
     );
   }
@@ -70,23 +70,25 @@ export const PWAInstallButton: React.FC = () => {
       <>
         <button
           onClick={() => setShowIOSGuide(true)}
-          className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
         >
-          <Smartphone className="w-4 h-4" />
-          İOS'a Yükle
+          <Smartphone className="w-3.5 h-3.5" />
+          Uygulama
         </button>
 
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">İPhone / İPad'e Yükle</h3>
-              <p className="mt-3 text-sm text-gray-600 dark:text-gray-300 space-y-2">
-                1. Safari alt çubuğundaki <strong>Paylaş</strong> ikonuna dokunun.<br />
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+            <div className="surface-card w-full max-w-sm rounded-2xl p-6 space-y-4">
+              <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                iPhone / iPad&apos;e Yükle
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                1. Safari alt çubuğundaki <strong>Paylaş</strong> simgesine dokunun.<br />
                 2. Açılan menüden <strong>Ana Ekrana Ekle</strong> seçeneğini seçin.
               </p>
               <button
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-5 w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-700 transition"
+                className="w-full rounded-lg bg-slate-900 dark:bg-white py-2.5 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors"
               >
                 Anladım
               </button>

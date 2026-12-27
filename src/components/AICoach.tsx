@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Bot, Send, Sparkles, User, Loader2, BookOpen, Key } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Bot, Key, Loader2, Send, User } from 'lucide-react';
 
 interface AICoachProps {
   initialPrompt?: string;
@@ -7,11 +7,22 @@ interface AICoachProps {
   setActiveTab: (tab: string) => void;
 }
 
-export const AICoach: React.FC<AICoachProps> = ({ initialPrompt, questionContext, setActiveTab }) => {
+const QUICK_PROMPTS = [
+  'TYT Türkçe paragraf sorularında hız kazanmak için 3 uygulanabilir taktik ver.',
+  'AYT Matematik türev ve integral için 2 haftalık dengeli tekrar planı çıkar.',
+  'Denemelerde yanlış defteri nasıl tutulmalı ve ne sıklıkla tekrar edilmeli?',
+];
+
+export const AICoach: React.FC<AICoachProps> = ({
+  initialPrompt,
+  questionContext,
+  setActiveTab,
+}) => {
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string }>>([
     {
       role: 'assistant',
-      content: 'Merhaba! Ben YKS Master Gemini AI Koçun. TYT ve AYT netlerini artırmak, anlamadığın soruları çözmek veya çalışma programı hazırlamak için buradayım. Kendi Gemini API anahtarını Ayarlar bölümünden girdiğinden emin olabilirsin. Sana nasıl yardımcı olabilirim?',
+      content:
+        'Merhaba. Ben YKS çalışma koçun. Takıldığın soruları adım adım açıklayabilir, çalışma programı hazırlayabilir veya deneme net analizine göre öneri sunabilirim. Ayarlar bölümünden kendi Gemini API anahtarını bağladıktan sonra hemen başlayabiliriz.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -22,12 +33,10 @@ export const AICoach: React.FC<AICoachProps> = ({ initialPrompt, questionContext
     const key = localStorage.getItem('gemini_user_api_key');
     setHasApiKey(!!key);
 
-    if (initialPrompt || questionContext) {
-      if (questionContext) {
-        handleSendQuestionExplanation(questionContext);
-      } else if (initialPrompt) {
-        handleSendMessage(initialPrompt);
-      }
+    if (questionContext) {
+      handleSendQuestionExplanation(questionContext);
+    } else if (initialPrompt) {
+      handleSendMessage(initialPrompt);
     }
   }, [initialPrompt, questionContext]);
 
@@ -38,7 +47,7 @@ export const AICoach: React.FC<AICoachProps> = ({ initialPrompt, questionContext
     if (!prompt.trim()) return;
 
     const userMessage = { role: 'user' as const, content: prompt };
-    setMessages(prev => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage]);
     if (!textToSend) setInput('');
     setLoading(true);
 
@@ -52,20 +61,26 @@ export const AICoach: React.FC<AICoachProps> = ({ initialPrompt, questionContext
       });
       const data = await res.json();
       if (data.success) {
-        setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
+        setMessages((prev) => [...prev, { role: 'assistant', content: data.response }]);
       } else {
-        setMessages(prev => [...prev, { role: 'assistant', content: 'Hata: ' + data.error }]);
+        setMessages((prev) => [...prev, { role: 'assistant', content: 'Hata: ' + data.error }]);
       }
-    } catch (err: any) {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Bağlantı hatası oluştu. Lütfen tekrar deneyin.' }]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: 'Bağlantı hatası oluştu. Lütfen tekrar deneyin.' },
+      ]);
     } finally {
       setLoading(false);
     }
   };
 
   const handleSendQuestionExplanation = async (qData: any) => {
-    const userMessage = { role: 'user' as const, content: `Lütfen şu soruyu açıklar mısın: #${qData.questionNumber} - ${qData.text}` };
-    setMessages(prev => [...prev, userMessage]);
+    const userMessage = {
+      role: 'user' as const,
+      content: `Lütfen şu soruyu açıklar mısın: #${qData.questionNumber} - ${qData.text}`,
+    };
+    setMessages((prev) => [...prev, userMessage]);
     setLoading(true);
 
     const userApiKey = getUserApiKey();
@@ -83,12 +98,12 @@ export const AICoach: React.FC<AICoachProps> = ({ initialPrompt, questionContext
       });
       const data = await res.json();
       if (data.success) {
-        setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
+        setMessages((prev) => [...prev, { role: 'assistant', content: data.response }]);
       } else {
-        setMessages(prev => [...prev, { role: 'assistant', content: 'Hata: ' + data.error }]);
+        setMessages((prev) => [...prev, { role: 'assistant', content: 'Hata: ' + data.error }]);
       }
-    } catch (err: any) {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Bağlantı hatası oluştu.' }]);
+    } catch {
+      setMessages((prev) => [...prev, { role: 'assistant', content: 'Bağlantı hatası oluştu.' }]);
     } finally {
       setLoading(false);
     }
@@ -96,47 +111,75 @@ export const AICoach: React.FC<AICoachProps> = ({ initialPrompt, questionContext
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
-      <div className="rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white">
-            <Bot className="w-7 h-7" />
-          </div>
-          <div>
-            <h1 className="text-xl font-black">Gemini AI YKS Koçu & Soru Çözücüsü</h1>
-            <p className="text-xs text-blue-100 mt-1">
-              Kendi Gemini API anahtarınla sınırsız ve özgün yapay zeka desteği.
-            </p>
-          </div>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            AI Koç · Kendi Gemini API anahtarınla çalışır
+          </p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Soru Çözüm ve Çalışma Koçu
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Kişisel API anahtarın tarayıcında saklanır ve yalnızca senin isteklerinde kullanılır.
+          </p>
         </div>
 
-        {!hasApiKey && (
-          <button
-            onClick={() => setActiveTab('settings')}
-            className="flex items-center gap-2 bg-amber-400 text-gray-900 px-4 py-2.5 rounded-xl text-xs font-black shadow-lg hover:bg-amber-300 transition whitespace-nowrap"
-          >
-            <Key className="w-4 h-4" /> Kendi API Anahtarını Gir
-          </button>
-        )}
+        <button
+          onClick={() => setActiveTab('settings')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            hasApiKey
+              ? 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+              : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100'
+          }`}
+        >
+          <Key className="w-3.5 h-3.5" />
+          {hasApiKey ? 'API Anahtarını Güncelle' : 'API Anahtarı Bağla'}
+        </button>
       </div>
 
-      <div className="rounded-3xl bg-white shadow-2xl border border-gray-100 dark:bg-gray-900 dark:border-gray-800 flex flex-col h-[600px] overflow-hidden">
-        {/* Messages Container */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+      {/* Quick Prompts */}
+      <div className="flex flex-wrap gap-2">
+        {QUICK_PROMPTS.map((q) => (
+          <button
+            key={q}
+            onClick={() => handleSendMessage(q)}
+            disabled={loading}
+            className="text-left text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded-lg px-3.5 py-2 transition-colors"
+          >
+            {q}
+          </button>
+        ))}
+      </div>
+
+      {/* Chat Workspace */}
+      <div className="surface-card rounded-2xl flex flex-col h-[560px] overflow-hidden">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {messages.map((msg, idx) => (
             <div
               key={idx}
               className={`flex items-start gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}
             >
-              <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${
-                msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-              }`}>
-                {msg.role === 'user' ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
+              <div
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  msg.role === 'user'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                    : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                }`}
+              >
+                {msg.role === 'user' ? (
+                  <User className="w-4 h-4" />
+                ) : (
+                  <Bot className="w-4 h-4" />
+                )}
               </div>
-              <div className={`max-w-[80%] rounded-2xl p-4 text-sm leading-relaxed ${
-                msg.role === 'user'
-                  ? 'bg-blue-600 text-white rounded-tr-none'
-                  : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 rounded-tl-none whitespace-pre-wrap'
-              }`}>
+              <div
+                className={`max-w-[82%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+                  msg.role === 'user'
+                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                    : 'bg-slate-50 text-slate-800 border border-slate-200/70 dark:bg-slate-900/70 dark:border-slate-800 dark:text-slate-200'
+                }`}
+              >
                 {msg.content}
               </div>
             </div>
@@ -144,33 +187,34 @@ export const AICoach: React.FC<AICoachProps> = ({ initialPrompt, questionContext
 
           {loading && (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 flex items-center justify-center">
-                <Bot className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200 flex items-center justify-center">
+                <Bot className="w-4 h-4" />
               </div>
-              <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-2xl rounded-tl-none flex items-center gap-2 text-sm text-gray-500">
-                <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                Gemini yanıt hazırlıyor...
+              <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 px-4 py-3 rounded-xl flex items-center gap-2 text-xs font-medium text-slate-500">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-700 dark:text-slate-300" />
+                Yanıt hazırlanıyor...
               </div>
             </div>
           )}
         </div>
 
         {/* Input Bar */}
-        <div className="p-4 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center gap-3">
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#111622] flex items-center gap-2.5">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-            placeholder="Koçuna bir soru sor veya net artırma taktiği iste..."
-            className="flex-1 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            placeholder="Bir soru sor veya çalışma programı iste..."
+            className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
           />
           <button
             onClick={() => handleSendMessage()}
             disabled={loading || !input.trim()}
-            className="rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow hover:bg-blue-700 disabled:opacity-40 transition flex items-center gap-2"
+            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-white px-5 py-2.5 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 disabled:opacity-40 transition-colors shrink-0"
           >
-            <Send className="w-4 h-4" /> Gönder
+            <Send className="w-3.5 h-3.5" />
+            Gönder
           </button>
         </div>
       </div>

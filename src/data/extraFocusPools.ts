@@ -1593,7 +1593,7 @@ export const EXTRA_MAT_ITEMS: RawConcept[] = [
     text: 'log₂(32) + log₃(9) − log₅(5) işleminin sonucu kaçtır?',
     correct: '6',
     distractors: ['5', '7', '8', '4'],
-    explanation: '5 + 2 − 1 = 6.',
+    explanation: 'log₂(32) = 5, log₃(9) = 2 ve log₅(5) = 1 olduğundan işlemin sonucu 5 + 2 − 1 = 6 bulunur.',
     difficulty: 'Kolay',
   },
   {

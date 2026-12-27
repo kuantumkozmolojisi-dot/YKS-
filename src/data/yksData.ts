@@ -3,6 +3,8 @@ import { generateAyt300Bank, generateAytStandard80 } from './aytBank';
 import { generateTyt500Bank, generateTytStandard120 } from './tytBank';
 import { generateAytEdebiyatTarihBank } from './extraAytPools';
 import { generateOdakBank } from './extraFocusPools';
+import { generateYeni100Bank } from './extra100Bank';
+import { generateYeni100V2Bank } from './extra100BankV2';
 
 export type {
   Difficulty,
@@ -136,6 +138,56 @@ export const EXAMS: Exam[] = [
       { name: 'AYT Biyoloji', questionCount: 25, startNum: 276, endNum: 300 },
     ],
   },
+  {
+    id: 'yeni-100',
+    title: 'Yeni Nesil +105 Özgün Karma Banka (Tam Kontrol Edilmiş)',
+    shortTitle: 'Yeni +105 Özgün',
+    type: 'TYT',
+    kind: 'bank',
+    track: 'Genel',
+    durationMinutes: 145,
+    totalQuestions: 105,
+    description:
+      'Paragraf & Türkçe (16), AYT Edebiyat (12), AYT Tarih (12), Matematik (15), Fizik (12), Kimya (10), Biyoloji (12), Coğrafya (6), Felsefe & Din Kültürü (10) derslerinden oluşan %100 benzersiz özel paket.',
+    sections: [
+      { name: 'Paragraf', questionCount: 8, startNum: 1, endNum: 8 },
+      { name: 'Türkçe', questionCount: 8, startNum: 9, endNum: 16 },
+      { name: 'AYT Edebiyat', questionCount: 12, startNum: 17, endNum: 28 },
+      { name: 'AYT Tarih', questionCount: 12, startNum: 29, endNum: 40 },
+      { name: 'Matematik', questionCount: 15, startNum: 41, endNum: 55 },
+      { name: 'Fizik', questionCount: 12, startNum: 56, endNum: 67 },
+      { name: 'Kimya', questionCount: 10, startNum: 68, endNum: 77 },
+      { name: 'Biyoloji', questionCount: 12, startNum: 78, endNum: 89 },
+      { name: 'Coğrafya', questionCount: 6, startNum: 90, endNum: 95 },
+      { name: 'Felsefe', questionCount: 5, startNum: 96, endNum: 100 },
+      { name: 'Din Kültürü', questionCount: 5, startNum: 101, endNum: 105 },
+    ],
+  },
+  {
+    id: 'yeni-100-v2',
+    title: 'Yeni Nesil +105 İleri Özgün Set #2 (Tam Denetimli)',
+    shortTitle: 'Yeni +105 Set #2',
+    type: 'TYT',
+    kind: 'bank',
+    track: 'Genel',
+    durationMinutes: 150,
+    totalQuestions: 105,
+    description:
+      'İkinci tur tamamen benzersiz 105 özgün soru: Paragraf & Türkçe (16), AYT Edebiyat (12), AYT Tarih (12), Matematik (15), Fizik (12), Kimya (10), Biyoloji (12), Coğrafya (6), Felsefe & Din (10).',
+    sections: [
+      { name: 'Paragraf', questionCount: 8, startNum: 1, endNum: 8 },
+      { name: 'Türkçe', questionCount: 8, startNum: 9, endNum: 16 },
+      { name: 'AYT Edebiyat', questionCount: 12, startNum: 17, endNum: 28 },
+      { name: 'AYT Tarih', questionCount: 12, startNum: 29, endNum: 40 },
+      { name: 'Matematik', questionCount: 15, startNum: 41, endNum: 55 },
+      { name: 'Fizik', questionCount: 12, startNum: 56, endNum: 67 },
+      { name: 'Kimya', questionCount: 10, startNum: 68, endNum: 77 },
+      { name: 'Biyoloji', questionCount: 12, startNum: 78, endNum: 89 },
+      { name: 'Coğrafya', questionCount: 6, startNum: 90, endNum: 95 },
+      { name: 'Felsefe', questionCount: 5, startNum: 96, endNum: 100 },
+      { name: 'Din Kültürü', questionCount: 5, startNum: 101, endNum: 105 },
+    ],
+  },
 ];
 
 const cachedBanks: Record<string, Question[]> = {};
@@ -159,6 +211,12 @@ export function generateQuestionsForExam(examId: string): Question[] {
       break;
     case 'ayt-300':
       questions = generateAyt300Bank();
+      break;
+    case 'yeni-100':
+      questions = generateYeni100Bank();
+      break;
+    case 'yeni-100-v2':
+      questions = generateYeni100V2Bank();
       break;
     case 'ayt-deneme-1':
     case 'ayt-1':

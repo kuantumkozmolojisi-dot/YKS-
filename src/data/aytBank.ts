@@ -919,15 +919,16 @@ function makeAytMathQuestion(idx: number, qNum: number): Question {
   const diff: Difficulty = idx % 3 === 0 ? 'Zor' : idx % 2 === 0 ? 'Orta' : 'Kolay';
 
   if (mode === 0) {
-    // Limit sin(ax)/sin(bx)
+    // Limit sin(ax)/sin(bx) with guaranteed a !== b
     const a = (idx % 9) + 2;
-    const b = ((idx + 3) % 7) + 2;
+    let b = ((idx + 3) % 7) + 2;
+    if (a === b) b = b + 1;
     const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
     const g = gcd(a, b);
     const ans = `${a / g}/${b / g}`;
     const { options, correctAnswer } = buildShuffledOptions(
       ans,
-      [`${b / g}/${a / g}`, `${a + b}`, `${a * b}`, `0`],
+      [`${b / g}/${a / g}`, `${a + b}/${b}`, `${a * b}`, `${a + 1}/${b}`],
       seed
     );
     return {
@@ -1045,7 +1046,7 @@ function makeAytMathQuestion(idx: number, qNum: number): Question {
     const h = (r1 + r2) / 2;
     const { options, correctAnswer } = buildShuffledOptions(
       `${h}`,
-      [`${r1 + r2}`, `${r2 - r1}`, `${h + 1}`, `${-h}`],
+      [`${r1 + r2}`, `${h + 2}`, `${h + 1}`, `${-h}`],
       seed
     );
     return {
@@ -1119,7 +1120,7 @@ function makeAytPhysicsNumeric(idx: number, qNum: number): Question {
   if (sub === 0) {
     const B = (idx % 4) + 2;
     const v = (idx % 5) + 3;
-    const L = (idx % 3) + 1;
+    const L = (idx % 3) + 2;
     const eps = B * v * L;
     const { options, correctAnswer } = buildShuffledOptions(
       `${eps} V`,
@@ -1164,11 +1165,10 @@ function makeAytPhysicsNumeric(idx: number, qNum: number): Question {
   }
   const v0 = ((idx % 4) + 2) * 10;
   const g = 10;
-  const t = v0 / g;
   const hMax = (v0 * v0) / (2 * g);
   const { options, correctAnswer } = buildShuffledOptions(
     `${hMax} m`,
-    [`${hMax * 2} m`, `${hMax / 2} m`, `${v0 * t} m`, `${hMax + 15} m`],
+    [`${hMax * 2} m`, `${Math.max(5, hMax / 2)} m`, `${hMax + 25} m`, `${hMax + 15} m`],
     seed
   );
   return {
