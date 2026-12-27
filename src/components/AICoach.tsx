@@ -159,7 +159,7 @@ export const AICoach: React.FC<AICoachProps> = ({
               onClick={() => handleQuickSwitch('gemini')}
               className={`px-3 py-2 font-semibold transition-colors ${
                 activeCreds.provider === 'gemini'
-                  ? 'bg-slate-900 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
+                  ? 'bg-slate-900 text-white dark:bg-[#ff5c8d] dark:text-[#0e1130]'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
@@ -170,7 +170,7 @@ export const AICoach: React.FC<AICoachProps> = ({
               onClick={() => handleQuickSwitch('deepseek')}
               className={`px-3 py-2 font-semibold transition-colors ${
                 activeCreds.provider === 'deepseek'
-                  ? 'bg-slate-900 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
+                  ? 'bg-slate-900 text-white dark:bg-[#ff5c8d] dark:text-[#0e1130]'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
@@ -199,7 +199,7 @@ export const AICoach: React.FC<AICoachProps> = ({
             key={q}
             onClick={() => handleSendMessage(q)}
             disabled={loading}
-            className="text-left text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-[#111622] border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded-lg px-3.5 py-2 transition-colors"
+            className="text-left text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-[#171c46] border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded-lg px-3.5 py-2 transition-colors"
           >
             {q}
           </button>
@@ -253,7 +253,7 @@ export const AICoach: React.FC<AICoachProps> = ({
         </div>
 
         {/* Input Bar */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#111622] flex items-center gap-2.5">
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#171c46] flex items-center gap-2.5">
           <input
             type="text"
             value={input}

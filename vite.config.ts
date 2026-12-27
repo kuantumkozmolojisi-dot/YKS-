@@ -21,7 +21,7 @@ export default defineConfig(() => {
           name: 'YKS Master PWA',
           short_name: 'YKS Master',
           description: 'Özgün TYT ve AYT deneme sınavları ve Gemini AI koçluk platformu.',
-          theme_color: '#2563eb',
+          theme_color: '#0e1130',
           background_color: '#ffffff',
           display: 'standalone',
           start_url: '/',

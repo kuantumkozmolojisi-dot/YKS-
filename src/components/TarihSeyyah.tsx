@@ -68,23 +68,23 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-amber-700 dark:text-[#f2bd63]">
+          <p className="text-xs font-medium text-amber-700 dark:text-[#ff8fb0]">
             Tarihî Rota Oyunu · 9 Durak
           </p>
           <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-white mt-0.5 flex items-center gap-2">
-            <Compass className="w-5 h-5 text-[#d99b38]" /> Zaman Seferi
+            <Compass className="w-5 h-5 text-[#ff5c8d]" /> Zaman Seferi
           </h2>
           <p className="text-sm text-stone-600 dark:text-slate-400 mt-1">
             Ötüken&apos;den Ankara&apos;ya 9 tarihi durağı ziyaret et, soruları çözerek Bilgi Puanı ve rozet kazan.
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <span className="font-mono font-bold text-stone-900 dark:text-[#f5b951] tabular-nums">
+          <span className="font-mono font-bold text-stone-900 dark:text-[#ff8fb0] tabular-nums">
             {clearedIds.length} / {SEYYAH_STOPS.length} durak geçildi
           </span>
           <button
             onClick={resetJourney}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 dark:border-[#243044] text-stone-700 dark:text-slate-300 font-semibold"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-stone-700 dark:text-slate-300 font-semibold"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Sıfırla
           </button>
@@ -103,10 +103,10 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
                   onClick={() => goStop(idx)}
                   className={`flex-1 rounded-xl border px-3 py-2.5 text-center transition-colors ${
                     active
-                      ? 'border-[#d99b38] bg-[#d99b38]/15 text-stone-900 dark:text-white'
+                      ? 'border-[#ff5c8d] bg-[#ff5c8d]/15 text-stone-900 dark:text-white'
                       : done
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                      : 'border-stone-200 dark:border-[#1f293b] text-stone-600 dark:text-slate-400 hover:border-[#d99b38]/60'
+                      : 'border-stone-200 dark:border-[#2b3166] text-stone-600 dark:text-slate-400 hover:border-[#ff5c8d]/60'
                   }`}
                 >
                   <div className="flex items-center justify-center gap-1">
@@ -116,7 +116,7 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
                   <p className="text-xs font-bold mt-1 truncate">{s.city}</p>
                 </button>
                 {idx < SEYYAH_STOPS.length - 1 && (
-                  <span className={`w-3 h-0.5 shrink-0 ${done ? 'bg-emerald-500' : 'bg-stone-300 dark:bg-[#243044]'}`} />
+                  <span className={`w-3 h-0.5 shrink-0 ${done ? 'bg-emerald-500' : 'bg-stone-300 dark:bg-[#2b3166]'}`} />
                 )}
               </React.Fragment>
             );
@@ -125,7 +125,7 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
       </div>
 
       {allCleared && (
-        <div className="rounded-xl border border-[#d99b38]/50 bg-[#d99b38]/10 p-4 flex items-center gap-3 text-sm text-stone-900 dark:text-[#f2bd63]">
+        <div className="rounded-xl border border-[#ff5c8d]/50 bg-[#ff5c8d]/10 p-4 flex items-center gap-3 text-sm text-stone-900 dark:text-[#ff8fb0]">
           <Trophy className="w-5 h-5 shrink-0" />
           <span>Tebrikler! 9 tarihi durağın tamamını tamamladın ve Zaman Yolcusu rozetini açtın.</span>
         </div>
@@ -133,16 +133,16 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
 
       {/* Active Stop Card */}
       <article className="surface-card rounded-2xl p-6 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 dark:border-[#202938] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 dark:border-[#2b3166] pb-4">
           <div>
-            <p className="text-xs text-amber-700 dark:text-[#f2bd63] font-medium">
+            <p className="text-xs text-amber-700 dark:text-[#ff8fb0] font-medium">
               Durak {stop.order} · {stop.era}
             </p>
             <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-white mt-0.5">
               {stop.city}
             </h3>
           </div>
-          <span className="font-mono text-xs font-bold text-amber-700 dark:text-[#f2bd63] tabular-nums">
+          <span className="font-mono text-xs font-bold text-amber-700 dark:text-[#ff8fb0] tabular-nums">
             +{stop.rewardAkce} BP {isCleared ? '· Alındı' : ''}
           </span>
         </div>
@@ -161,11 +161,11 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
             const correct = idx === stop.correctIndex;
             const chosen = idx === picked;
             let cls =
-              'bg-stone-50 dark:bg-[#0c1018] border-stone-200 dark:border-[#1f293b] text-stone-800 dark:text-slate-200 hover:border-[#d99b38]';
+              'bg-stone-50 dark:bg-[#151940] border-stone-200 dark:border-[#2b3166] text-stone-800 dark:text-slate-200 hover:border-[#ff5c8d]';
             if (revealed) {
               if (correct) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
               else if (chosen) cls = 'bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-200';
-              else cls = 'bg-stone-100 dark:bg-[#0c1018] border-stone-200 dark:border-[#1f293b] opacity-55';
+              else cls = 'bg-stone-100 dark:bg-[#151940] border-stone-200 dark:border-[#2b3166] opacity-55';
             }
             return (
               <button
@@ -183,14 +183,14 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
         {picked !== null && (
           <div className="surface-inset rounded-xl p-4 space-y-3">
             <p className="text-xs text-stone-700 dark:text-slate-300 leading-relaxed">
-              <strong className="text-stone-900 dark:text-[#f5b951]">Açıklama: </strong>
+              <strong className="text-stone-900 dark:text-[#ff8fb0]">Açıklama: </strong>
               {stop.explanation}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {picked !== stop.correctIndex && (
                 <button
                   onClick={() => setPicked(null)}
-                  className="px-4 py-2 rounded-lg border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-800 dark:text-slate-200"
+                  className="px-4 py-2 rounded-lg border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-800 dark:text-slate-200"
                 >
                   Tekrar Dene
                 </button>
@@ -198,7 +198,7 @@ export const TarihSeyyah: React.FC<TarihSeyyahProps> = ({ onAkceChange }) => {
               {activeIndex + 1 < SEYYAH_STOPS.length && (
                 <button
                   onClick={() => goStop(activeIndex + 1)}
-                  className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-xs font-semibold"
+                  className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-xs font-semibold"
                 >
                   Sonraki Durak: {SEYYAH_STOPS[activeIndex + 1].city}
                 </button>

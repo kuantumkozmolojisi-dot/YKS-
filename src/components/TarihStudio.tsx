@@ -204,21 +204,21 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
   return (
     <div className="space-y-8 pb-12">
       {/* Editorial Hero Banner */}
-      <section className="relative rounded-2xl overflow-hidden bg-[#0b0e14] border border-[#202938] min-h-[210px] flex items-end">
+      <section className="relative rounded-2xl overflow-hidden bg-[#0e1130] border border-[#2b3166] min-h-[210px] flex items-end">
         <img
           src="/src/assets/images/tarih_studio_hero_1798361285969.webp"
           alt="Tarih çalışma alanı"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/70 to-[#0b0e14]/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0e1130] via-[#0e1130]/70 to-[#0e1130]/25" />
 
         <div className="relative z-10 w-full p-6 sm:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <p className="text-xs font-medium text-[#f2bd63]">
+            <p className="text-xs font-medium text-[#ff8fb0]">
               TYT &amp; AYT Tarih · Özetler, Harita, Zaman Seferi ve Yanlış Defteri
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#f7f4ee] tracking-[-0.025em] leading-tight text-balance">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#eef0ff] tracking-[-0.025em] leading-tight text-balance">
               Tarih Çalışma Alanı
             </h1>
             <p className="text-sm text-slate-200/90 leading-relaxed">
@@ -241,15 +241,15 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
       <div className="surface-card rounded-xl grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
         <div className="p-4 sm:p-5">
           <p className="text-xs text-slate-500 dark:text-slate-400">YKS&apos;ye Kalan</p>
-          <p className="font-display text-2xl font-bold text-amber-700 dark:text-[#f5b951] mt-1 tabular-nums">
+          <p className="font-display text-2xl font-bold text-amber-700 dark:text-[#ff8fb0] mt-1 tabular-nums">
             {countdown.days} gün
           </p>
         </div>
         <div className="p-4 sm:p-5">
           <p className="text-xs text-stone-500 dark:text-[#8f99aa] inline-flex items-center gap-1">
-            <Coins className="w-3.5 h-3.5 text-[#d99b38]" /> Bilgi Puanı
+            <Coins className="w-3.5 h-3.5 text-[#ff5c8d]" /> Bilgi Puanı
           </p>
-          <p className="font-display text-2xl font-bold text-stone-900 dark:text-[#f4f1ea] mt-1 tabular-nums">
+          <p className="font-display text-2xl font-bold text-stone-900 dark:text-[#eef0ff] mt-1 tabular-nums">
             {akce} BP
           </p>
         </div>
@@ -261,7 +261,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
         </div>
         <div className="p-4 sm:p-5">
           <p className="text-xs text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
-            <Award className="w-3.5 h-3.5 text-[#d99b38]" /> Rozetler
+            <Award className="w-3.5 h-3.5 text-[#ff5c8d]" /> Rozetler
           </p>
           <p className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
             {badges.length} / {BADGE_DEFS.length}
@@ -286,7 +286,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 active
-                  ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                  ? 'bg-white dark:bg-[#171c46] text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -368,7 +368,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
                 {activeUnit.keyPoints.map((kp) => (
                   <div
                     key={kp.heading}
-                    className="p-4 rounded-xl bg-slate-50/80 dark:bg-[#0d1422] border border-slate-200/70 dark:border-slate-800 space-y-1.5"
+                    className="p-4 rounded-xl bg-slate-50/80 dark:bg-[#151940] border border-slate-200/70 dark:border-slate-800 space-y-1.5"
                   >
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                       {kp.heading}
@@ -382,7 +382,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="p-4 rounded-xl surface-inset">
-                  <p className="text-xs font-bold text-stone-900 dark:text-[#f2bd63]">
+                  <p className="text-xs font-bold text-stone-900 dark:text-[#ff8fb0]">
                     Sınav Kritik Notu
                   </p>
                   <p className="text-xs text-stone-700 dark:text-[#cfd5df] mt-1 leading-relaxed">
@@ -390,7 +390,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
                   </p>
                 </div>
                 <div className="p-4 rounded-xl surface-inset">
-                  <p className="text-xs font-bold text-stone-900 dark:text-[#f2bd63]">
+                  <p className="text-xs font-bold text-stone-900 dark:text-[#ff8fb0]">
                     Çözüm Stratejisi
                   </p>
                   <p className="text-xs text-stone-700 dark:text-[#cfd5df] mt-1 leading-relaxed">
@@ -401,8 +401,8 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
 
               {/* Unit Mini Reinforcement Activities (Doğru / Yanlış) */}
               {(UNIT_MINI_CHECKS[activeUnit.id] || []).length > 0 && (
-                <div className="pt-4 border-t border-stone-200 dark:border-[#202938] space-y-3">
-                  <p className="text-xs font-bold text-stone-900 dark:text-[#f2bd63]">
+                <div className="pt-4 border-t border-stone-200 dark:border-[#2b3166] space-y-3">
+                  <p className="text-xs font-bold text-stone-900 dark:text-[#ff8fb0]">
                     Hızlı Kontrol (Doğru / Yanlış · +5 BP)
                   </p>
                   {(UNIT_MINI_CHECKS[activeUnit.id] || []).map((mc, idx) => {
@@ -424,7 +424,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
                                 ? right
                                   ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                                   : 'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300'
-                                : 'border-stone-300 dark:border-[#243044] text-stone-700 dark:text-slate-300'
+                                : 'border-stone-300 dark:border-[#2b3166] text-stone-700 dark:text-slate-300'
                             }`}
                           >
                             Doğru
@@ -437,7 +437,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
                                 ? right
                                   ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                                   : 'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300'
-                                : 'border-stone-300 dark:border-[#243044] text-stone-700 dark:text-slate-300'
+                                : 'border-stone-300 dark:border-[#2b3166] text-stone-700 dark:text-slate-300'
                             }`}
                           >
                             Yanlış
@@ -460,7 +460,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white flex items-center gap-2">
-                <Award className="w-4 h-4 text-[#d99b38]" /> Rozet Koleksiyonu ({badges.length}/{BADGE_DEFS.length})
+                <Award className="w-4 h-4 text-[#ff5c8d]" /> Rozet Koleksiyonu ({badges.length}/{BADGE_DEFS.length})
               </h2>
               <p className="text-xs text-stone-500 dark:text-slate-400 tabular-nums">
                 Kavram kartı: {gameStats.masteredCount}/{HISTORY_GLOSSARY.length} · Kronoloji serisi: {gameStats.bestChrono}
@@ -474,13 +474,13 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
                     key={b.id}
                     className={`rounded-xl p-3.5 border transition-colors ${
                       earned
-                        ? 'border-[#d99b38]/60 bg-[#d99b38]/10'
+                        ? 'border-[#ff5c8d]/60 bg-[#ff5c8d]/10'
                         : 'surface-card opacity-60'
                     }`}
                   >
                     <p className="text-xs font-bold text-stone-900 dark:text-white">{b.title}</p>
                     <p className="text-[11px] text-stone-600 dark:text-slate-400 mt-0.5">{b.desc}</p>
-                    <p className="text-[10px] font-mono text-amber-700 dark:text-[#f5b951] mt-1.5">
+                    <p className="text-[10px] font-mono text-amber-700 dark:text-[#ff8fb0] mt-1.5">
                       {earned ? 'Kazanıldı' : `Hedef: ${b.targetText}`}
                     </p>
                   </div>
@@ -493,14 +493,14 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
           <section className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-[#f4f1ea]">
+                <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-[#eef0ff]">
                   Sınav Özet Matrisleri
                 </h2>
                 <p className="text-sm text-stone-600 dark:text-slate-400 mt-1">
                   Savaşlar, antlaşmalar, ilkler, padişahlar, isyanlar, Divan ve Atatürk&apos;ün sözleri tek bakışta.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-stone-200/70 dark:bg-[#141b29] rounded-lg">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-stone-200/70 dark:bg-[#1e2352] rounded-lg">
                 {HIGH_YIELD_TABLES.map((t) => {
                   const labels: Record<string, string> = {
                     savaslar: 'Savaşlar',
@@ -518,7 +518,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
                       onClick={() => setSelectedTableId(t.id)}
                       className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                         selectedTableId === t.id
-                          ? 'bg-white dark:bg-[#d99b38] text-stone-900 dark:text-[#090c12] shadow-sm'
+                          ? 'bg-white dark:bg-[#ff5c8d] text-stone-900 dark:text-[#0e1130] shadow-sm'
                           : 'text-stone-600 dark:text-slate-300'
                       }`}
                     >
@@ -541,7 +541,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d1422]">
+                    <tr className="border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#151940]">
                       {activeTable.columns.map((col) => (
                         <th
                           key={col}
@@ -587,7 +587,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
                 value={glossarySearch}
                 onChange={(e) => setGlossarySearch(e.target.value)}
                 placeholder="Kavram veya tanım ara (ör. ikta, istimalet, tevhid-i tedrisat)..."
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] pl-9 pr-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] pl-9 pr-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
               />
             </div>
 
@@ -596,7 +596,7 @@ export const TarihStudio: React.FC<TarihStudioProps> = ({
               onChange={(e) =>
                 setGlossaryCat(e.target.value as 'Tümü' | 'Favoriler' | GlossaryCategory)
               }
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100"
             >
               <option value="Tümü">Tüm Kavramlar ({HISTORY_GLOSSARY.length})</option>
               <option value="Favoriler">Yıldızlılar ({favTermIds.length})</option>

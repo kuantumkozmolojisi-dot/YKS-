@@ -683,7 +683,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
               className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 active
                   ? 'bg-slate-900 dark:bg-white border-slate-900 dark:border-white text-white dark:text-slate-900'
-                  : 'bg-white dark:bg-[#111622] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600'
+                  : 'bg-white dark:bg-[#171c46] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600'
               }`}
             >
               <span>{TRACK_LABELS[tr]}</span>
@@ -869,14 +869,14 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ currentUser }) => 
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Konu, ders veya yazar ara..."
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
 
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0"
+                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0"
               >
                 <option value="newest">En Yeni</option>
                 <option value="likes">En Çok Beğenilen</option>

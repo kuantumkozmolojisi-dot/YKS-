@@ -217,7 +217,7 @@ export const TarihWordSearch: React.FC = () => {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left: High-contrast Accessible Word Grid */}
       <div className="lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200/80 dark:border-[#1f293b]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200/80 dark:border-[#2b3166]">
           <div>
             <h3 className="font-display text-lg font-bold text-stone-900 dark:text-white">
               Tarih Kelime Avı
@@ -230,7 +230,7 @@ export const TarihWordSearch: React.FC = () => {
             </span>
             <button
               onClick={restartGame}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#243044] px-3 py-1.5 font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] px-3 py-1.5 font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352]"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Yeni Bulmaca
             </button>
@@ -248,13 +248,13 @@ export const TarihWordSearch: React.FC = () => {
               const isFound = foundCellSet.has(key);
               const isHint = hintCellSet.has(key);
               let cls =
-                'bg-stone-100 dark:bg-[#141b29] text-stone-900 dark:text-slate-100 border-stone-200 dark:border-[#1f293b] hover:border-amber-500/70';
+                'bg-stone-100 dark:bg-[#1e2352] text-stone-900 dark:text-slate-100 border-stone-200 dark:border-[#2b3166] hover:border-amber-500/70';
               if (isFound) {
                 cls =
                   'bg-emerald-600/20 dark:bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 border-emerald-500/60';
               } else if (isStart) {
                 cls =
-                  'bg-[#d99b38] text-[#090c12] border-[#d99b38] font-bold scale-[1.03]';
+                  'bg-[#ff5c8d] text-[#0e1130] border-[#ff5c8d] font-bold scale-[1.03]';
               } else if (isHint) {
                 cls =
                   'bg-blue-500/20 text-blue-900 dark:text-blue-200 border-blue-500/60';
@@ -281,7 +281,7 @@ export const TarihWordSearch: React.FC = () => {
             </div>
             <button
               onClick={restartGame}
-              className="rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] px-4 py-2 text-xs font-semibold"
+              className="rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] px-4 py-2 text-xs font-semibold"
             >
               Yeni Tur Başlat
             </button>
@@ -294,7 +294,7 @@ export const TarihWordSearch: React.FC = () => {
         <h4 className="font-display text-base font-bold text-stone-900 dark:text-white">
           İpuçları ve Aranan Kavramlar
         </h4>
-        <div className="divide-y divide-stone-200/80 dark:divide-[#1f293b]">
+        <div className="divide-y divide-stone-200/80 dark:divide-[#2b3166]">
           {placed.map((item) => {
             const done = foundWords.includes(item.word);
             const tier = hintTier[item.word] || 0;
@@ -311,7 +311,7 @@ export const TarihWordSearch: React.FC = () => {
                     >
                       {done ? item.word : `${item.word.length} harf`}
                       {!done && tier >= 1 && (
-                        <span className="ml-2 text-xs font-normal text-amber-700 dark:text-[#f5b951]">
+                        <span className="ml-2 text-xs font-normal text-amber-700 dark:text-[#ff8fb0]">
                           ({item.directionLabel})
                         </span>
                       )}
@@ -324,7 +324,7 @@ export const TarihWordSearch: React.FC = () => {
                   {!done && (
                     <button
                       onClick={() => revealHint(item.word)}
-                      className="inline-flex items-center gap-1 rounded-md border border-stone-200 dark:border-[#243044] px-2.5 py-1 text-[11px] font-semibold text-stone-600 dark:text-slate-300 hover:border-amber-500/60 shrink-0 whitespace-nowrap"
+                      className="inline-flex items-center gap-1 rounded-md border border-stone-200 dark:border-[#2b3166] px-2.5 py-1 text-[11px] font-semibold text-stone-600 dark:text-slate-300 hover:border-amber-500/60 shrink-0 whitespace-nowrap"
                     >
                       {tier >= 2 ? <Eye className="w-3 h-3" /> : <HelpCircle className="w-3 h-3" />}
                       {tier === 0 ? 'Yön İpucu' : tier === 1 ? 'İlk Harf' : tier === 2 ? 'Göster' : 'Açık'}

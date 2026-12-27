@@ -53,17 +53,17 @@ export const TarihWrittenPrep: React.FC<TarihWrittenPrepProps> = ({ onAkceChange
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-amber-700 dark:text-[#f5b951]">
+          <p className="text-xs font-medium text-amber-700 dark:text-[#ff8fb0]">
             Açık Uçlu Çalışma Senaryoları · MEB &amp; YKS Uyumlu
           </p>
           <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-white mt-0.5 flex items-center gap-2">
-            <FileText className="w-5 h-5 text-[#d99b38]" /> Klasik Soru Provaları
+            <FileText className="w-5 h-5 text-[#ff5c8d]" /> Klasik Soru Provaları
           </h2>
           <p className="text-sm text-stone-600 dark:text-slate-400 mt-1">
             Kendi cevabını yaz, anahtar kavramları kontrol et ve örnek tam puanlı cevapla karşılaştır.
           </p>
         </div>
-        <span className="font-mono text-xs font-bold text-stone-800 dark:text-[#f5b951] tabular-nums">
+        <span className="font-mono text-xs font-bold text-stone-800 dark:text-[#ff8fb0] tabular-nums">
           {doneIds.length} / {WRITTEN_SCENARIOS.length} tamamlandı
         </span>
       </div>
@@ -76,7 +76,7 @@ export const TarihWrittenPrep: React.FC<TarihWrittenPrepProps> = ({ onAkceChange
             <article key={sc.id} className="surface-card rounded-2xl p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-amber-700 dark:text-[#f5b951]">
+                  <span className="font-semibold text-amber-700 dark:text-[#ff8fb0]">
                     {sc.grade} · {sc.topic}
                   </span>
                   {done && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
@@ -89,7 +89,7 @@ export const TarihWrittenPrep: React.FC<TarihWrittenPrepProps> = ({ onAkceChange
                   value={drafts[sc.id] || ''}
                   onChange={(e) => setDrafts((prev) => ({ ...prev, [sc.id]: e.target.value }))}
                   placeholder="Kendi cevabını buraya taslak olarak yazabilirsin..."
-                  className="w-full rounded-lg border border-stone-200 dark:border-[#243044] bg-stone-50 dark:bg-[#0c1018] px-3 py-2 text-xs text-stone-900 dark:text-slate-100 resize-y"
+                  className="w-full rounded-lg border border-stone-200 dark:border-[#2b3166] bg-stone-50 dark:bg-[#151940] px-3 py-2 text-xs text-stone-900 dark:text-slate-100 resize-y"
                 />
                 {revealed && (
                   <div className="surface-inset rounded-xl p-3.5 space-y-2 border border-emerald-500/30">
@@ -103,7 +103,7 @@ export const TarihWrittenPrep: React.FC<TarihWrittenPrepProps> = ({ onAkceChange
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-[#1f293b]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-[#2b3166]">
                 <button
                   onClick={() => toggleReveal(sc.id)}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white"
@@ -116,7 +116,7 @@ export const TarihWrittenPrep: React.FC<TarihWrittenPrepProps> = ({ onAkceChange
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                     done
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                      : 'bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12]'
+                      : 'bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130]'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />

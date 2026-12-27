@@ -546,17 +546,17 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
   return (
     <div className="space-y-8 pb-12">
       {/* Moody Library Hero */}
-      <section className="relative rounded-2xl overflow-hidden bg-[#090c12] min-h-[205px] flex items-end border border-[#1f293b]">
+      <section className="relative rounded-2xl overflow-hidden bg-[#0e1130] min-h-[205px] flex items-end border border-[#2b3166]">
         <img
           src="/src/assets/images/study_room_library_1798369642331.webp"
           alt="4 kişilik masalı sanal kütüphane"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090c12] via-[#090c12]/70 to-[#090c12]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0e1130] via-[#0e1130]/70 to-[#0e1130]/30" />
         <div className="relative z-10 w-full p-6 sm:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-xs font-medium text-[#f2bd63]">
+            <p className="text-xs font-medium text-[#ff8fb0]">
               Okuma Masaları · 4 Kişilik Masalar · Odak Grupları
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
@@ -569,7 +569,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               onClick={() => setShowGroupForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#d99b38] text-[#090c12] px-4 py-2 text-xs font-bold hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff5c8d] text-[#0e1130] px-4 py-2 text-xs font-bold hover:opacity-90"
             >
               <Plus className="w-3.5 h-3.5" /> Grup Oluştur / Katıl
             </button>
@@ -598,11 +598,11 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                 value={newGroupName}
                 onChange={(e) => setNewGroupName(e.target.value)}
                 placeholder="Örn. 12-A Gece Kampı"
-                className="flex-1 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#0c1018] px-3 py-2 text-xs text-stone-900 dark:text-white"
+                className="flex-1 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3 py-2 text-xs text-stone-900 dark:text-white"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-xs font-semibold whitespace-nowrap"
+                className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-xs font-semibold whitespace-nowrap"
               >
                 Oluştur
               </button>
@@ -617,11 +617,11 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                 value={joinGroupCode}
                 onChange={(e) => setJoinGroupCode(e.target.value.toUpperCase())}
                 placeholder="6 haneli grup kodu..."
-                className="flex-1 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#0c1018] px-3 py-2 font-mono text-xs uppercase tracking-widest text-stone-900 dark:text-white"
+                className="flex-1 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3 py-2 font-mono text-xs uppercase tracking-widest text-stone-900 dark:text-white"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg border border-stone-300 dark:border-[#243044] text-stone-800 dark:text-white text-xs font-semibold whitespace-nowrap"
+                className="px-4 py-2 rounded-lg border border-stone-300 dark:border-[#2b3166] text-stone-800 dark:text-white text-xs font-semibold whitespace-nowrap"
               >
                 Katıl
               </button>
@@ -640,7 +640,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
               onClick={() => setRoomId(room.id)}
               className={`rounded-xl px-4 py-2.5 text-left border transition-colors ${
                 active
-                  ? 'border-[#d99b38] bg-[#d99b38]/12 text-stone-900 dark:text-white'
+                  ? 'border-[#ff5c8d] bg-[#ff5c8d]/12 text-stone-900 dark:text-white'
                   : 'surface-card text-stone-700 dark:text-slate-300 hover:border-stone-400 dark:hover:border-slate-600'
               }`}
             >
@@ -665,7 +665,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
       )}
 
       {announcement && (
-        <div className="rounded-xl border border-[#d99b38]/35 bg-[#d99b38]/10 px-4 py-2.5 text-xs text-stone-800 dark:text-[#f5b951] flex items-center gap-2">
+        <div className="rounded-xl border border-[#ff5c8d]/35 bg-[#ff5c8d]/10 px-4 py-2.5 text-xs text-stone-800 dark:text-[#ff8fb0] flex items-center gap-2">
           <Megaphone className="w-4 h-4 shrink-0" />
           <span className="font-medium">{announcement}</span>
         </div>
@@ -691,7 +691,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
               {isSeated && (
                 <button
                   onClick={standUp}
-                  className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
+                  className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-[#1e2352]"
                 >
                   Masadan Kalk
                 </button>
@@ -717,9 +717,9 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
               return (
                 <div
                   key={tIdx}
-                  className="surface-card rounded-2xl p-4 space-y-3 border border-stone-200 dark:border-[#1f293b]"
+                  className="surface-card rounded-2xl p-4 space-y-3 border border-stone-200 dark:border-[#2b3166]"
                 >
-                  <div className="flex items-center justify-between text-xs border-b border-stone-200/70 dark:border-[#1f293b] pb-2">
+                  <div className="flex items-center justify-between text-xs border-b border-stone-200/70 dark:border-[#2b3166] pb-2">
                     <span className="font-display font-bold text-stone-900 dark:text-white">
                       Masa {tIdx + 1} (4 Kişilik)
                     </span>
@@ -758,11 +758,11 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
               value={announcementInput}
               onChange={(e) => setAnnouncementInput(e.target.value)}
               placeholder="Masaya kısa duyuru veya hedef bırak (ör. 21:00'da 20 dk mola)..."
-              className="flex-1 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#0c1018] px-3 py-2 text-xs text-stone-900 dark:text-white"
+              className="flex-1 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3 py-2 text-xs text-stone-900 dark:text-white"
             />
             <button
               onClick={sendAnnouncement}
-              className="px-4 py-2 rounded-lg border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e] whitespace-nowrap"
+              className="px-4 py-2 rounded-lg border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352] whitespace-nowrap"
             >
               Duyuru Sabitle
             </button>
@@ -774,12 +774,12 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
           {/* Timer Control Card */}
           <div className="surface-card rounded-2xl p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex p-1 rounded-lg bg-stone-200/70 dark:bg-[#0c1018] gap-1">
+              <div className="inline-flex p-1 rounded-lg bg-stone-200/70 dark:bg-[#151940] gap-1">
                 <button
                   onClick={() => { setTimerMode('stopwatch'); resetTimer(); }}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md ${
                     timerMode === 'stopwatch'
-                      ? 'bg-white dark:bg-[#d99b38] text-stone-900 dark:text-[#090c12]'
+                      ? 'bg-white dark:bg-[#ff5c8d] text-stone-900 dark:text-[#0e1130]'
                       : 'text-stone-600 dark:text-slate-400'
                   }`}
                 >
@@ -789,7 +789,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                   onClick={() => { setTimerMode('pomodoro'); resetTimer(); }}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md ${
                     timerMode === 'pomodoro'
-                      ? 'bg-white dark:bg-[#d99b38] text-stone-900 dark:text-[#090c12]'
+                      ? 'bg-white dark:bg-[#ff5c8d] text-stone-900 dark:text-[#0e1130]'
                       : 'text-stone-600 dark:text-slate-400'
                   }`}
                 >
@@ -820,8 +820,8 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                       onClick={() => { setPomoMins(m); setPomoRemainingSecs(m * 60); }}
                       className={`px-2.5 py-1 rounded text-[11px] font-mono border ${
                         pomoMins === m
-                          ? 'border-[#d99b38] text-amber-700 dark:text-[#f5b951]'
-                          : 'border-stone-200 dark:border-[#1f293b] text-stone-500 dark:text-slate-400'
+                          ? 'border-[#ff5c8d] text-amber-700 dark:text-[#ff8fb0]'
+                          : 'border-stone-200 dark:border-[#2b3166] text-stone-500 dark:text-slate-400'
                       }`}
                     >
                       {m} dk
@@ -836,7 +836,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
               {deskStatus !== 'studying' ? (
                 <button
                   onClick={startStudying}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-sm font-semibold hover:opacity-90"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-sm font-semibold hover:opacity-90"
                 >
                   <Play className="w-4 h-4" /> Çalışmaya Başla
                 </button>
@@ -852,14 +852,14 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                 onClick={resetTimer}
                 aria-label="Sıfırla"
                 title="Sıfırla"
-                className="p-2.5 rounded-lg border border-stone-300 dark:border-[#243044] text-stone-600 dark:text-slate-300"
+                className="p-2.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-stone-600 dark:text-slate-300"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
             </div>
 
             {/* YPT Subject Selector */}
-            <div className="space-y-2 pt-2 border-t border-stone-200/70 dark:border-[#1f293b]">
+            <div className="space-y-2 pt-2 border-t border-stone-200/70 dark:border-[#2b3166]">
               <p className="text-[11px] font-semibold text-stone-500 dark:text-slate-400">
                 Çalıştığın Ders (masanda renkli görünür)
               </p>
@@ -875,8 +875,8 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                       }}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors ${
                         selected
-                          ? 'border-stone-900 dark:border-[#f5b951] bg-stone-900/5 dark:bg-white/10 text-stone-900 dark:text-white'
-                          : 'border-stone-200 dark:border-[#1f293b] text-stone-600 dark:text-slate-400'
+                          ? 'border-stone-900 dark:border-[#ff8fb0] bg-stone-900/5 dark:bg-white/10 text-stone-900 dark:text-white'
+                          : 'border-stone-200 dark:border-[#2b3166] text-stone-600 dark:text-slate-400'
                       }`}
                     >
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: subj.color }} />
@@ -888,7 +888,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
             </div>
 
             {/* Optional Focus Shield */}
-            <label className="flex items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-[#1f293b] text-xs cursor-pointer">
+            <label className="flex items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-[#2b3166] text-xs cursor-pointer">
               <span className="text-stone-600 dark:text-slate-300">
                 Odak Kalkanı (sekme değişince mola ver)
               </span>
@@ -896,7 +896,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                 type="checkbox"
                 checked={focusShield}
                 onChange={(e) => setFocusShield(e.target.checked)}
-                className="accent-[#d99b38]"
+                className="accent-[#ff5c8d]"
               />
             </label>
           </div>
@@ -905,7 +905,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
           <div className="surface-card rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-[#d99b38]" /> Bugünkü Çalışmam
+                <Flame className="w-4 h-4 text-[#ff5c8d]" /> Bugünkü Çalışmam
               </h3>
               <select
                 value={dailyGoalMins}
@@ -914,10 +914,10 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                   setDailyGoalMinsState(m);
                   setDailyGoalMinutes(m);
                 }}
-                className="rounded border border-stone-200 dark:border-[#243044] bg-transparent px-1.5 py-0.5 text-[11px] font-mono text-stone-600 dark:text-slate-300"
+                className="rounded border border-stone-200 dark:border-[#2b3166] bg-transparent px-1.5 py-0.5 text-[11px] font-mono text-stone-600 dark:text-slate-300"
               >
                 {[120, 240, 360, 480, 600].map((m) => (
-                  <option key={m} value={m} className="dark:bg-[#10151f]">
+                  <option key={m} value={m} className="dark:bg-[#151940]">
                     Hedef {m / 60} sa
                   </option>
                 ))}
@@ -926,14 +926,14 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
 
             <div className="space-y-1.5">
               <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
-                <span className="font-bold text-stone-900 dark:text-[#f5b951]">
+                <span className="font-bold text-stone-900 dark:text-[#ff8fb0]">
                   {formatShortDuration(todayTotalSecs + liveSessionSecs)}
                 </span>
                 <span className="text-stone-500 dark:text-slate-400">%{goalPct}</span>
               </div>
-              <div className="h-2 rounded-full bg-stone-200 dark:bg-[#1f293b] overflow-hidden">
+              <div className="h-2 rounded-full bg-stone-200 dark:bg-[#2b3166] overflow-hidden">
                 <div
-                  className="h-full bg-[#d99b38] transition-all duration-300"
+                  className="h-full bg-[#ff5c8d] transition-all duration-300"
                   style={{ width: `${goalPct}%` }}
                 />
               </div>
@@ -973,7 +973,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
               </span>
             </div>
 
-            <div className="divide-y divide-stone-200/70 dark:divide-[#1f293b]">
+            <div className="divide-y divide-stone-200/70 dark:divide-[#2b3166]">
               {rankedMembers.map((m, i) => {
                 const sub = YPT_SUBJECTS.find((s) => s.id === m.subjectId) || YPT_SUBJECTS[0];
                 return (
@@ -992,7 +992,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono font-bold text-amber-700 dark:text-[#f5b951] tabular-nums shrink-0">
+                    <span className="font-mono font-bold text-amber-700 dark:text-[#ff8fb0] tabular-nums shrink-0">
                       {formatShortDuration(m.totalNow)}
                     </span>
                   </div>
@@ -1005,7 +1005,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
           {activeRoom.code && (
             <button
               onClick={copyInviteLink}
-              className="w-full py-2.5 rounded-xl border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-700 dark:text-slate-300 inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 rounded-xl border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-700 dark:text-slate-300 inline-flex items-center justify-center gap-1.5"
             >
               <Copy className="w-3.5 h-3.5" />
               {copiedLink ? 'Davet Linki Kopyalandı' : 'Grup Davet Linkini Kopyala'}

@@ -45,15 +45,15 @@ export const StudyDeskFigure: React.FC<StudyDeskFigureProps> = ({
         type="button"
         onClick={onSit}
         disabled={disabled}
-        className="group relative flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 dark:border-[#2a364d] bg-stone-50/60 dark:bg-[#0b0f17]/70 p-2.5 min-h-[112px] text-center hover:border-[#d99b38] hover:bg-[#d99b38]/5 transition-colors disabled:opacity-50"
+        className="group relative flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 dark:border-[#2a364d] bg-stone-50/60 dark:bg-[#0b0f17]/70 p-2.5 min-h-[112px] text-center hover:border-[#ff5c8d] hover:bg-[#ff5c8d]/5 transition-colors disabled:opacity-50"
       >
         <svg viewBox="0 0 64 48" className="w-12 h-9 opacity-45 group-hover:opacity-80 transition-opacity" aria-hidden="true">
           {/* Empty desk surface & chair arc */}
-          <rect x="10" y="22" width="44" height="16" rx="4" className="fill-stone-300 dark:fill-[#1f293b]" />
+          <rect x="10" y="22" width="44" height="16" rx="4" className="fill-stone-300 dark:fill-[#2b3166]" />
           <path d="M22 22 C22 10, 42 10, 42 22" fill="none" strokeWidth="3" className="stroke-stone-400 dark:stroke-[#334155]" />
           <rect x="20" y="27" width="16" height="7" rx="1.5" className="fill-stone-100/70 dark:fill-[#0f1623]" />
         </svg>
-        <span className="text-[11px] font-medium text-stone-500 dark:text-slate-400 group-hover:text-amber-700 dark:group-hover:text-[#f5b951] mt-1">
+        <span className="text-[11px] font-medium text-stone-500 dark:text-slate-400 group-hover:text-amber-700 dark:group-hover:text-[#ff8fb0] mt-1">
           {seatLabel} · Otur
         </span>
       </button>
@@ -74,11 +74,11 @@ export const StudyDeskFigure: React.FC<StudyDeskFigureProps> = ({
     <div
       className={`relative flex flex-col items-center rounded-xl border p-2.5 min-h-[112px] text-center transition-all ${
         isStudying
-          ? 'border-[#d99b38]/80 bg-[#d99b38]/10 shadow-[0_0_24px_-8px_rgba(217,155,56,0.55)]'
+          ? 'border-[#ff5c8d]/80 bg-[#ff5c8d]/10 shadow-[0_0_24px_-8px_rgba(217,155,56,0.55)]'
           : isBreak
           ? 'border-emerald-500/40 bg-emerald-500/5'
-          : 'border-stone-300 dark:border-[#243044] bg-white/90 dark:bg-[#10151f]'
-      } ${isMe ? 'ring-1 ring-[#f5b951]/70' : ''}`}
+          : 'border-stone-300 dark:border-[#2b3166] bg-white/90 dark:bg-[#151940]'
+      } ${isMe ? 'ring-1 ring-[#ff8fb0]/70' : ''}`}
     >
       {/* Top tiny status dot & break cup */}
       <div className="w-full flex items-center justify-between text-[10px] mb-0.5 px-0.5">
@@ -141,7 +141,7 @@ export const StudyDeskFigure: React.FC<StudyDeskFigureProps> = ({
                 y1="44"
                 x2="52"
                 y2="38"
-                stroke="#f5b951"
+                stroke="#ff8fb0"
                 strokeWidth="2"
                 strokeLinecap="round"
                 className="motion-safe:animate-pulse"
@@ -152,10 +152,10 @@ export const StudyDeskFigure: React.FC<StudyDeskFigureProps> = ({
           <path d="M12 46 L12 31 L19 26" fill="none" strokeWidth="2" strokeLinecap="round" className="stroke-stone-600 dark:stroke-[#64748b]" />
           <polygon
             points="16,23 23,28 19,31 14,27"
-            fill={isStudying ? '#f5b951' : '#64748b'}
+            fill={isStudying ? '#ff8fb0' : '#64748b'}
           />
           {isStudying && (
-            <polygon points="19,31 32,46 14,46" fill="#f5b951" opacity="0.18" />
+            <polygon points="19,31 32,46 14,46" fill="#ff8fb0" opacity="0.18" />
           )}
         </svg>
 

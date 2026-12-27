@@ -253,7 +253,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
               onClick={() => setChronoView('game')}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                 chronoView === 'game'
-                  ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                  ? 'bg-white dark:bg-[#171c46] text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -263,7 +263,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
               onClick={() => setChronoView('timeline')}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                 chronoView === 'timeline'
-                  ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                  ? 'bg-white dark:bg-[#171c46] text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -287,7 +287,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
-                      : 'bg-white dark:bg-[#111622] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'
+                      : 'bg-white dark:bg-[#171c46] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'
                   }`}
                 >
                   {era}
@@ -327,7 +327,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                         ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/25'
                         : isWrongSlot
                           ? 'border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/25'
-                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0d1422]'
+                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#151940]'
                     }`}
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
@@ -366,7 +366,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                             onClick={() => moveEvent(idx, -1)}
                             disabled={idx === 0}
                             aria-label="Yukarı taşı"
-                            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
+                            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
                           >
                             <ArrowUp className="w-4 h-4" />
                           </button>
@@ -374,7 +374,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                             onClick={() => moveEvent(idx, 1)}
                             disabled={idx === roundEvents.length - 1}
                             aria-label="Aşağı taşı"
-                            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
+                            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
                           >
                             <ArrowDown className="w-4 h-4" />
                           </button>
@@ -474,7 +474,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-stone-200/70 dark:bg-[#141b29] rounded-lg shrink-0">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-stone-200/70 dark:bg-[#1e2352] rounded-lg shrink-0">
           {([
             { id: 'cards', label: 'Bilgi Kartları' },
             { id: 'match', label: 'Eşleştirme' },
@@ -486,7 +486,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
               onClick={() => setGameTab(t.id)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                 gameTab === t.id
-                  ? 'bg-white dark:bg-[#d99b38] text-stone-900 dark:text-[#090c12] shadow-sm'
+                  ? 'bg-white dark:bg-[#ff5c8d] text-stone-900 dark:text-[#0e1130] shadow-sm'
                   : 'text-stone-600 dark:text-slate-300'
               }`}
             >
@@ -508,7 +508,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                 setCardIndex(0);
                 setCardFlipped(false);
               }}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
             >
               <option value="Tümü">Tüm Kategoriler ({HISTORY_GLOSSARY.length})</option>
               {Array.from(new Set(HISTORY_GLOSSARY.map((g) => g.category))).map((cat) => (
@@ -553,7 +553,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                   setCardIndex((i) => (i - 1 + filteredCards.length) % filteredCards.length);
                   setCardFlipped(false);
                 }}
-                className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] text-sm font-medium text-slate-700 dark:text-slate-200"
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] text-sm font-medium text-slate-700 dark:text-slate-200"
               >
                 <ChevronLeft className="w-4 h-4" /> Önceki
               </button>
@@ -562,7 +562,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                   setCardIndex((i) => (i + 1) % filteredCards.length);
                   setCardFlipped(false);
                 }}
-                className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] text-sm font-medium text-slate-700 dark:text-slate-200"
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] text-sm font-medium text-slate-700 dark:text-slate-200"
               >
                 Sonraki <ChevronRight className="w-4 h-4" />
               </button>
@@ -639,7 +639,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                             ? matchFeedback === 'wrong'
                               ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200'
                               : 'border-blue-700 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200'
-                            : 'bg-white dark:bg-[#0d1422] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-slate-400'
+                            : 'bg-white dark:bg-[#151940] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-slate-400'
                       }`}
                     >
                       {item.term}
@@ -667,7 +667,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                             ? matchFeedback === 'wrong'
                               ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200'
                               : 'border-blue-700 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200'
-                            : 'bg-white dark:bg-[#0d1422] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400'
+                            : 'bg-white dark:bg-[#151940] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400'
                       }`}
                     >
                       {item.definition}
@@ -725,7 +725,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                   const isCorrect = idx === activeQuizQ.correctAnswer;
                   const isPicked = idx === quizAnswer;
                   let cls =
-                    'bg-white dark:bg-[#0d1422] border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-400';
+                    'bg-white dark:bg-[#151940] border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-400';
                   if (answered) {
                     if (isCorrect) {
                       cls =
@@ -734,7 +734,7 @@ export const TarihGames: React.FC<TarihGamesProps> = ({ mode, onStatsChange }) =
                       cls =
                         'bg-rose-50 dark:bg-rose-950/35 border-rose-400 dark:border-rose-700 text-rose-900 dark:text-rose-200';
                     } else {
-                      cls = 'bg-slate-50 dark:bg-[#0d1422] border-slate-200 dark:border-slate-800 opacity-60';
+                      cls = 'bg-slate-50 dark:bg-[#151940] border-slate-200 dark:border-slate-800 opacity-60';
                     }
                   }
                   return (

@@ -196,7 +196,7 @@ export const SettingsView: React.FC = () => {
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <Key className="w-5 h-5 text-amber-600 dark:text-[#f2bd63]" />
+              <Key className="w-5 h-5 text-amber-600 dark:text-[#ff8fb0]" />
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
                 Gemini, DeepSeek ve Diğer AI Anahtarları
               </h2>
@@ -223,7 +223,7 @@ export const SettingsView: React.FC = () => {
                   const preset = AI_PROVIDER_PRESETS.find((p) => p.id === next);
                   setAiModel(preset?.defaultModel || '');
                 }}
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
               >
                 {AI_PROVIDER_PRESETS.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -244,7 +244,7 @@ export const SettingsView: React.FC = () => {
                 onChange={(e) => setAiModel(e.target.value)}
                 placeholder={activePreset.defaultModel || 'Örn. gemini-2.5-flash'}
                 autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
               />
               <datalist id="ai-model-options">
                 {activePreset.models.map((m) => (
@@ -267,7 +267,7 @@ export const SettingsView: React.FC = () => {
                 onChange={(e) => setGeminiApiKey(e.target.value)}
                 placeholder="AIzaSy..."
                 autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
               />
             </div>
 
@@ -281,7 +281,7 @@ export const SettingsView: React.FC = () => {
                 onChange={(e) => setDeepseekApiKey(e.target.value)}
                 placeholder="sk-..."
                 autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
               />
             </div>
 
@@ -295,7 +295,7 @@ export const SettingsView: React.FC = () => {
                 onChange={(e) => setOtherApiKey(e.target.value)}
                 placeholder="sk-proj-... / gsk_... / sk-or-v1-..."
                 autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#d99b38]"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
               />
             </div>
           </div>
@@ -426,7 +426,7 @@ export const SettingsView: React.FC = () => {
           </button>
         </div>
 
-        <pre className="rounded-lg bg-[#0d1422] text-slate-200 p-4 text-xs font-mono overflow-x-auto max-h-64 leading-relaxed">
+        <pre className="rounded-lg bg-[#151940] text-slate-200 p-4 text-xs font-mono overflow-x-auto max-h-64 leading-relaxed">
           {SUPABASE_SCHEMA_PREVIEW}
         </pre>
       </div>

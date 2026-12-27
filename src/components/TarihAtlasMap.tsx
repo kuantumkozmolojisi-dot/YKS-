@@ -86,7 +86,7 @@ export const TarihAtlasMap: React.FC = () => {
                 onClick={() => handleSelectPeriod(p.id)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                    ? 'bg-white dark:bg-[#171c46] text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -108,7 +108,7 @@ export const TarihAtlasMap: React.FC = () => {
             <span className="tabular-nums">{period.nodes.length} durak noktası</span>
           </div>
 
-          <div className="relative bg-[#eef2f6] dark:bg-[#0d1422] flex-1 min-h-[340px]">
+          <div className="relative bg-[#eef2f6] dark:bg-[#151940] flex-1 min-h-[340px]">
             <svg
               viewBox="0 0 1000 520"
               className="w-full h-full block select-none"
@@ -297,7 +297,7 @@ export const TarihAtlasMap: React.FC = () => {
                         className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border transition-colors whitespace-nowrap ${
                           active
                             ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white font-semibold'
-                            : 'bg-white dark:bg-[#111622] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'
+                            : 'bg-white dark:bg-[#171c46] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'
                         }`}
                       >
                         <MapPin className="w-3 h-3 shrink-0" />

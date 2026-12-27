@@ -165,7 +165,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f6f1] text-stone-900 dark:bg-[#090c12] dark:text-[#f4f6fa] flex flex-col selection:bg-[#d99b38] selection:text-[#090c12]">
+    <div className="min-h-screen bg-[#f5f6fb] text-stone-900 dark:bg-[#0e1130] dark:text-[#f4f6fa] flex flex-col selection:bg-[#ff5c8d] selection:text-[#0e1130]">
       <Navbar
         activeTab={activeTab}
         setActiveTab={(tab) => {
@@ -181,7 +181,7 @@ export default function App() {
       />
 
       {!activeExam && announcement && (
-        <div className="bg-[#d99b38]/15 border-b border-[#d99b38]/30 px-4 py-2 text-center text-xs font-medium text-amber-900 dark:text-[#f5b951] flex items-center justify-center gap-2">
+        <div className="bg-[#ff5c8d]/15 border-b border-[#ff5c8d]/30 px-4 py-2 text-center text-xs font-medium text-amber-900 dark:text-[#ff8fb0] flex items-center justify-center gap-2">
           <Megaphone className="w-3.5 h-3.5 shrink-0" />
           <span>{announcement}</span>
         </div>
@@ -303,7 +303,7 @@ export default function App() {
       )}
 
       {!activeExam && (
-        <footer className="border-t border-stone-200/80 dark:border-[#1f293b] bg-[#f3f0e8]/60 dark:bg-[#0c1018]/80 mt-6">
+        <footer className="border-t border-stone-200/80 dark:border-[#2b3166] bg-[#eceef7]/60 dark:bg-[#151940]/80 mt-6">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 dark:text-slate-400">
             <div className="flex items-center gap-2">
               <span className="font-display font-bold text-stone-900 dark:text-slate-100">

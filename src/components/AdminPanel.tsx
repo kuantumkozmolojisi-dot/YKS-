@@ -180,7 +180,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     <div className="space-y-6 pb-12 max-w-5xl mx-auto">
       <div className="surface-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-xs font-medium text-amber-700 dark:text-[#f5b951] inline-flex items-center gap-1.5">
+          <p className="text-xs font-medium text-amber-700 dark:text-[#ff8fb0] inline-flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
             {hasRemoteAdminGate ? 'Yetkili Yönetici Paneli' : 'Yerel Çalışma Alanı Yönetimi'}
           </p>
@@ -194,7 +194,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
         <button
           onClick={exportBackup}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-xs font-semibold"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-xs font-semibold"
         >
           <Download className="w-4 h-4" /> Tam Yedek Al (JSON)
         </button>
@@ -207,7 +207,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       )}
 
       {/* System Summary */}
-      <div className="surface-card rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-stone-200/80 dark:divide-[#1f293b]">
+      <div className="surface-card rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-stone-200/80 dark:divide-[#2b3166]">
         <div className="p-4">
           <p className="text-xs text-stone-500 dark:text-slate-400">Kayıtlı Deneme</p>
           <p className="font-display text-2xl font-bold text-stone-900 dark:text-white tabular-nums mt-0.5">
@@ -228,7 +228,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         </div>
         <div className="p-4">
           <p className="text-xs text-stone-500 dark:text-slate-400">BP / Rozet / Bugün</p>
-          <p className="font-mono text-sm font-bold text-amber-700 dark:text-[#f5b951] tabular-nums mt-2">
+          <p className="font-mono text-sm font-bold text-amber-700 dark:text-[#ff8fb0] tabular-nums mt-2">
             {getAkce()} · {getUnlockedBadges().length} · {formatShortDuration(getTodayTotalSeconds())}
           </p>
         </div>
@@ -237,7 +237,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Global Announcement */}
       <form onSubmit={handleSaveAnnouncement} className="surface-card rounded-2xl p-6 space-y-3">
         <h2 className="font-display text-base font-bold text-stone-900 dark:text-white flex items-center gap-2">
-          <Megaphone className="w-4 h-4 text-[#d99b38]" /> Üst Duyuru Bandı
+          <Megaphone className="w-4 h-4 text-[#ff5c8d]" /> Üst Duyuru Bandı
         </h2>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
@@ -246,11 +246,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             value={announcementInput}
             onChange={(e) => setAnnouncementInput(e.target.value)}
             placeholder="Örn. Pazar akşamı 21:00'da 3v3 Tarih Düellosu başlıyor!"
-            className="flex-1 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#0c1018] px-3 py-2 text-xs text-stone-900 dark:text-white"
+            className="flex-1 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3 py-2 text-xs text-stone-900 dark:text-white"
           />
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-xs font-semibold whitespace-nowrap"
+            className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-xs font-semibold whitespace-nowrap"
           >
             Yayınla / Güncelle
           </button>
@@ -263,7 +263,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 onAnnouncementChange?.('');
                 flash('Duyuru temizlendi.');
               }}
-              className="px-3 py-2 rounded-lg border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-600 dark:text-slate-300"
+              className="px-3 py-2 rounded-lg border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-600 dark:text-slate-300"
             >
               Kaldır
             </button>
@@ -275,12 +275,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="surface-card rounded-2xl p-5 space-y-3">
           <h3 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#d99b38]" /> Topluluk Moderasyonu ({posts.length})
+            <MessageSquare className="w-4 h-4 text-[#ff5c8d]" /> Topluluk Moderasyonu ({posts.length})
           </h3>
           {posts.length === 0 ? (
             <p className="text-xs text-stone-500 dark:text-slate-400 py-4">Yerel önbellekte gönderi yok.</p>
           ) : (
-            <div className="divide-y divide-stone-200/70 dark:divide-[#1f293b] max-h-72 overflow-y-auto">
+            <div className="divide-y divide-stone-200/70 dark:divide-[#2b3166] max-h-72 overflow-y-auto">
               {posts.map((p) => (
                 <div key={p.id} className="py-2.5 flex items-start justify-between gap-2 text-xs">
                   <div className="min-w-0">
@@ -306,12 +306,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
         <div className="surface-card rounded-2xl p-5 space-y-3">
           <h3 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
-            <Swords className="w-4 h-4 text-[#d99b38]" /> Düello Skorları ({duels.length})
+            <Swords className="w-4 h-4 text-[#ff5c8d]" /> Düello Skorları ({duels.length})
           </h3>
           {duels.length === 0 ? (
             <p className="text-xs text-stone-500 dark:text-slate-400 py-4">Düello kaydı yok.</p>
           ) : (
-            <div className="divide-y divide-stone-200/70 dark:divide-[#1f293b] max-h-72 overflow-y-auto">
+            <div className="divide-y divide-stone-200/70 dark:divide-[#2b3166] max-h-72 overflow-y-auto">
               {duels.map((d) => (
                 <div key={d.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">

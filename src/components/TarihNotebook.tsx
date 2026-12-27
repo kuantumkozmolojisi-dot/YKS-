@@ -50,7 +50,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
   const [subView, setSubView] = useState<'mistakes' | 'notes' | 'sketch'>('mistakes');
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const drawingRef = React.useRef(false);
-  const [penColor, setPenColor] = useState('#f5b951');
+  const [penColor, setPenColor] = useState('#ff8fb0');
   const [penSize, setPenSize] = useState(3);
   const [sketchSavedNotice, setSketchSavedNotice] = useState(false);
   const [subjectFilter, setSubjectFilter] = useState<string>('ALL');
@@ -187,7 +187,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
     if (subView !== 'sketch' || !canvasRef.current) return;
     const ctx = canvasRef.current.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#0c1018';
+    ctx.fillStyle = '#151940';
     ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
     try {
       const dataUrl = localStorage.getItem(SKETCH_KEY);
@@ -244,7 +244,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
   const clearSketch = () => {
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx || !canvasRef.current) return;
-    ctx.fillStyle = '#0c1018';
+    ctx.fillStyle = '#151940';
     ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
     try {
       localStorage.removeItem(SKETCH_KEY);
@@ -286,7 +286,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
             onClick={() => setSubView('mistakes')}
             className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
               subView === 'mistakes'
-                ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                ? 'bg-white dark:bg-[#171c46] text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-300'
             }`}
           >
@@ -296,7 +296,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
             onClick={() => setSubView('notes')}
             className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
               subView === 'notes'
-                ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                ? 'bg-white dark:bg-[#171c46] text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-300'
             }`}
           >
@@ -306,7 +306,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
             onClick={() => setSubView('sketch')}
             className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap inline-flex items-center gap-1 ${
               subView === 'sketch'
-                ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                ? 'bg-white dark:bg-[#171c46] text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-300'
             }`}
           >
@@ -319,7 +319,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
         <div className="surface-card rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              {['#f5b951', '#f8fafc', '#38bdf8', '#34d399', '#fb7185'].map((color) => (
+              {['#ff8fb0', '#f8fafc', '#38bdf8', '#34d399', '#fb7185'].map((color) => (
                 <button
                   key={color}
                   type="button"
@@ -332,7 +332,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
               <select
                 value={penSize}
                 onChange={(e) => setPenSize(Number(e.target.value))}
-                className="ml-2 rounded-md border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#0c1018] px-2 py-1 text-xs text-stone-900 dark:text-white"
+                className="ml-2 rounded-md border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-2 py-1 text-xs text-stone-900 dark:text-white"
               >
                 <option value={2}>İnce (2 px)</option>
                 <option value={4}>Orta (4 px)</option>
@@ -340,8 +340,8 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
               </select>
               <button
                 type="button"
-                onClick={() => setPenColor('#0c1018')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-stone-300 dark:border-[#243044] text-xs font-medium text-stone-700 dark:text-slate-300"
+                onClick={() => setPenColor('#151940')}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-stone-300 dark:border-[#2b3166] text-xs font-medium text-stone-700 dark:text-slate-300"
               >
                 <Eraser className="w-3.5 h-3.5" /> Silgi
               </button>
@@ -350,14 +350,14 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
               <button
                 type="button"
                 onClick={clearSketch}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-700 dark:text-slate-300"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-700 dark:text-slate-300"
               >
                 <Trash2 className="w-3.5 h-3.5" /> Temizle
               </button>
               <button
                 type="button"
                 onClick={saveAndDownloadSketch}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-xs font-semibold"
               >
                 <Download className="w-3.5 h-3.5" />
                 {sketchSavedNotice ? 'Kaydedildi' : 'PNG İndir'}
@@ -373,7 +373,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerLeave={handlePointerUp}
-            className="w-full h-[320px] sm:h-[400px] rounded-xl border border-[#243044] bg-[#0c1018] cursor-crosshair touch-none"
+            className="w-full h-[320px] sm:h-[400px] rounded-xl border border-[#2b3166] bg-[#151940] cursor-crosshair touch-none"
           />
           <p className="text-[11px] text-stone-500 dark:text-slate-400">
             Zaman çizelgeleri, şemalar veya kısa tarih notları çizebilirsin. Çizimin otomatik olarak bu tarayıcıya kaydedilir.
@@ -390,14 +390,14 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Soru, konu veya ders ara..."
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
               />
             </div>
 
             <select
               value={subjectFilter}
               onChange={(e) => setSubjectFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
             >
               <option value="ALL">Tüm Dersler</option>
               <option value="TARIH_ONLY">Yalnız Tarih Soruları</option>
@@ -419,7 +419,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
                   onClick={() => setStatusFilter(item.id)}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                     statusFilter === item.id
-                      ? 'bg-white dark:bg-[#111622] text-slate-900 dark:text-white shadow-sm'
+                      ? 'bg-white dark:bg-[#171c46] text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -540,7 +540,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
                   value={noteTitle}
                   onChange={(e) => setNoteTitle(e.target.value)}
                   placeholder="Örn. Karlofça ve Küçük Kaynarca farkları"
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0d1422] px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#151940] px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
@@ -550,7 +550,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
                 <select
                   value={noteUnit}
                   onChange={(e) => setNoteUnit(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0d1422] px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#151940] px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
                 >
                   {HISTORY_UNITS.map((u) => (
                     <option key={u.id} value={u.title}>
@@ -568,7 +568,7 @@ export const TarihNotebook: React.FC<TarihNotebookProps> = ({
                   value={noteBody}
                   onChange={(e) => setNoteBody(e.target.value)}
                   placeholder="Önemli tarihler, kodlamalar, karıştırdığın kavramlar..."
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0d1422] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 resize-y"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#151940] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 resize-y"
                 />
               </div>
               <button

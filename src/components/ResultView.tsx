@@ -44,7 +44,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
   return (
     <div className="space-y-8 pb-12">
       {/* Executive Result Header */}
-      <section className="rounded-2xl bg-[#0d1422] text-white p-7 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <section className="rounded-2xl bg-[#151940] text-white p-7 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2.5">
           <p className="text-xs font-medium text-slate-300">
             Sınav Sonucu · ÖSYM 4 yanlış 1 doğru hesabı

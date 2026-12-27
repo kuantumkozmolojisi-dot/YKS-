@@ -1111,8 +1111,8 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                 title={preset.shortDesc}
                 className={`px-2.5 py-2 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 text-center ${
                   active
-                    ? 'bg-stone-900 dark:bg-[#d99b38] border-stone-900 dark:border-[#d99b38] text-white dark:text-[#090c12]'
-                    : 'bg-stone-50 dark:bg-[#0c1018] border-stone-200 dark:border-[#1f293b] text-stone-700 dark:text-slate-300 hover:border-[#d99b38]'
+                    ? 'bg-stone-900 dark:bg-[#ff5c8d] border-stone-900 dark:border-[#ff5c8d] text-white dark:text-[#0e1130]'
+                    : 'bg-stone-50 dark:bg-[#151940] border-stone-200 dark:border-[#2b3166] text-stone-700 dark:text-slate-300 hover:border-[#ff5c8d]'
                 }`}
               >
                 {preset.label}
@@ -1121,7 +1121,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
           })}
         </div>
         <p className="text-[11px] text-stone-500 dark:text-slate-400">
-          Seçili mod: <strong className="text-stone-800 dark:text-[#f5b951]">{formatLabel}</strong>
+          Seçili mod: <strong className="text-stone-800 dark:text-[#ff8fb0]">{formatLabel}</strong>
           {' · '}
           {DUEL_PRESETS.find((p) => p.id === config.presetId)?.shortDesc}
         </p>
@@ -1133,7 +1133,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
           {config.format === 'teams' ? (
             <>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-amber-700 dark:text-[#f5b951]">A Takımı</span>
+                <span className="text-xs font-semibold text-amber-700 dark:text-[#ff8fb0]">A Takımı</span>
                 <input
                   type="number"
                   min={1}
@@ -1148,7 +1148,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                       maxPlayers: a + (prev.teamBCap ?? 1),
                     }));
                   }}
-                  className="w-16 rounded-md border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#090c12] px-2 py-1 text-center font-mono text-sm font-bold text-stone-900 dark:text-white"
+                  className="w-16 rounded-md border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#0e1130] px-2 py-1 text-center font-mono text-sm font-bold text-stone-900 dark:text-white"
                 />
               </div>
               <span className="text-xs font-bold text-stone-400">VS</span>
@@ -1168,7 +1168,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                       maxPlayers: (prev.teamACap ?? 1) + b,
                     }));
                   }}
-                  className="w-16 rounded-md border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#090c12] px-2 py-1 text-center font-mono text-sm font-bold text-stone-900 dark:text-white"
+                  className="w-16 rounded-md border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#0e1130] px-2 py-1 text-center font-mono text-sm font-bold text-stone-900 dark:text-white"
                 />
               </div>
               <span className="text-[11px] text-stone-500 dark:text-slate-400">
@@ -1190,7 +1190,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                   const n = Math.max(2, Math.min(100, Number(e.target.value) || 2));
                   updateConfig((prev) => ({ ...prev, maxPlayers: n }));
                 }}
-                className="w-20 rounded-md border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#090c12] px-2 py-1 text-center font-mono text-sm font-bold text-stone-900 dark:text-white"
+                className="w-20 rounded-md border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#0e1130] px-2 py-1 text-center font-mono text-sm font-bold text-stone-900 dark:text-white"
               />
               <span className="text-[11px] text-stone-500 dark:text-slate-400">
                 2–100 arası istediğin kişi sayısını gir.
@@ -1221,8 +1221,8 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                 onClick={() => updateConfig((prev) => ({ ...prev, subjectScope: s.id as DuelSubjectScope }))}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
                   active
-                    ? 'bg-stone-900 dark:bg-[#f5b951]/20 border-stone-900 dark:border-[#d99b38] text-white dark:text-[#f5b951]'
-                    : 'bg-stone-50 dark:bg-[#0c1018] border-stone-200 dark:border-[#1f293b] text-stone-600 dark:text-slate-300 hover:border-[#d99b38]'
+                    ? 'bg-stone-900 dark:bg-[#ff8fb0]/20 border-stone-900 dark:border-[#ff5c8d] text-white dark:text-[#ff8fb0]'
+                    : 'bg-stone-50 dark:bg-[#151940] border-stone-200 dark:border-[#2b3166] text-stone-600 dark:text-slate-300 hover:border-[#ff5c8d]'
                 }`}
               >
                 {s.label}
@@ -1249,8 +1249,8 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                   onClick={() => updateConfig((prev) => ({ ...prev, roundCount: opt.value }))}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors disabled:opacity-50 ${
                     active
-                      ? 'bg-stone-900 dark:bg-[#d99b38] border-stone-900 dark:border-[#d99b38] text-white dark:text-[#090c12]'
-                      : 'bg-stone-50 dark:bg-[#0c1018] border-stone-200 dark:border-[#1f293b] text-stone-600 dark:text-slate-300'
+                      ? 'bg-stone-900 dark:bg-[#ff5c8d] border-stone-900 dark:border-[#ff5c8d] text-white dark:text-[#0e1130]'
+                      : 'bg-stone-50 dark:bg-[#151940] border-stone-200 dark:border-[#2b3166] text-stone-600 dark:text-slate-300'
                   }`}
                 >
                   {opt.label}
@@ -1275,8 +1275,8 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                   onClick={() => updateConfig((prev) => ({ ...prev, roundSeconds: sec }))}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-semibold border tabular-nums transition-colors disabled:opacity-50 ${
                     active
-                      ? 'bg-stone-900 dark:bg-[#d99b38] border-stone-900 dark:border-[#d99b38] text-white dark:text-[#090c12]'
-                      : 'bg-stone-50 dark:bg-[#0c1018] border-stone-200 dark:border-[#1f293b] text-stone-600 dark:text-slate-300'
+                      ? 'bg-stone-900 dark:bg-[#ff5c8d] border-stone-900 dark:border-[#ff5c8d] text-white dark:text-[#0e1130]'
+                      : 'bg-stone-50 dark:bg-[#151940] border-stone-200 dark:border-[#2b3166] text-stone-600 dark:text-slate-300'
                   }`}
                 >
                   {sec} sn
@@ -1292,7 +1292,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
           <label className="text-xs font-semibold text-stone-600 dark:text-slate-300 block">
             Takım Puanlama Yöntemi (2v1 gibi dengesiz maçlar için)
           </label>
-          <div className="inline-flex p-1 rounded-lg bg-stone-200/70 dark:bg-[#0c1018] gap-1">
+          <div className="inline-flex p-1 rounded-lg bg-stone-200/70 dark:bg-[#151940] gap-1">
             {([
               { id: 'total', label: 'Toplam Puan' },
               { id: 'average', label: 'Ortalama (Dengeli)' },
@@ -1304,7 +1304,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                 onClick={() => updateConfig((prev) => ({ ...prev, teamScoringMode: m.id }))}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors disabled:opacity-50 ${
                   config.teamScoringMode === m.id
-                    ? 'bg-white dark:bg-[#d99b38] text-stone-900 dark:text-[#090c12]'
+                    ? 'bg-white dark:bg-[#ff5c8d] text-stone-900 dark:text-[#0e1130]'
                     : 'text-stone-600 dark:text-slate-300'
                 }`}
               >
@@ -1320,17 +1320,17 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
   return (
     <div className="space-y-8 pb-12">
       {/* Editorial Arena Hero */}
-      <section className="relative rounded-2xl overflow-hidden bg-[#090c12] min-h-[205px] flex items-end border border-[#1f293b]">
+      <section className="relative rounded-2xl overflow-hidden bg-[#0e1130] min-h-[205px] flex items-end border border-[#2b3166]">
         <img
           src="/src/assets/images/arena_duel_banner_1798369641648.webp"
           alt="Çok oyunculu canlı düello arenası"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090c12] via-[#090c12]/70 to-[#090c12]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0e1130] via-[#0e1130]/70 to-[#0e1130]/30" />
         <div className="relative z-10 w-full p-6 sm:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-xs font-medium text-[#f5b951]">
+            <p className="text-xs font-medium text-[#ff8fb0]">
               1v1 · 2v1 · Özel Takımlar · Sınırsız Oyuncu &amp; Soru · Sıfır Bot
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
@@ -1385,7 +1385,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
       {mode === 'lobby' && !roomCode && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 surface-card rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 dark:border-[#1f293b] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 dark:border-[#2b3166] pb-4">
               <h2 className="font-display text-xl font-bold text-stone-900 dark:text-white">
                 Oda Kur veya Davet Koduyla Katıl
               </h2>
@@ -1408,9 +1408,9 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
               <button
                 onClick={() => connectRoom(randomRoomCode(), true)}
                 disabled={!isSupabaseConfigured}
-                className="flex flex-col items-start gap-2 rounded-xl border border-[#d99b38]/60 bg-[#d99b38]/10 hover:bg-[#d99b38]/20 p-5 text-left transition-colors disabled:opacity-50"
+                className="flex flex-col items-start gap-2 rounded-xl border border-[#ff5c8d]/60 bg-[#ff5c8d]/10 hover:bg-[#ff5c8d]/20 p-5 text-left transition-colors disabled:opacity-50"
               >
-                <Swords className="w-5 h-5 text-amber-700 dark:text-[#f5b951]" />
+                <Swords className="w-5 h-5 text-amber-700 dark:text-[#ff8fb0]" />
                 <span className="font-display text-base font-bold text-stone-900 dark:text-white">
                   Canlı Oda Oluştur ({formatLabel})
                 </span>
@@ -1422,7 +1422,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
 
               <button
                 onClick={startSoloPractice}
-                className="flex flex-col items-start gap-2 rounded-xl border border-stone-300 dark:border-[#243044] bg-stone-50 dark:bg-[#0c1018] p-5 text-left hover:border-blue-500 transition-colors"
+                className="flex flex-col items-start gap-2 rounded-xl border border-stone-300 dark:border-[#2b3166] bg-stone-50 dark:bg-[#151940] p-5 text-left hover:border-blue-500 transition-colors"
               >
                 <Play className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 <span className="font-display text-base font-bold text-stone-900 dark:text-white">
@@ -1434,19 +1434,19 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
               </button>
             </div>
 
-            <div className="pt-4 border-t border-stone-200/80 dark:border-[#1f293b] flex flex-col sm:flex-row gap-2.5">
+            <div className="pt-4 border-t border-stone-200/80 dark:border-[#2b3166] flex flex-col sm:flex-row gap-2.5">
               <input
                 type="text"
                 maxLength={6}
                 value={joinCodeInput}
                 onChange={(e) => setJoinCodeInput(sanitizeRoomCode(e.target.value))}
                 placeholder="6 haneli oda kodu..."
-                className="flex-1 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#0c1018] px-3.5 py-2.5 font-mono text-sm uppercase tracking-widest text-stone-900 dark:text-white"
+                className="flex-1 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3.5 py-2.5 font-mono text-sm uppercase tracking-widest text-stone-900 dark:text-white"
               />
               <button
                 onClick={() => connectRoom(joinCodeInput, false)}
                 disabled={joinCodeInput.trim().length < 4 || !isSupabaseConfigured}
-                className="px-5 py-2.5 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-sm font-semibold disabled:opacity-40 whitespace-nowrap"
+                className="px-5 py-2.5 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-sm font-semibold disabled:opacity-40 whitespace-nowrap"
               >
                 Odaya Katıl
               </button>
@@ -1465,7 +1465,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
               </span>
             </div>
 
-            <div className="inline-flex p-1 rounded-lg bg-stone-200/70 dark:bg-[#0c1018] gap-1 w-full">
+            <div className="inline-flex p-1 rounded-lg bg-stone-200/70 dark:bg-[#151940] gap-1 w-full">
               {([
                 { id: 'all', label: 'Tümü' },
                 { id: 'live', label: 'Canlı' },
@@ -1476,7 +1476,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                   onClick={() => setBoardFilter(f.id)}
                   className={`flex-1 py-1 text-xs font-semibold rounded-md transition-colors ${
                     boardFilter === f.id
-                      ? 'bg-white dark:bg-[#1f293b] text-stone-900 dark:text-white'
+                      ? 'bg-white dark:bg-[#2b3166] text-stone-900 dark:text-white'
                       : 'text-stone-600 dark:text-slate-400'
                   }`}
                 >
@@ -1490,7 +1490,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                 Henüz kayıt yok. İlk yarışmanı tamamlayınca burada görünür.
               </p>
             ) : (
-              <div className="divide-y divide-stone-200/80 dark:divide-[#1f293b] max-h-[420px] overflow-y-auto">
+              <div className="divide-y divide-stone-200/80 dark:divide-[#2b3166] max-h-[420px] overflow-y-auto">
                 {filteredLeaderboard.slice(0, 12).map((row, idx) => (
                   <div key={row.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -1506,7 +1506,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono font-bold text-amber-700 dark:text-[#f5b951] tabular-nums shrink-0">
+                    <span className="font-mono font-bold text-amber-700 dark:text-[#ff8fb0] tabular-nums shrink-0">
                       {row.score} p
                     </span>
                   </div>
@@ -1522,7 +1522,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Roster & Teams */}
           <div className="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200/80 dark:border-[#1f293b] pb-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200/80 dark:border-[#2b3166] pb-5">
               <div>
                 <p className="text-xs text-stone-500 dark:text-slate-400 flex items-center gap-2">
                   <span>
@@ -1533,25 +1533,25 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                       : 'Bağlantı Sorunu'}
                   </span>
                   <span>·</span>
-                  <span className="font-semibold text-stone-800 dark:text-[#f5b951]">
+                  <span className="font-semibold text-stone-800 dark:text-[#ff8fb0]">
                     {formatLabel}
                   </span>
                 </p>
-                <h2 className="font-mono text-3xl font-bold tracking-[0.2em] text-stone-900 dark:text-[#f5b951] mt-1">
+                <h2 className="font-mono text-3xl font-bold tracking-[0.2em] text-stone-900 dark:text-[#ff8fb0] mt-1">
                   {roomCode}
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => copyValue('code')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#243044] px-3.5 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] px-3.5 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352]"
                 >
                   {copiedType === 'code' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedType === 'code' ? 'Kopyalandı' : 'Kodu Kopyala'}
                 </button>
                 <button
                   onClick={() => copyValue('link')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#243044] px-3.5 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] px-3.5 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352]"
                 >
                   {copiedType === 'link' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Link2 className="w-3.5 h-3.5" />}
                   {copiedType === 'link' ? 'Link Kopyalandı' : 'Davet Linki'}
@@ -1570,7 +1570,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                   {isHost && activePlayers.length >= 2 && (
                     <button
                       onClick={handleAutoBalanceTeams}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-[#f5b951] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-[#ff8fb0] hover:underline"
                     >
                       <Shuffle className="w-3.5 h-3.5" /> Takımları Dengele
                     </button>
@@ -1585,11 +1585,11 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                     const isFull = cap !== null && list.length >= cap;
                     const accent =
                       teamKey === 'A'
-                        ? 'border-amber-500/40 dark:border-[#d99b38]/40'
+                        ? 'border-amber-500/40 dark:border-[#ff5c8d]/40'
                         : 'border-sky-500/40 dark:border-sky-400/40';
                     const headingColor =
                       teamKey === 'A'
-                        ? 'text-amber-700 dark:text-[#f5b951]'
+                        ? 'text-amber-700 dark:text-[#ff8fb0]'
                         : 'text-sky-700 dark:text-sky-400';
 
                     return (
@@ -1613,7 +1613,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                             list.map((p) => (
                               <div
                                 key={p.id}
-                                className="rounded-lg bg-white dark:bg-[#10151f] border border-stone-200/80 dark:border-[#1f293b] px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                                className="rounded-lg bg-white dark:bg-[#151940] border border-stone-200/80 dark:border-[#2b3166] px-3 py-2 flex items-center justify-between gap-2 text-xs"
                               >
                                 <div className="min-w-0">
                                   <p className="font-semibold text-stone-900 dark:text-white truncate flex items-center gap-1">
@@ -1633,7 +1633,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                                     type="button"
                                     onClick={() => handleHostMovePlayer(p, teamKey === 'A' ? 'B' : 'A')}
                                     title={`Takım ${teamKey === 'A' ? 'B' : 'A'}'ya taşı`}
-                                    className="p-1.5 rounded-md border border-stone-200 dark:border-[#243044] text-stone-500 hover:text-stone-900 dark:hover:text-white shrink-0"
+                                    className="p-1.5 rounded-md border border-stone-200 dark:border-[#2b3166] text-stone-500 hover:text-stone-900 dark:hover:text-white shrink-0"
                                   >
                                     <ArrowLeftRight className="w-3 h-3" />
                                   </button>
@@ -1648,7 +1648,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                             type="button"
                             disabled={isFull}
                             onClick={() => handleSwitchMyTeam(teamKey)}
-                            className="w-full py-1.5 rounded-lg border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e] disabled:opacity-40"
+                            className="w-full py-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352] disabled:opacity-40"
                           >
                             {isFull ? 'Kontenjan Dolu' : `Takım ${teamKey}'ya Geç`}
                           </button>
@@ -1695,7 +1695,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
 
             {/* Spectators list */}
             {spectators.length > 0 && (
-              <div className="pt-3 border-t border-stone-200/80 dark:border-[#1f293b] space-y-1.5">
+              <div className="pt-3 border-t border-stone-200/80 dark:border-[#2b3166] space-y-1.5">
                 <p className="text-xs text-stone-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Eye className="w-3.5 h-3.5" /> İzleyiciler ({spectators.length})
                 </p>
@@ -1706,14 +1706,14 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
             )}
 
             {/* Lobby Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-stone-200/80 dark:border-[#1f293b]">
+            <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-stone-200/80 dark:border-[#2b3166]">
               {myRole === 'player' && (
                 <button
                   onClick={handleToggleReady}
                   className={`px-4 py-2.5 rounded-lg text-xs font-semibold border transition-colors ${
                     myReady
                       ? 'bg-emerald-600 border-emerald-600 text-white'
-                      : 'border-stone-300 dark:border-[#243044] text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e]'
+                      : 'border-stone-300 dark:border-[#2b3166] text-stone-800 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352]'
                   }`}
                 >
                   {myReady ? 'Hazırsın' : 'Hazırım'}
@@ -1722,7 +1722,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
 
               <button
                 onClick={handleToggleSpectator}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-stone-300 dark:border-[#243044] text-xs font-semibold text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-[#1e2352]"
               >
                 <Eye className="w-3.5 h-3.5" />
                 {myRole === 'player' ? 'İzleyici Ol' : 'Oyuncu Olarak Katıl'}
@@ -1731,7 +1731,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
               {isHost && (
                 <button
                   onClick={startDuelMatch}
-                  className="ml-auto px-6 py-2.5 rounded-lg bg-stone-900 dark:bg-[#d99b38] hover:opacity-90 text-white dark:text-[#090c12] text-sm font-semibold inline-flex items-center gap-2"
+                  className="ml-auto px-6 py-2.5 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] hover:opacity-90 text-white dark:text-[#0e1130] text-sm font-semibold inline-flex items-center gap-2"
                 >
                   <Swords className="w-4 h-4" />
                   Yarışmayı Başlat ({config.roundCount === null ? '∞' : `${config.roundCount} Soru`})
@@ -1759,7 +1759,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
       {mode === 'playing' && currentQ && (
         <div className="surface-card rounded-2xl p-6 sm:p-8 max-w-5xl mx-auto space-y-6">
           {/* Top Match Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200/80 dark:border-[#1f293b] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200/80 dark:border-[#2b3166] pb-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-slate-400 tabular-nums">
               <strong className="text-stone-900 dark:text-white font-mono text-sm inline-flex items-center gap-1">
                 Tur {roundIndex + 1} /{' '}
@@ -1768,7 +1768,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
               <span>·</span>
               <span>{currentQ.subject}</span>
               <span>·</span>
-              <span className="font-medium text-stone-700 dark:text-[#f5b951]">
+              <span className="font-medium text-stone-700 dark:text-[#ff8fb0]">
                 {isSolo ? 'Solo' : formatLabel}
               </span>
               {!isSolo && (
@@ -1792,7 +1792,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                   ? 'border-rose-500 text-rose-600 dark:text-rose-400 bg-rose-500/10'
                   : secondsLeft <= 10
                   ? 'border-amber-500 text-amber-700 dark:text-amber-300 bg-amber-500/10'
-                  : 'border-stone-300 dark:border-[#243044] text-stone-900 dark:text-[#f5b951]'
+                  : 'border-stone-300 dark:border-[#2b3166] text-stone-900 dark:text-[#ff8fb0]'
               }`}
             >
               <Clock className="w-4 h-4" />
@@ -1810,14 +1810,14 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                   key === 'A'
                     ? isLead
                       ? 'border-amber-500 bg-amber-500/10'
-                      : 'border-stone-200 dark:border-[#1f293b]'
+                      : 'border-stone-200 dark:border-[#2b3166]'
                     : isLead
                     ? 'border-sky-500 bg-sky-500/10'
-                    : 'border-stone-200 dark:border-[#1f293b]';
+                    : 'border-stone-200 dark:border-[#2b3166]';
                 return (
                   <div key={key} className={`surface-inset rounded-xl p-3.5 border ${borderCls} flex items-center justify-between gap-2`}>
                     <div>
-                      <p className={`text-xs font-bold ${key === 'A' ? 'text-amber-700 dark:text-[#f5b951]' : 'text-sky-700 dark:text-sky-400'}`}>
+                      <p className={`text-xs font-bold ${key === 'A' ? 'text-amber-700 dark:text-[#ff8fb0]' : 'text-sky-700 dark:text-sky-400'}`}>
                         Takım {key} ({st.memberCount} kişi)
                       </p>
                       <p className="text-[11px] text-stone-500 dark:text-slate-400 tabular-nums">
@@ -1851,8 +1851,8 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                     key={rp.player.id}
                     className={`shrink-0 rounded-lg border px-3 py-2 text-xs min-w-[130px] flex items-center justify-between gap-2 ${
                       isMe
-                        ? 'border-[#d99b38] bg-[#d99b38]/10'
-                        : 'border-stone-200 dark:border-[#1f293b] bg-stone-50 dark:bg-[#0c1018]'
+                        ? 'border-[#ff5c8d] bg-[#ff5c8d]/10'
+                        : 'border-stone-200 dark:border-[#2b3166] bg-stone-50 dark:bg-[#151940]'
                     }`}
                   >
                     <div className="min-w-0">
@@ -1880,7 +1880,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
           {isSolo && (
             <div className="flex items-center gap-6 text-xs text-stone-600 dark:text-slate-400 tabular-nums">
               <span>
-                Puan: <strong className="font-mono text-stone-900 dark:text-[#f5b951]">{myStats.score}</strong>
+                Puan: <strong className="font-mono text-stone-900 dark:text-[#ff8fb0]">{myStats.score}</strong>
               </span>
               <span>
                 Doğru: <strong className="font-mono text-emerald-600 dark:text-emerald-400">{myStats.correct}</strong>
@@ -1903,14 +1903,14 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
               const isCorrect = idx === currentQ.correctAnswer;
               const isPicked = idx === pickedOption;
               let cls =
-                'bg-stone-50/70 dark:bg-[#0c1018] border-stone-200 dark:border-[#1f293b] text-stone-800 dark:text-slate-200 hover:border-[#d99b38]';
+                'bg-stone-50/70 dark:bg-[#151940] border-stone-200 dark:border-[#2b3166] text-stone-800 dark:text-slate-200 hover:border-[#ff5c8d]';
               if (showReveal) {
                 if (isCorrect) {
                   cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
                 } else if (isPicked) {
                   cls = 'bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-200';
                 } else {
-                  cls = 'bg-stone-100 dark:bg-[#0c1018] border-stone-200 dark:border-[#1f293b] opacity-55';
+                  cls = 'bg-stone-100 dark:bg-[#151940] border-stone-200 dark:border-[#2b3166] opacity-55';
                 }
               }
               return (
@@ -1931,7 +1931,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
             <div className="surface-inset rounded-xl p-4 space-y-3">
               {currentQ.explanation && (
                 <p className="text-xs text-stone-700 dark:text-slate-300 leading-relaxed">
-                  <strong className="text-stone-900 dark:text-[#f5b951]">Açıklama: </strong>
+                  <strong className="text-stone-900 dark:text-[#ff8fb0]">Açıklama: </strong>
                   {currentQ.explanation}
                 </p>
               )}
@@ -1946,7 +1946,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                 {!isSolo && isHost && (
                   <button
                     onClick={() => advanceRound(roundIndex)}
-                    className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-xs font-semibold"
+                    className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-xs font-semibold"
                   >
                     {config.roundCount !== null && roundIndex + 1 >= config.roundCount
                       ? 'Sonuçları Göster'
@@ -1963,7 +1963,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
       {mode === 'finished' && (
         <div className="surface-card rounded-2xl p-6 sm:p-8 max-w-3xl mx-auto space-y-6">
           <div className="text-center space-y-2">
-            <Trophy className="w-10 h-10 text-[#d99b38] mx-auto" />
+            <Trophy className="w-10 h-10 text-[#ff5c8d] mx-auto" />
             <p className="text-xs text-stone-500 dark:text-slate-400">
               {isSolo ? 'Hız Pratiği Tamamlandı' : `${formatLabel} Yarışması Tamamlandı`}
             </p>
@@ -1994,7 +1994,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                   <div
                     key={key}
                     className={`surface-inset rounded-xl p-4 border text-center space-y-1 ${
-                      won ? 'border-[#d99b38] bg-[#d99b38]/10' : 'border-stone-200 dark:border-[#1f293b]'
+                      won ? 'border-[#ff5c8d] bg-[#ff5c8d]/10' : 'border-stone-200 dark:border-[#2b3166]'
                     }`}
                   >
                     <p className="text-xs font-bold text-stone-700 dark:text-slate-300">
@@ -2013,7 +2013,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
           )}
 
           {!isSolo && rankedPlayers.length > 0 && (
-            <div className="divide-y divide-stone-200/80 dark:divide-[#1f293b] border-t border-b border-stone-200/80 dark:border-[#1f293b]">
+            <div className="divide-y divide-stone-200/80 dark:divide-[#2b3166] border-t border-b border-stone-200/80 dark:border-[#2b3166]">
               {rankedPlayers.map((rp) => {
                 const totalShown = config.roundCount ?? Math.max(rp.answered, roundIndex + 1);
                 return (
@@ -2032,7 +2032,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono font-bold text-amber-700 dark:text-[#f5b951] tabular-nums">
+                    <span className="font-mono font-bold text-amber-700 dark:text-[#ff8fb0] tabular-nums">
                       {rp.score} p
                     </span>
                   </div>
@@ -2045,7 +2045,7 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
             {(isSolo || isHost) && (
               <button
                 onClick={isSolo ? startSoloPractice : startDuelMatch}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] text-sm font-semibold"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-sm font-semibold"
               >
                 <RotateCcw className="w-4 h-4" /> Tekrar Oyna
               </button>
@@ -2053,14 +2053,14 @@ export const LiveArena: React.FC<LiveArenaProps> = ({ currentUser }) => {
             {!isSolo && (
               <button
                 onClick={handleReturnToLobby}
-                className="px-5 py-2.5 rounded-lg border border-stone-300 dark:border-[#243044] text-sm font-semibold text-stone-800 dark:text-slate-200"
+                className="px-5 py-2.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-sm font-semibold text-stone-800 dark:text-slate-200"
               >
                 Oda Lobisine Dön
               </button>
             )}
             <button
               onClick={leaveRoom}
-              className="px-5 py-2.5 rounded-lg border border-stone-300 dark:border-[#243044] text-sm font-semibold text-stone-700 dark:text-slate-300"
+              className="px-5 py-2.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-sm font-semibold text-stone-700 dark:text-slate-300"
             >
               Ana Lobiye Dön
             </button>

@@ -132,7 +132,7 @@ export const ExamList: React.FC<ExamListProps> = ({ startExam, savedResults }) =
           <select
             value={difficultyMode}
             onChange={(e) => setDifficultyMode(e.target.value as DifficultyMode)}
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
+            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171c46] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
           >
             {MODE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>

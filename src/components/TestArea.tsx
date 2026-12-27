@@ -387,7 +387,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
       ? 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300'
       : isWarning
         ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-        : 'border-stone-300 dark:border-[#243044] bg-stone-100/80 dark:bg-[#0c1018] text-stone-900 dark:text-slate-50';
+        : 'border-stone-300 dark:border-[#2b3166] bg-stone-100/80 dark:bg-[#151940] text-stone-900 dark:text-slate-50';
 
   const timerLabel = isPaused
     ? 'Duraklatıldı'
@@ -409,12 +409,12 @@ export const TestArea: React.FC<TestAreaProps> = ({
 
   return (
     <div
-      className={`bg-[#f8f6f1] dark:bg-[#090c12] pb-12 ${
+      className={`bg-[#f5f6fb] dark:bg-[#0e1130] pb-12 ${
         isFullScreen ? 'fixed inset-0 z-50 overflow-y-auto px-2 sm:px-4' : ''
       }`}
     >
       {/* Top Exam Bar */}
-      <header className="sticky top-0 z-30 bg-[#f8f6f1]/95 dark:bg-[#0c1018]/95 backdrop-blur-xl border-b border-stone-200 dark:border-[#1f293b] px-4 py-3 flex flex-wrap items-center justify-between gap-3 rounded-t-xl">
+      <header className="sticky top-0 z-30 bg-[#f5f6fb]/95 dark:bg-[#151940]/95 backdrop-blur-xl border-b border-stone-200 dark:border-[#2b3166] px-4 py-3 flex flex-wrap items-center justify-between gap-3 rounded-t-xl">
         <div className="min-w-0">
           <p className="text-[11px] font-medium text-stone-500 dark:text-slate-400 tabular-nums">
             {exam.type} · {displayedQuestions.length} soru · {answeredCount} cevaplandı
@@ -441,7 +441,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
 
           <button
             onClick={togglePause}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#10151f] px-3 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:border-amber-500/60 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:border-amber-500/60 transition-colors whitespace-nowrap"
           >
             {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
             <span>{isPaused ? 'Devam Et' : 'Duraklat'}</span>
@@ -451,7 +451,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
             onClick={toggleFullScreenMode}
             title="Tam ekran okuma modu (Kısayol: F)"
             aria-label="Tam ekran"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#243044] bg-white dark:bg-[#10151f] px-3 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:border-stone-400 dark:hover:border-slate-500 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3 py-2 text-xs font-semibold text-stone-800 dark:text-slate-200 hover:border-stone-400 dark:hover:border-slate-500 transition-colors"
           >
             {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             <span className="hidden sm:inline">{isFullScreen ? 'Küçült' : 'Tam Ekran'}</span>
@@ -460,7 +460,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
           {isFullScreen && (
             <button
               onClick={() => setShowPaletteInFull((v) => !v)}
-              className="rounded-lg border border-stone-300 dark:border-[#243044] px-3 py-2 text-xs font-semibold text-stone-700 dark:text-slate-200 whitespace-nowrap"
+              className="rounded-lg border border-stone-300 dark:border-[#2b3166] px-3 py-2 text-xs font-semibold text-stone-700 dark:text-slate-200 whitespace-nowrap"
             >
               {showPaletteInFull ? 'Paleti Gizle' : 'Palet'}
             </button>
@@ -468,7 +468,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
 
           <button
             onClick={onCancel}
-            className="rounded-lg border border-stone-300 dark:border-[#243044] px-3 py-2 text-xs font-semibold text-stone-600 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white transition-colors"
+            className="rounded-lg border border-stone-300 dark:border-[#2b3166] px-3 py-2 text-xs font-semibold text-stone-600 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white transition-colors"
           >
             Çıkış
           </button>
@@ -489,7 +489,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
       )}
 
       {/* Subject Filter + Difficulty Sort + Tools */}
-      <div className="bg-white dark:bg-[#10151f] border-x border-b border-stone-200 dark:border-[#1f293b] px-4 py-3 space-y-2.5">
+      <div className="bg-white dark:bg-[#151940] border-x border-b border-stone-200 dark:border-[#2b3166] px-4 py-3 space-y-2.5">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           <button
             onClick={() => {
@@ -498,8 +498,8 @@ export const TestArea: React.FC<TestAreaProps> = ({
             }}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               selectedSubject === 'ALL'
-                ? 'bg-stone-900 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
-                : 'bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-[#171e2e] dark:text-slate-300 dark:hover:bg-[#1f293d]'
+                ? 'bg-stone-900 text-white dark:bg-[#ff5c8d] dark:text-[#0e1130]'
+                : 'bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-[#1e2352] dark:text-slate-300 dark:hover:bg-[#2b3166]'
             }`}
           >
             Tümü ({baseQuestions.length})
@@ -515,8 +515,8 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   selectedSubject === sec.name
-                    ? 'bg-stone-900 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-[#171e2e] dark:text-slate-300 dark:hover:bg-[#1f293d]'
+                    ? 'bg-stone-900 text-white dark:bg-[#ff5c8d] dark:text-[#0e1130]'
+                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-[#1e2352] dark:text-slate-300 dark:hover:bg-[#2b3166]'
                 }`}
               >
                 {sec.name} ({count})
@@ -535,7 +535,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 setCurrentIndex(0);
               }}
               aria-label="Zorluk sıralaması"
-              className="rounded-lg border border-stone-200 dark:border-[#243044] bg-stone-50 dark:bg-[#0c1018] px-2.5 py-1.5 text-xs font-semibold text-stone-800 dark:text-slate-200"
+              className="rounded-lg border border-stone-200 dark:border-[#2b3166] bg-stone-50 dark:bg-[#151940] px-2.5 py-1.5 text-xs font-semibold text-stone-800 dark:text-slate-200"
             >
               <option value="standard">Standart Sıra</option>
               <option value="easy-to-hard">Kolay → Orta → Zor</option>
@@ -549,13 +549,13 @@ export const TestArea: React.FC<TestAreaProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowFormulaModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-[#243044] px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-[#2b3166] px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352]"
             >
               <BookOpen className="w-3.5 h-3.5" /> Formüller
             </button>
             <button
               onClick={() => setShowCalculator(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-[#243044] px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-[#2b3166] px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352]"
             >
               <Calculator className="w-3.5 h-3.5" /> Hesap
             </button>
@@ -563,7 +563,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
               value={fontSize}
               onChange={(e) => setFontSize(e.target.value as 'normal' | 'large' | 'xlarge')}
               aria-label="Yazı boyutu"
-              className="rounded-lg border border-stone-200 dark:border-[#243044] bg-stone-50 dark:bg-[#0c1018] px-2.5 py-1.5 text-xs font-semibold text-stone-800 dark:text-slate-200"
+              className="rounded-lg border border-stone-200 dark:border-[#2b3166] bg-stone-50 dark:bg-[#151940] px-2.5 py-1.5 text-xs font-semibold text-stone-800 dark:text-slate-200"
             >
               <option value="normal">Yazı: Normal</option>
               <option value="large">Yazı: Büyük</option>
@@ -600,7 +600,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
           >
             {/* Privacy Overlay when Paused */}
             {isPaused && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#f8f6f1]/96 dark:bg-[#090c12]/96 backdrop-blur-md p-8 text-center space-y-4">
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#f5f6fb]/96 dark:bg-[#0e1130]/96 backdrop-blur-md p-8 text-center space-y-4">
                 <Pause className="w-10 h-10 text-amber-600 dark:text-amber-400" />
                 <div className="space-y-1">
                   <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-white">
@@ -612,14 +612,14 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 </div>
                 <button
                   onClick={togglePause}
-                  className="inline-flex items-center gap-2 rounded-lg bg-stone-900 dark:bg-[#d99b38] text-white dark:text-[#090c12] px-6 py-2.5 text-sm font-semibold"
+                  className="inline-flex items-center gap-2 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] px-6 py-2.5 text-sm font-semibold"
                 >
                   <Play className="w-4 h-4" /> Kaldığın Yerden Devam Et
                 </button>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-stone-200/80 dark:border-[#1f293b]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-stone-200/80 dark:border-[#2b3166]">
               <div className="flex flex-wrap items-center gap-2.5 text-xs">
                 <span className="font-mono font-bold text-base text-stone-900 dark:text-slate-50 tabular-nums">
                   Soru {currentIndex + 1}/{displayedQuestions.length}
@@ -645,7 +645,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   bookmarked[currentQ.id]
                     ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                    : 'border-stone-200 dark:border-[#243044] text-stone-600 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-[#171e2e]'
+                    : 'border-stone-200 dark:border-[#2b3166] text-stone-600 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-[#1e2352]'
                 }`}
               >
                 <Bookmark className="w-3.5 h-3.5" />
@@ -674,8 +674,8 @@ export const TestArea: React.FC<TestAreaProps> = ({
                     onClick={() => setUserAnswers((prev) => ({ ...prev, [currentQ.id]: idx }))}
                     className={`w-full text-left p-4 rounded-xl border transition-colors flex items-center gap-4 ${
                       isSelected
-                        ? 'border-blue-600 bg-blue-500/10 text-stone-950 dark:border-[#d99b38] dark:bg-[#d99b38]/12 dark:text-white'
-                        : 'border-stone-200 dark:border-[#1f293b] bg-stone-50/50 dark:bg-[#0c1018] hover:border-stone-400 dark:hover:border-slate-600 text-stone-800 dark:text-slate-200'
+                        ? 'border-blue-600 bg-blue-500/10 text-stone-950 dark:border-[#ff5c8d] dark:bg-[#ff5c8d]/12 dark:text-white'
+                        : 'border-stone-200 dark:border-[#2b3166] bg-stone-50/50 dark:bg-[#151940] hover:border-stone-400 dark:hover:border-slate-600 text-stone-800 dark:text-slate-200'
                     } ${
                       fontSize === 'xlarge'
                         ? 'text-xl py-5'
@@ -687,8 +687,8 @@ export const TestArea: React.FC<TestAreaProps> = ({
                     <span
                       className={`w-8 h-8 rounded-lg flex items-center justify-center font-mono font-bold text-sm shrink-0 ${
                         isSelected
-                          ? 'bg-blue-700 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
-                          : 'bg-stone-200/80 dark:bg-[#171e2e] text-stone-700 dark:text-slate-300'
+                          ? 'bg-blue-700 text-white dark:bg-[#ff5c8d] dark:text-[#0e1130]'
+                          : 'bg-stone-200/80 dark:bg-[#1e2352] text-stone-700 dark:text-slate-300'
                       }`}
                     >
                       {String.fromCharCode(65 + idx)}
@@ -699,11 +699,11 @@ export const TestArea: React.FC<TestAreaProps> = ({
               })}
             </div>
 
-            <div className="pt-6 border-t border-stone-200/80 dark:border-[#1f293b] flex items-center justify-between gap-3">
+            <div className="pt-6 border-t border-stone-200/80 dark:border-[#2b3166] flex items-center justify-between gap-3">
               <button
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
                 disabled={currentIndex === 0}
-                className="inline-flex items-center gap-2 rounded-lg border border-stone-300 dark:border-[#243044] px-5 py-2.5 text-sm font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#171e2e] disabled:opacity-35 transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg border border-stone-300 dark:border-[#2b3166] px-5 py-2.5 text-sm font-semibold text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#1e2352] disabled:opacity-35 transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" /> Önceki
               </button>
@@ -717,7 +717,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                   setCurrentIndex((i) => Math.min(displayedQuestions.length - 1, i + 1))
                 }
                 disabled={currentIndex === displayedQuestions.length - 1}
-                className="inline-flex items-center gap-2 rounded-lg bg-stone-900 dark:bg-white text-white dark:text-[#090c12] px-5 py-2.5 text-sm font-semibold hover:opacity-90 disabled:opacity-35 transition-opacity"
+                className="inline-flex items-center gap-2 rounded-lg bg-stone-900 dark:bg-white text-white dark:text-[#0e1130] px-5 py-2.5 text-sm font-semibold hover:opacity-90 disabled:opacity-35 transition-opacity"
               >
                 Sonraki <ChevronRight className="w-4 h-4" />
               </button>
@@ -749,11 +749,11 @@ export const TestArea: React.FC<TestAreaProps> = ({
                       onClick={() => setCurrentIndex(idx)}
                       title={`#${q.questionNumber} · ${q.subject} · ${q.difficulty}`}
                       className={`h-9 rounded-md text-xs font-mono font-semibold tabular-nums transition-colors relative ${
-                        isCurrent ? 'ring-2 ring-[#d99b38] ring-offset-1 dark:ring-offset-[#10151f]' : ''
+                        isCurrent ? 'ring-2 ring-[#ff5c8d] ring-offset-1 dark:ring-offset-[#151940]' : ''
                       } ${
                         isAnswered
-                          ? 'bg-blue-700 text-white dark:bg-[#d99b38] dark:text-[#090c12]'
-                          : 'bg-stone-100 dark:bg-[#171e2e] text-stone-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-[#222c42]'
+                          ? 'bg-blue-700 text-white dark:bg-[#ff5c8d] dark:text-[#0e1130]'
+                          : 'bg-stone-100 dark:bg-[#1e2352] text-stone-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-[#2b3166]'
                       }`}
                     >
                       {idx + 1}
@@ -768,7 +768,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 })}
               </div>
 
-              <div className="pt-3 border-t border-stone-200/80 dark:border-[#1f293b] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500 dark:text-slate-400 tabular-nums">
+              <div className="pt-3 border-t border-stone-200/80 dark:border-[#2b3166] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500 dark:text-slate-400 tabular-nums">
                 <span>Cevaplandı: {answeredCount}</span>
                 <span>Boş: {baseQuestions.length - answeredCount}</span>
                 <span>İşaretli: {bookmarkedCount}</span>
@@ -806,7 +806,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                         ? setCalcInput('')
                         : setCalcInput((prev) => (prev === 'Hata' ? btn : prev + btn))
                     }
-                    className="h-11 rounded-lg bg-stone-100 dark:bg-[#171e2e] hover:bg-stone-200 dark:hover:bg-[#222c42] font-mono font-bold text-stone-900 dark:text-slate-100"
+                    className="h-11 rounded-lg bg-stone-100 dark:bg-[#1e2352] hover:bg-stone-200 dark:hover:bg-[#2b3166] font-mono font-bold text-stone-900 dark:text-slate-100"
                   >
                     {btn}
                   </button>
@@ -816,7 +816,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setCalcInput((prev) => prev.slice(0, -1))}
-                className="rounded-lg border border-stone-300 dark:border-[#243044] py-2.5 text-xs font-semibold text-stone-700 dark:text-slate-200"
+                className="rounded-lg border border-stone-300 dark:border-[#2b3166] py-2.5 text-xs font-semibold text-stone-700 dark:text-slate-200"
               >
                 Sil
               </button>
@@ -852,10 +852,10 @@ export const TestArea: React.FC<TestAreaProps> = ({
                 Kapat
               </button>
             </div>
-            <div className="divide-y divide-stone-200/80 dark:divide-[#1f293b]">
+            <div className="divide-y divide-stone-200/80 dark:divide-[#2b3166]">
               {FORMULAS.map((f) => (
                 <div key={f.title} className="py-3 space-y-1.5">
-                  <p className="text-xs font-semibold text-amber-700 dark:text-[#f5b951]">
+                  <p className="text-xs font-semibold text-amber-700 dark:text-[#ff8fb0]">
                     {f.subject} · {f.title}
                   </p>
                   <pre className="surface-inset text-xs font-mono text-stone-800 dark:text-slate-300 whitespace-pre-wrap p-3 rounded-lg">
@@ -882,7 +882,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
             <div className="flex gap-2">
               <button
                 onClick={() => setShowFinishConfirm(false)}
-                className="flex-1 rounded-lg border border-stone-300 dark:border-[#243044] py-2.5 text-xs font-semibold text-stone-700 dark:text-slate-200"
+                className="flex-1 rounded-lg border border-stone-300 dark:border-[#2b3166] py-2.5 text-xs font-semibold text-stone-700 dark:text-slate-200"
               >
                 Geri Dön
               </button>
