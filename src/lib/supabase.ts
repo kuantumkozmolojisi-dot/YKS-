@@ -50,6 +50,7 @@ export function saveSupabaseConfig(newUrl: string, newKey: string): boolean {
   if (!trimmedUrl && !trimmedKey) {
     localStorage.removeItem('supabase_url');
     localStorage.removeItem('supabase_anon_key');
+    localStorage.removeItem(CUSTOM_SUPABASE_CONFIG_KEY);
     return true;
   }
 
