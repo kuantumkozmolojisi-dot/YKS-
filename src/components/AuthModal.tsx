@@ -53,6 +53,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           setError(res.error || 'Giriş yapılamadı.');
         }
       }
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Beklenmeyen bir kimlik doğrulama hatası oluştu.';
+      setError(message);
     } finally {
       setSubmitting(false);
     }
@@ -69,7 +72,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isSupabaseConfigured ? 'Supabase Hesabı' : 'Yerel Hesap'} · Doğrulama gerektirmez
+              {isSupabaseConfigured
+                ? 'Supabase hesabı · E-posta onayı kapalıysa anında giriş'
+                : 'Yerel hesap · Yalnızca bu cihazda saklanır'}
             </p>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 mt-0.5">
               {currentUser
@@ -258,15 +263,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {submitting
                 ? 'İşleniyor...'
                 : mode === 'register'
-                ? 'Doğrulama Olmadan Kayıt Ol'
+                ? 'Hesap Oluştur'
                 : 'Giriş Yap'}
             </button>
 
             <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>
-                E-posta doğrulama linki gerekmez. Şifreler{' '}
-                {isSupabaseConfigured ? 'Supabase Auth' : 'PBKDF2 tuzlu özetleme'} ile korunur.
+                {isSupabaseConfigured
+                  ? 'Kimlik doğrulama Supabase Auth üzerinden yapılır. Kayıttan hemen sonra giriş için Email sağlayıcısında Confirm email kapalı olmalıdır.'
+                  : 'Supabase henüz bağlanmadı. Bu hesap yalnızca mevcut tarayıcıda saklanır; cihazlar arasında eşitlenmez. Yerel şifre özeti PBKDF2 ile korunur.'}
               </span>
             </div>
           </form>
