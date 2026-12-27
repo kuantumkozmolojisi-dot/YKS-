@@ -1,3 +1,4 @@
+import { EXTRA2_TURKCE, EXTRA2_TARIH, EXTRA2_COGRAFYA, EXTRA2_FELSEFE, EXTRA2_DIN, EXTRA2_MATEMATIK } from './tytExtraPools';
 import { Question, buildShuffledOptions } from './types';
 import {
   RawConcept,
@@ -358,11 +359,11 @@ export function generateTyt500Bank(): Question[] {
   const extraCog = EXTRA_SOSYAL_ITEMS.filter((i) => i.topic === 'Sosyal - Coğrafya');
   const extraFel = EXTRA_SOSYAL_ITEMS.filter((i) => i.topic === 'Sosyal - Felsefe');
 
-  const trPool = [...TYT_TURKCE_ITEMS, ...EXTRA_PARAGRAF_ITEMS];
-  const tarPool = [...TYT_TARIH_ITEMS, ...extraTarih];
-  const cogPool = [...TYT_COGRAFYA_ITEMS, ...extraCog];
-  const felPool = [...TYT_FELSEFE_ITEMS, ...extraFel];
-  const dinPool = [...TYT_DIN_ITEMS, ...EXTRA_DIN_ITEMS];
+  const trPool = [...TYT_TURKCE_ITEMS, ...EXTRA_PARAGRAF_ITEMS, ...EXTRA2_TURKCE];
+  const tarPool = [...TYT_TARIH_ITEMS, ...extraTarih, ...EXTRA2_TARIH];
+  const cogPool = [...TYT_COGRAFYA_ITEMS, ...extraCog, ...EXTRA2_COGRAFYA];
+  const felPool = [...TYT_FELSEFE_ITEMS, ...extraFel, ...EXTRA2_FELSEFE];
+  const dinPool = [...TYT_DIN_ITEMS, ...EXTRA_DIN_ITEMS, ...EXTRA2_DIN];
   const fizPool = [...TYT_FIZIK_ITEMS, ...EXTRA_FIZIK_ITEMS];
   const kimPool = [...TYT_KIMYA_ITEMS, ...EXTRA_KIMYA_ITEMS];
   const bioPool = [...TYT_BIYO_ITEMS, ...EXTRA_BIYO_ITEMS];
@@ -382,8 +383,16 @@ export function generateTyt500Bank(): Question[] {
   for (const q of expandConceptPool(dinPool, 40, 'Din Kültürü', 'tyt500-din', n)) {
     questions.push({ ...q, questionNumber: n++ });
   }
+  // Parametrik üreteç bazı soru metinlerini yineleyebilir; yinelenenler elle yazılmış sorularla değiştirilir.
+  const seenMathTexts = new Set<string>();
+  const spareMath = [...EXTRA2_MATEMATIK];
   for (let i = 0; i < 100; i++) {
-    questions.push({ ...makeTytMathQuestion(i, n++), subject: 'Matematik', id: `tyt500-mat-${i + 1}` });
+    const num = n++;
+    let q = makeTytMathQuestion(i, num);
+    const spare = seenMathTexts.has(q.text) ? spareMath.shift() : undefined;
+    if (spare) q = buildFromConcept(spare, 'Matematik', '', num);
+    seenMathTexts.add(q.text);
+    questions.push({ ...q, subject: 'Matematik', id: `tyt500-mat-${i + 1}` });
   }
   for (const q of expandConceptPool(fizPool, 40, 'Fizik', 'tyt500-fiz', n)) {
     questions.push({ ...q, questionNumber: n++ });
