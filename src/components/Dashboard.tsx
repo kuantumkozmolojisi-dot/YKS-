@@ -12,11 +12,11 @@ import { DifficultyMode, Exam, ExamResult, EXAMS, FORMULAS } from '../data/yksDa
 import {
   formatShortDuration,
   getAkce,
-  getNextYksCountdown,
   getTodayTotalSeconds,
   getUnlockedBadges,
   BADGE_DEFS,
 } from '../lib/progressStore';
+import { LiveCountdown } from './LiveCountdown';
 import { DailyQuestion } from './DailyQuestion';
 
 interface DashboardProps {
@@ -30,7 +30,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   startExam,
   savedResults,
 }) => {
-  const countdown = useMemo(() => getNextYksCountdown(), []);
   const todaySecs = useMemo(() => getTodayTotalSeconds(), []);
   const studyPoints = useMemo(() => getAkce(), []);
   const earnedBadges = useMemo(() => getUnlockedBadges().length, []);
@@ -75,16 +74,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <h1 className="relative font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.05] max-w-md">
             Her gün bir baloncuk daha.
           </h1>
-          <p className="relative flex items-end gap-3">
-            <strong className="font-display font-extrabold tabular-nums leading-[0.8] text-[7rem] sm:text-[11rem] tracking-[-0.06em]">
-              {countdown.days}
-            </strong>
-            <span className="text-sm sm:text-base font-semibold pb-1">
-              gün kaldı
-              <br />
-              {countdown.targetYear} YKS, tahmini {countdown.targetDateLabel}
-            </span>
-          </p>
+          <LiveCountdown />
           <div className="relative flex flex-wrap items-center gap-3">
             <button onClick={() => startExam(primaryTyt, 'standard')} className="rounded-full bg-white text-[#171b42] px-6 py-3 text-sm font-bold hover:bg-[#ffe0ea] transition-colors">
               TYT denemesine başla

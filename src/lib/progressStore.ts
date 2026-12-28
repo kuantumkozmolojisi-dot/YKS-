@@ -119,10 +119,9 @@ export function getTodayTotalSeconds(dateKey = getTodayDateKey()): number {
   return Object.values(bySub).reduce((acc, v) => acc + (Number(v) || 0), 0);
 }
 
-export function logStudySeconds(subjectId: string, seconds: number): number {
+export function logStudySeconds(subjectId: string, seconds: number, dateKey = getTodayDateKey()): number {
   const add = Math.max(0, Math.floor(seconds));
-  if (add === 0) return getTodayTotalSeconds();
-  const dateKey = getTodayDateKey();
+  if (add === 0) return getTodayTotalSeconds(dateKey);
   const logs = getYptDailyLogs();
   const day = { ...(logs[dateKey] || {}) };
   day[subjectId] = (Number(day[subjectId]) || 0) + add;
@@ -179,6 +178,7 @@ export interface YksCountdown {
   days: number;
   hours: number;
   minutes: number;
+  seconds: number;
 }
 
 /**
@@ -203,13 +203,14 @@ export function getNextYksCountdown(now = new Date()): YksCountdown {
   const days = Math.floor(diffMs / 86400000);
   const hours = Math.floor((diffMs % 86400000) / 3600000);
   const minutes = Math.floor((diffMs % 3600000) / 60000);
+  const seconds = Math.floor((diffMs % 60000) / 1000);
   const targetDateLabel = target.toLocaleDateString('tr-TR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
 
-  return { targetYear, targetDateLabel, days, hours, minutes };
+  return { targetYear, targetDateLabel, days, hours, minutes, seconds };
 }
 
 export function getSavedAnnouncement(): string {

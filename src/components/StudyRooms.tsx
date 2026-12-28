@@ -1,36 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Check,
-  Coffee,
-  Copy,
-  Flame,
-  Link2,
-  Megaphone,
-  Play,
-  Plus,
-  RotateCcw,
-  ShieldAlert,
-  Trophy,
-  Volume2,
-  VolumeX,
-  Wifi,
-  WifiOff,
-} from 'lucide-react';
+import { Check, Link2, Megaphone, Plus, ShieldAlert, Trash2, Trophy, Wifi, WifiOff } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { AuthUser } from '../lib/auth';
 import { playTone } from '../lib/audio';
 import {
-  awardAkce,
   formatShortDuration,
-  formatStudyHMS,
   getDailyGoalMinutes,
-  getTodaySubjectSeconds,
   getTodayTotalSeconds,
-  logStudySeconds,
   setDailyGoalMinutes,
   YPT_SUBJECTS,
 } from '../lib/progressStore';
+import { loadSession } from '../lib/studySession';
+import { TimerPanel } from './library/TimerPanel';
+import { useStudyTimer } from './library/useStudyTimer';
 import { DeskMemberStatus, SeatOccupant, StudyDeskFigure } from './StudyDeskFigure';
 
 interface StudyRoomsProps {
@@ -62,6 +45,14 @@ function randomGroupCode(): string {
   let out = '';
   for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
   return out;
+}
+
+function readInviteName(): string {
+  try {
+    return new URLSearchParams(window.location.search).get('ad')?.slice(0, 32) || '';
+  } catch {
+    return '';
+  }
 }
 
 function readInitialRoomFromUrl(): string | null {
@@ -116,25 +107,11 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
   const [myTable, setMyTable] = useState<number>(0);
   const [mySeat, setMySeat] = useState<number>(0);
   const [isSeated, setIsSeated] = useState<boolean>(true);
-  const [mySubjectId, setMySubjectId] = useState<string>('tarih');
-  const [statusNote, setStatusNote] = useState('Odaklanıyorum');
-  const [timerMode, setTimerMode] = useState<'stopwatch' | 'pomodoro'>('stopwatch');
-  const [deskStatus, setDeskStatus] = useState<DeskMemberStatus>('idle');
   const [focusShield, setFocusShield] = useState(false);
   const [shieldNotice, setShieldNotice] = useState<string | null>(null);
-
-  // Wall-clock timer tracking
-  const [pomoMins, setPomoMins] = useState(25);
-  const [pomoRemainingSecs, setPomoRemainingSecs] = useState(25 * 60);
-  const [pomoDeadlineMs, setPomoDeadlineMs] = useState(0);
-  const [sessionStartMs, setSessionStartMs] = useState<number | null>(null);
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  const lastLoggedTickRef = useRef<number>(0);
-
-  // Daily YPT stats
   const [dailyGoalMins, setDailyGoalMinsState] = useState<number>(() => getDailyGoalMinutes());
-  const [todayBySubject, setTodayBySubject] = useState<Record<string, number>>(() => getTodaySubjectSeconds());
-  const [todayTotalSecs, setTodayTotalSecs] = useState<number>(() => getTodayTotalSeconds());
+  const timer = useStudyTimer(soundEnabled);
+  const { status: deskStatus, subjectId: mySubjectId, nowMs } = timer;
 
   const channelRef = useRef<RealtimeChannel | null>(null);
   const activeRoomsList = useMemo(() => {
@@ -143,7 +120,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
       const code = roomId.replace('grup-', '');
       known.push({
         id: roomId,
-        title: `Grup ${code}`,
+        title: readInviteName() || `Grup ${code}`,
         subtitle: 'Davet koduyla katıldığın özel çalışma grubu',
         defaultMinutes: 25,
         isCustom: true,
@@ -160,74 +137,52 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
 
   // Refs for callbacks
   const seatRef = useRef({ tableIndex: myTable, seatIndex: mySeat, seated: isSeated });
-  const statusRef = useRef({ status: deskStatus, subjectId: mySubjectId, note: statusNote, startedAt: sessionStartMs, todaySecs: todayTotalSecs });
-  useEffect(() => { seatRef.current = { tableIndex: myTable, seatIndex: mySeat, seated: isSeated }; }, [myTable, mySeat, isSeated]);
-  useEffect(() => {
-    statusRef.current = {
-      status: deskStatus,
-      subjectId: mySubjectId,
-      note: statusNote,
-      startedAt: sessionStartMs,
-      todaySecs: todayTotalSecs,
-    };
-  }, [deskStatus, mySubjectId, statusNote, sessionStartMs, todayTotalSecs]);
+  const statusRef = useRef<{ status: DeskMemberStatus; subjectId: string }>({ status: deskStatus, subjectId: mySubjectId });
+  seatRef.current = { tableIndex: myTable, seatIndex: mySeat, seated: isSeated };
+  statusRef.current = { status: deskStatus, subjectId: mySubjectId };
+  const announcementRef = useRef(announcement);
+  announcementRef.current = announcement;
 
-  const pushPresence = useCallback(
-    async (override?: Partial<SeatOccupant> & { seated?: boolean }) => {
-      const ch = channelRef.current;
-      const isCurrentlySeated = override?.seated !== undefined ? override.seated : seatRef.current.seated;
-      const payload: SeatOccupant = {
-        id: clientIdRef.current,
-        name: displayName,
-        track: displayTrack,
-        tableIndex: isCurrentlySeated ? (override?.tableIndex ?? seatRef.current.tableIndex) : -1,
-        seatIndex: isCurrentlySeated ? (override?.seatIndex ?? seatRef.current.seatIndex) : -1,
-        status: override?.status ?? statusRef.current.status,
-        subjectId: override?.subjectId ?? statusRef.current.subjectId,
-        sessionStartedAt:
-          override?.sessionStartedAt !== undefined
-            ? override.sessionStartedAt
-            : statusRef.current.startedAt,
-        todaySecs: override?.todaySecs ?? statusRef.current.todaySecs,
-        note: override?.note ?? statusRef.current.note,
-      };
-      if (ch) {
-        try {
-          await ch.track(payload);
-        } catch {
-          // ignore transient network errors
-        }
-      } else {
-        setMembers(isCurrentlySeated ? [payload] : []);
-      }
-    },
-    [displayName, displayTrack]
-  );
+  // todaySecs ve sessionStartedAt aynı andan okunur; karşı tarafta süre iki kez sayılmaz.
+  const buildPresence = useCallback((): SeatOccupant => {
+    const seat = seatRef.current;
+    const session = loadSession();
+    return {
+      id: clientIdRef.current,
+      name: displayName,
+      track: displayTrack,
+      tableIndex: seat.seated ? seat.tableIndex : -1,
+      seatIndex: seat.seated ? seat.seatIndex : -1,
+      status: statusRef.current.status,
+      subjectId: statusRef.current.subjectId,
+      sessionStartedAt: session ? session.flushedAt : null,
+      todaySecs: getTodayTotalSeconds(),
+      note: '',
+    };
+  }, [displayName, displayTrack]);
+
+  const pushPresence = useCallback(() => {
+    const payload = buildPresence();
+    const ch = channelRef.current;
+    if (ch && isSupabaseConfigured) {
+      ch.track(payload).catch(() => {});
+    } else {
+      setMembers(payload.tableIndex >= 0 ? [payload] : []);
+    }
+  }, [buildPresence]);
+
+  useEffect(() => {
+    pushPresence();
+  }, [deskStatus, mySubjectId, myTable, mySeat, isSeated, pushPresence]);
 
   // Connect to room / study group Realtime channel
   useEffect(() => {
-    setPomoMins(activeRoom.defaultMinutes);
-    setPomoRemainingSecs(activeRoom.defaultMinutes * 60);
-    setDeskStatus('idle');
-    setSessionStartMs(null);
     setAnnouncement('');
+    if (deskStatus === 'idle') timer.changePomoMins(activeRoom.defaultMinutes);
 
     if (!isSupabaseConfigured || !supabase) {
       setConnState('offline');
-      setMembers([
-        {
-          id: clientIdRef.current,
-          name: displayName,
-          track: displayTrack,
-          tableIndex: myTable,
-          seatIndex: mySeat,
-          status: 'idle',
-          subjectId: mySubjectId,
-          sessionStartedAt: null,
-          todaySecs: getTodayTotalSeconds(),
-          note: statusNote,
-        },
-      ]);
+      setMembers([buildPresence()]);
       return;
     }
 
@@ -257,6 +212,11 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
           });
         }
         setMembers(list);
+      })
+      .on('presence', { event: 'join' }, () => {
+        // Sonradan gelen de sabit duyuruyu görsün
+        const text = announcementRef.current;
+        if (text) channel.send({ type: 'broadcast', event: 'room:announcement', payload: { text } });
       })
       .on('broadcast', { event: 'room:announcement' }, ({ payload }) => {
         if (payload && typeof payload.text === 'string') {
@@ -294,18 +254,8 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
           setMySeat(sIdx);
           setIsSeated(found);
         }
-        await channel.track({
-          id: clientIdRef.current,
-          name: displayName,
-          track: displayTrack,
-          tableIndex: tIdx,
-          seatIndex: sIdx,
-          status: statusRef.current.status,
-          subjectId: statusRef.current.subjectId,
-          sessionStartedAt: statusRef.current.startedAt,
-          todaySecs: getTodayTotalSeconds(),
-          note: statusRef.current.note,
-        });
+        seatRef.current = { ...seatRef.current, tableIndex: tIdx, seatIndex: sIdx };
+        await channel.track(buildPresence());
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
         setConnState('offline');
       }
@@ -319,120 +269,29 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, displayName, displayTrack]);
 
-  // Flush elapsed study seconds safely to localStorage YPT logs
-  const flushStudySeconds = useCallback((elapsedSecs: number) => {
-    if (elapsedSecs <= 0) return;
-    const total = logStudySeconds(statusRef.current.subjectId, elapsedSecs);
-    setTodayTotalSecs(total);
-    setTodayBySubject(getTodaySubjectSeconds());
-    // 1 Akçe per 5 full minutes studied
-    if (elapsedSecs >= 300) {
-      awardAkce(Math.floor(elapsedSecs / 300));
-    }
-  }, []);
-
-  // Global 1-second clock tick for live animated desk timers & Pomodoro completion
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      const now = Date.now();
-      setNowMs(now);
-
-      if (statusRef.current.status === 'studying' && statusRef.current.startedAt) {
-        const deltaSinceLastFlush = Math.floor((now - lastLoggedTickRef.current) / 1000);
-        if (deltaSinceLastFlush >= 15) {
-          lastLoggedTickRef.current += deltaSinceLastFlush * 1000;
-          const total = logStudySeconds(statusRef.current.subjectId, deltaSinceLastFlush);
-          setTodayTotalSecs(total);
-          setTodayBySubject(getTodaySubjectSeconds());
-        }
-
-        if (timerMode === 'pomodoro' && pomoDeadlineMs > 0) {
-          const rem = Math.max(0, Math.ceil((pomoDeadlineMs - now) / 1000));
-          setPomoRemainingSecs(rem);
-          if (rem === 0) {
-            setDeskStatus('break');
-            setSessionStartMs(null);
-            setPomoDeadlineMs(0);
-            awardAkce(5);
-            if (soundEnabled) playTone('complete');
-            pushPresence({ status: 'break', sessionStartedAt: null, todaySecs: getTodayTotalSeconds() });
-          }
-        }
-      }
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [timerMode, pomoDeadlineMs, soundEnabled, pushPresence]);
-
-  // Optional YPT-style Focus Shield (tab-leave auto-pause warning)
+  // Odak Kalkanı: sekmeden ayrılınca mola
+  const pauseRef = useRef(timer.pause);
+  pauseRef.current = timer.pause;
   useEffect(() => {
     if (!focusShield) return;
     const onVis = () => {
       if (document.visibilityState === 'hidden' && statusRef.current.status === 'studying') {
-        const elapsed = statusRef.current.startedAt
-          ? Math.max(0, Math.floor((Date.now() - lastLoggedTickRef.current) / 1000))
-          : 0;
-        flushStudySeconds(elapsed);
-        setDeskStatus('break');
-        setSessionStartMs(null);
-        setShieldNotice('Odak Kalkanı: Sekmeden ayrıldığın için sayacın mola moduna alındı.');
-        pushPresence({ status: 'break', sessionStartedAt: null, todaySecs: getTodayTotalSeconds() });
+        pauseRef.current();
+        setShieldNotice('Sekmeden ayrıldığın için sayaç mola moduna alındı.');
       }
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, [focusShield, flushStudySeconds, pushPresence]);
+  }, [focusShield]);
 
   const startStudying = () => {
     if (!isSeated) {
       setShieldNotice('Önce masalardan boş bir sandalyeye otur.');
       return;
     }
-    const now = Date.now();
     setShieldNotice(null);
-    setDeskStatus('studying');
-    setSessionStartMs(now);
-    lastLoggedTickRef.current = now;
-    if (timerMode === 'pomodoro') {
-      const targetSecs = pomoRemainingSecs > 0 ? pomoRemainingSecs : pomoMins * 60;
-      setPomoDeadlineMs(now + targetSecs * 1000);
-    }
+    timer.start();
     if (soundEnabled) playTone('ok');
-    pushPresence({
-      status: 'studying',
-      subjectId: mySubjectId,
-      sessionStartedAt: now,
-      todaySecs: getTodayTotalSeconds(),
-    });
-  };
-
-  const pauseOrBreak = () => {
-    const now = Date.now();
-    if (deskStatus === 'studying' && lastLoggedTickRef.current > 0) {
-      const delta = Math.max(0, Math.floor((now - lastLoggedTickRef.current) / 1000));
-      flushStudySeconds(delta);
-    }
-    if (timerMode === 'pomodoro' && pomoDeadlineMs > 0) {
-      setPomoRemainingSecs(Math.max(0, Math.ceil((pomoDeadlineMs - now) / 1000)));
-      setPomoDeadlineMs(0);
-    }
-    setDeskStatus('break');
-    setSessionStartMs(null);
-    pushPresence({
-      status: 'break',
-      sessionStartedAt: null,
-      todaySecs: getTodayTotalSeconds(),
-    });
-  };
-
-  const resetTimer = () => {
-    if (deskStatus === 'studying' && lastLoggedTickRef.current > 0) {
-      flushStudySeconds(Math.max(0, Math.floor((Date.now() - lastLoggedTickRef.current) / 1000)));
-    }
-    setDeskStatus('idle');
-    setSessionStartMs(null);
-    setPomoDeadlineMs(0);
-    setPomoRemainingSecs(pomoMins * 60);
-    pushPresence({ status: 'idle', sessionStartedAt: null, todaySecs: getTodayTotalSeconds() });
   };
 
   const sitAtSeat = (tableIndex: number, seatIndex: number) => {
@@ -444,17 +303,22 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
     setMySeat(seatIndex);
     setIsSeated(true);
     setShieldNotice(null);
-    pushPresence({ tableIndex, seatIndex, seated: true });
   };
 
   const standUp = () => {
-    if (deskStatus === 'studying' && lastLoggedTickRef.current > 0) {
-      flushStudySeconds(Math.max(0, Math.floor((Date.now() - lastLoggedTickRef.current) / 1000)));
-    }
-    setDeskStatus('idle');
-    setSessionStartMs(null);
+    timer.reset();
     setIsSeated(false);
-    pushPresence({ seated: false, status: 'idle', sessionStartedAt: null });
+  };
+
+  const removeGroup = (id: string) => {
+    const next = customGroups.filter((g) => g.id !== id);
+    setCustomGroups(next);
+    try {
+      localStorage.setItem(CUSTOM_GROUPS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    setRoomId(DEFAULT_ROOMS[0].id);
   };
 
   const handleCreateGroup = (e: React.FormEvent) => {
@@ -507,7 +371,10 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
   const copyInviteLink = () => {
     const code = activeRoom.code || activeRoom.id;
     const url = new URL(window.location.href);
-    if (activeRoom.code) url.searchParams.set('room', code);
+    if (activeRoom.code) {
+      url.searchParams.set('room', code);
+      url.searchParams.set('ad', activeRoom.title);
+    }
     navigator.clipboard?.writeText(url.toString()).catch(() => {});
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 1800);
@@ -521,18 +388,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
     channelRef.current?.send({ type: 'broadcast', event: 'room:announcement', payload: { text: clean } });
   };
 
-  const myActiveSubject = YPT_SUBJECTS.find((s) => s.id === mySubjectId) || YPT_SUBJECTS[0];
-  const liveSessionSecs =
-    deskStatus === 'studying' && sessionStartMs
-      ? Math.max(0, Math.floor((nowMs - sessionStartMs) / 1000))
-      : 0;
-  const displayedTimer =
-    timerMode === 'stopwatch'
-      ? formatStudyHMS(todayTotalSecs + liveSessionSecs)
-      : formatStudyHMS(pomoRemainingSecs);
-
   const studyingCount = members.filter((m) => m.status === 'studying').length;
-  const goalPct = Math.min(100, Math.round((todayTotalSecs / Math.max(1, dailyGoalMins * 60)) * 100));
 
   const rankedMembers = useMemo(() => {
     return [...members]
@@ -544,47 +400,35 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
   }, [members, nowMs]);
 
   return (
-    <div className="space-y-8 pb-12">
-      {/* Moody Library Hero */}
-      <section className="relative rounded-2xl overflow-hidden bg-[#0e1130] min-h-[205px] flex items-end border border-[#2b3166]">
-        <img
-          src="/src/assets/images/study_room_library_1798369642331.webp"
-          alt="4 kişilik masalı sanal kütüphane"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover opacity-55"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0e1130] via-[#0e1130]/70 to-[#0e1130]/30" />
-        <div className="relative z-10 w-full p-6 sm:p-9 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="space-y-2 max-w-2xl">
-            <p className="text-xs font-medium text-[#ff8fb0]">
-              Okuma Masaları · 4 Kişilik Masalar · Odak Grupları
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Ortak Kütüphane
-            </h1>
-            <p className="text-sm text-slate-200/90 leading-relaxed">
-              Boş bir masaya otur, dersini seç ve çalışmaya başla. Başlattığın anda masandaki öğrenci figürü ve okuma lamban odadaki herkeste canlı olarak yanar.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              onClick={() => setShowGroupForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff5c8d] text-[#0e1130] px-4 py-2 text-xs font-bold hover:opacity-90"
-            >
-              <Plus className="w-3.5 h-3.5" /> Grup Oluştur / Katıl
-            </button>
-            {activeRoom.code && (
-              <button
-                onClick={copyInviteLink}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 text-white px-3.5 py-2 text-xs font-semibold hover:bg-white/20"
-              >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
-                {copiedLink ? 'Link Kopyalandı' : `Davet (${activeRoom.code})`}
-              </button>
-            )}
-          </div>
+    <div className="space-y-6 pb-12">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-stone-900 dark:text-white tracking-tight">
+            Ortak Kütüphane
+          </h1>
+          <p className="mt-1 text-sm text-stone-600 dark:text-slate-300">
+            Masana otur, dersini seç, sayacı başlat. Başka sayfaya geçsen de süren işlemeye devam eder.
+          </p>
         </div>
-      </section>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setShowGroupForm((v) => !v)} className="btn-primary inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm">
+            <Plus className="w-4 h-4" /> Grup kur veya katıl
+          </button>
+          {activeRoom.code && (
+            <>
+              <button onClick={copyInviteLink} className="chip inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold">
+                {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+                {copiedLink ? 'Davet linki kopyalandı' : `Davet linki (${activeRoom.code})`}
+              </button>
+              {customGroups.some((g) => g.id === roomId) && (
+                <button onClick={() => removeGroup(roomId)} className="chip inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold">
+                  <Trash2 className="w-3.5 h-3.5" /> Grubu listemden sil
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </header>
 
       {/* Create / Join Group Drawer */}
       {showGroupForm && (
@@ -631,27 +475,46 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
       )}
 
       {/* Room & Group Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {activeRoomsList.map((room) => {
           const active = room.id === roomId;
           return (
             <button
               key={room.id}
               onClick={() => setRoomId(room.id)}
-              className={`rounded-xl px-4 py-2.5 text-left border transition-colors ${
+              aria-pressed={active}
+              className={`rounded-2xl px-4 py-3 text-left border-2 transition-colors ${
                 active
-                  ? 'border-[#ff5c8d] bg-[#ff5c8d]/12 text-stone-900 dark:text-white'
-                  : 'surface-card text-stone-700 dark:text-slate-300 hover:border-stone-400 dark:hover:border-slate-600'
+                  ? 'border-[#c81e5b] bg-[#c81e5b] text-white'
+                  : 'surface-card border-transparent text-stone-800 dark:text-slate-200 hover:border-[#ff5c8d]'
               }`}
             >
-              <p className="font-display text-sm font-bold leading-none">{room.title}</p>
-              <p className="text-[11px] text-stone-500 dark:text-slate-400 mt-1">
-                {room.isCustom && room.code ? `Grup Kodu: ${room.code}` : `${room.defaultMinutes} dk`}
-              </p>
+              <span className="block font-display text-sm font-bold">{room.title}</span>
+              <span className={`mt-1 block text-xs ${active ? 'text-white/85' : 'text-stone-500 dark:text-slate-400'}`}>
+                {active
+                  ? `${members.length} kişi, ${studyingCount} çalışıyor`
+                  : room.isCustom && room.code
+                    ? `Kod: ${room.code}`
+                    : `${room.defaultMinutes} dk odak`}
+              </span>
             </button>
           );
         })}
       </div>
+
+      <TimerPanel
+        timer={timer}
+        onStart={startStudying}
+        goalMins={dailyGoalMins}
+        onGoalChange={(m) => {
+          setDailyGoalMinsState(m);
+          setDailyGoalMinutes(m);
+        }}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled((v) => !v)}
+        focusShield={focusShield}
+        onToggleShield={setFocusShield}
+      />
 
       {shieldNotice && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-200 flex items-center justify-between gap-2">
@@ -728,20 +591,23 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
                     </span>
                   </div>
 
-                  {/* 2×2 seats facing the shared library table center */}
                   <div className="grid grid-cols-2 gap-2.5">
                     {Array.from({ length: SEATS_PER_TABLE }).map((__, sIdx) => {
                       const occupant =
                         members.find((m) => m.tableIndex === tIdx && m.seatIndex === sIdx) || null;
                       return (
+                        <React.Fragment key={sIdx}>
+                        {sIdx === 2 && (
+                          <div aria-hidden="true" className="col-span-2 h-3 rounded-full bg-[#c9954f] dark:bg-[#8a6436]" />
+                        )}
                         <StudyDeskFigure
-                          key={sIdx}
                           occupant={occupant}
                           isMe={occupant?.id === clientIdRef.current}
                           nowMs={nowMs}
                           seatLabel={`Sandalye ${sIdx + 1}`}
                           onSit={() => sitAtSeat(tIdx, sIdx)}
                         />
+                        </React.Fragment>
                       );
                     })}
                   </div>
@@ -771,197 +637,6 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
 
         {/* Right Rail: YPT Controls + Subject Picker + Daily Stats + Live Group Ranking */}
         <div className="lg:col-span-4 space-y-4">
-          {/* Timer Control Card */}
-          <div className="surface-card rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex p-1 rounded-lg bg-stone-200/70 dark:bg-[#151940] gap-1">
-                <button
-                  onClick={() => { setTimerMode('stopwatch'); resetTimer(); }}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md ${
-                    timerMode === 'stopwatch'
-                      ? 'bg-white dark:bg-[#ff5c8d] text-stone-900 dark:text-[#0e1130]'
-                      : 'text-stone-600 dark:text-slate-400'
-                  }`}
-                >
-                  Kronometre
-                </button>
-                <button
-                  onClick={() => { setTimerMode('pomodoro'); resetTimer(); }}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md ${
-                    timerMode === 'pomodoro'
-                      ? 'bg-white dark:bg-[#ff5c8d] text-stone-900 dark:text-[#0e1130]'
-                      : 'text-stone-600 dark:text-slate-400'
-                  }`}
-                >
-                  Pomodoro
-                </button>
-              </div>
-              <button
-                onClick={() => setSoundEnabled((s) => !s)}
-                aria-label="Ses değiştir"
-                className="p-1.5 rounded-md text-stone-500 hover:text-stone-900 dark:hover:text-white"
-              >
-                {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              </button>
-            </div>
-
-            <div className="text-center py-2 space-y-1">
-              <p className="text-xs font-semibold" style={{ color: myActiveSubject.color }}>
-                {myActiveSubject.label} · {deskStatus === 'studying' ? 'Aktif Çalışıyor' : deskStatus === 'break' ? 'Molada' : 'Hazır'}
-              </p>
-              <p className="font-mono text-4xl font-bold tabular-nums text-stone-900 dark:text-white">
-                {displayedTimer}
-              </p>
-              {timerMode === 'pomodoro' && deskStatus !== 'studying' && (
-                <div className="flex justify-center gap-1.5 pt-2">
-                  {[25, 45, 50].map((m) => (
-                    <button
-                      key={m}
-                      onClick={() => { setPomoMins(m); setPomoRemainingSecs(m * 60); }}
-                      className={`px-2.5 py-1 rounded text-[11px] font-mono border ${
-                        pomoMins === m
-                          ? 'border-[#ff5c8d] text-amber-700 dark:text-[#ff8fb0]'
-                          : 'border-stone-200 dark:border-[#2b3166] text-stone-500 dark:text-slate-400'
-                      }`}
-                    >
-                      {m} dk
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2">
-              {deskStatus !== 'studying' ? (
-                <button
-                  onClick={startStudying}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-sm font-semibold hover:opacity-90"
-                >
-                  <Play className="w-4 h-4" /> Çalışmaya Başla
-                </button>
-              ) : (
-                <button
-                  onClick={pauseOrBreak}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500"
-                >
-                  <Coffee className="w-4 h-4" /> Mola Ver
-                </button>
-              )}
-              <button
-                onClick={resetTimer}
-                aria-label="Sıfırla"
-                title="Sıfırla"
-                className="p-2.5 rounded-lg border border-stone-300 dark:border-[#2b3166] text-stone-600 dark:text-slate-300"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* YPT Subject Selector */}
-            <div className="space-y-2 pt-2 border-t border-stone-200/70 dark:border-[#2b3166]">
-              <p className="text-[11px] font-semibold text-stone-500 dark:text-slate-400">
-                Çalıştığın Ders (masanda renkli görünür)
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {YPT_SUBJECTS.map((subj) => {
-                  const selected = mySubjectId === subj.id;
-                  return (
-                    <button
-                      key={subj.id}
-                      onClick={() => {
-                        setMySubjectId(subj.id);
-                        pushPresence({ subjectId: subj.id });
-                      }}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors ${
-                        selected
-                          ? 'border-stone-900 dark:border-[#ff8fb0] bg-stone-900/5 dark:bg-white/10 text-stone-900 dark:text-white'
-                          : 'border-stone-200 dark:border-[#2b3166] text-stone-600 dark:text-slate-400'
-                      }`}
-                    >
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: subj.color }} />
-                      {subj.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Optional Focus Shield */}
-            <label className="flex items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-[#2b3166] text-xs cursor-pointer">
-              <span className="text-stone-600 dark:text-slate-300">
-                Odak Kalkanı (sekme değişince mola ver)
-              </span>
-              <input
-                type="checkbox"
-                checked={focusShield}
-                onChange={(e) => setFocusShield(e.target.checked)}
-                className="accent-[#ff5c8d]"
-              />
-            </label>
-          </div>
-
-          {/* Daily YPT Goal & Breakdown */}
-          <div className="surface-card rounded-2xl p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-[#ff5c8d]" /> Bugünkü Çalışmam
-              </h3>
-              <select
-                value={dailyGoalMins}
-                onChange={(e) => {
-                  const m = Number(e.target.value);
-                  setDailyGoalMinsState(m);
-                  setDailyGoalMinutes(m);
-                }}
-                className="rounded border border-stone-200 dark:border-[#2b3166] bg-transparent px-1.5 py-0.5 text-[11px] font-mono text-stone-600 dark:text-slate-300"
-              >
-                {[120, 240, 360, 480, 600].map((m) => (
-                  <option key={m} value={m} className="dark:bg-[#151940]">
-                    Hedef {m / 60} sa
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
-                <span className="font-bold text-stone-900 dark:text-[#ff8fb0]">
-                  {formatShortDuration(todayTotalSecs + liveSessionSecs)}
-                </span>
-                <span className="text-stone-500 dark:text-slate-400">%{goalPct}</span>
-              </div>
-              <div className="h-2 rounded-full bg-stone-200 dark:bg-[#2b3166] overflow-hidden">
-                <div
-                  className="h-full bg-[#ff5c8d] transition-all duration-300"
-                  style={{ width: `${goalPct}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Subject distribution */}
-            <div className="space-y-1 pt-1">
-              {Object.entries(todayBySubject)
-                .filter(([, secs]) => secs > 0)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 4)
-                .map(([subId, secs]) => {
-                  const sub = YPT_SUBJECTS.find((s) => s.id === subId) || YPT_SUBJECTS[0];
-                  return (
-                    <div key={subId} className="flex items-center justify-between text-[11px] tabular-nums">
-                      <span className="inline-flex items-center gap-1.5 text-stone-600 dark:text-slate-300">
-                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: sub.color }} />
-                        {sub.label}
-                      </span>
-                      <span className="font-mono text-stone-500 dark:text-slate-400">
-                        {formatShortDuration(secs)}
-                      </span>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-
           {/* Live Group Ranking */}
           <div className="surface-card rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
@@ -1001,16 +676,6 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
             </div>
           </div>
 
-          {/* Share quick button for default rooms */}
-          {activeRoom.code && (
-            <button
-              onClick={copyInviteLink}
-              className="w-full py-2.5 rounded-xl border border-stone-300 dark:border-[#2b3166] text-xs font-semibold text-stone-700 dark:text-slate-300 inline-flex items-center justify-center gap-1.5"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              {copiedLink ? 'Davet Linki Kopyalandı' : 'Grup Davet Linkini Kopyala'}
-            </button>
-          )}
         </div>
       </div>
     </div>
