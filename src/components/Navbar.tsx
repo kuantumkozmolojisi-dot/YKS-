@@ -44,22 +44,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'community', label: 'Topluluk', icon: Users },
   ];
 
-  const utilBtnClass = (id: string) =>
-    `w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
-      activeTab === id
-        ? 'bg-stone-200 text-stone-950 dark:bg-[#2b3166] dark:text-[#ff8fb0]'
-        : 'text-stone-600 hover:bg-stone-200/60 dark:text-slate-300 dark:hover:bg-[#1e2352]'
-    }`;
+  const utilities = [
+    { id: 'results', label: 'Sonuçlar', icon: BarChart2 },
+    { id: 'ai-coach', label: 'AI Koç', icon: Bot },
+    { id: 'settings', label: 'Ayarlar', icon: Settings },
+  ];
 
-  return (
-    <header className="sticky top-0 z-40 bg-[#f5f6fb]/92 dark:bg-[#0e1130]/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-[#2b3166]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-2 sm:gap-6 h-16">
-          {/* Brand Zone */}
-          <button
-            onClick={() => setActiveTab('dashboard')}
-            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0"
-          >
+  const brand = (
+    <button onClick={() => setActiveTab('dashboard')} className="inline-flex items-center gap-2.5 whitespace-nowrap">
             <svg
               width="28"
               height="28"
@@ -69,121 +61,89 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="shrink-0"
               aria-hidden="true"
             >
-              <rect width="28" height="28" rx="8" className="fill-stone-900 dark:fill-[#ff5c8d]" />
+              <rect width="28" height="28" rx="8" className="fill-[#c81e5b]" />
               <path
                 d="M8.5 8L14 15.2L19.5 8M14 15.2V20.5"
-                className="stroke-white dark:stroke-[#0e1130]"
+                className="stroke-white "
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="hidden min-[420px]:inline font-display text-[19px] font-bold tracking-tight text-stone-900 dark:text-white">
-              YKS Master
-            </span>
-          </button>
+      <span className="hidden min-[430px]:inline lg:inline font-display text-xl font-extrabold tracking-tight">YKS Master</span>
+    </button>
+  );
 
-          {/* Primary Single-Line Links */}
-          {!examInProgress && (
-            <nav className="hidden lg:flex items-center gap-6" aria-label="Ana menü">
-              {navItems.map((item) => {
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`relative py-1 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      isActive
-                        ? 'text-stone-950 dark:text-[#ff8fb0] font-semibold'
-                        : 'text-stone-600 hover:text-stone-950 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                  >
-                    {item.label}
-                    {isActive && (
-                      <span className="absolute left-0 right-0 -bottom-[20px] h-[2px] bg-[#b8184c] dark:bg-[#ff5c8d] rounded-full" />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          )}
+  const themeButton = (
+    <button onClick={toggleDark} aria-label="Tema değiştir" title={isDark ? 'Açık tema' : 'Koyu tema'} className="rail-icon">
+      {isDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+    </button>
+  );
 
-          {/* Right Utility Controls */}
-          <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
-            {!examInProgress && (
-              <>
-                <button
-                  onClick={() => setActiveTab('results')}
-                  aria-label="Sonuçlar"
-                  title="Sonuçlar"
-                  className={utilBtnClass('results')}
-                >
-                  <BarChart2 className="w-[17px] h-[17px]" />
-                </button>
-                <button
-                  onClick={() => setActiveTab('ai-coach')}
-                  aria-label="AI Koç"
-                  title="AI Koç"
-                  className={utilBtnClass('ai-coach')}
-                >
-                  <Bot className="w-[17px] h-[17px]" />
-                </button>
-                <button
-                  onClick={() => setActiveTab('settings')}
-                  aria-label="Ayarlar"
-                  title="Ayarlar"
-                  className={utilBtnClass('settings')}
-                >
-                  <Settings className="w-[17px] h-[17px]" />
-                </button>
-              </>
-            )}
-            <button
-              onClick={toggleDark}
-              aria-label="Tema değiştir"
-              title={isDark ? 'Açık tema' : 'Koyu tema'}
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-200/60 dark:text-slate-300 dark:hover:bg-[#1e2352] transition-colors"
-            >
-              {isDark ? <Sun className="w-[17px] h-[17px]" /> : <Moon className="w-[17px] h-[17px]" />}
-            </button>
-            <div className="hidden xl:block">
-              <PWAInstallButton />
-            </div>
-            <button
-              onClick={onOpenAuth}
-              aria-label="Hesap"
-              className="ml-1 inline-flex items-center gap-2 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0e1130] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 max-w-[144px]"
-            >
-              <User className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate hidden sm:inline">{currentUser ? currentUser.fullName : 'Giriş / Kayıt'}</span>
-            </button>
-          </div>
+  const accountButton = (wide: boolean) => (
+    <button onClick={onOpenAuth} aria-label="Hesap" className={`btn-primary inline-flex items-center justify-center gap-2 text-sm ${wide ? 'w-full px-4 py-3' : 'px-3.5 py-2'}`}>
+      <User className="w-4 h-4 shrink-0" />
+      <span className={`truncate max-w-[120px] ${wide ? '' : 'hidden sm:inline'}`}>{currentUser ? currentUser.fullName : 'Giriş yap'}</span>
+    </button>
+  );
+
+  const railLink = (item: (typeof navItems)[number]) => {
+    const Icon = item.icon;
+    const active = activeTab === item.id;
+    return (
+      <button key={item.id} onClick={() => setActiveTab(item.id)} aria-current={active ? 'page' : undefined} className="rail-link">
+        <Icon className="w-[18px] h-[18px] shrink-0" />
+        {item.label}
+      </button>
+    );
+  };
+
+  return (
+    <>
+      {/* Masaüstü: yan menü */}
+      <aside className="hidden lg:flex fixed inset-y-3 left-3 z-40 w-56 flex-col gap-6 rounded-3xl p-4 app-panel">
+        <div className="px-2 pt-1">{brand}</div>
+        {!examInProgress && (
+          <>
+            <nav className="flex flex-col gap-1" aria-label="Ana menü">{navItems.map(railLink)}</nav>
+            <div className="flex flex-col gap-1 border-t border-stone-200 dark:border-[#2b3166] pt-4">{utilities.map(railLink)}</div>
+          </>
+        )}
+        <div className="mt-auto space-y-3">
+          <PWAInstallButton />
+          <div className="flex justify-end">{themeButton}</div>
+          {accountButton(true)}
         </div>
-      </div>
+      </aside>
 
-      {/* Compact Mobile/Tablet Navigation Rail */}
-      {!examInProgress && (
-        <div className="lg:hidden flex items-center justify-between border-t border-stone-200/80 dark:border-[#2b3166] bg-[#f5f6fb] dark:bg-[#0e1130] px-1 py-1.5 overflow-x-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center gap-0.5 px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'text-[#b8184c] dark:text-[#ff8fb0] font-semibold'
-                    : 'text-stone-500 dark:text-slate-400'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
+      {/* Mobil: üst çubuk */}
+      <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-2 px-4 h-16 app-panel !border-x-0 !border-t-0">
+        {brand}
+        <div className="flex items-center">
+          {!examInProgress &&
+            utilities.map((item) => (
+              <button key={item.id} onClick={() => setActiveTab(item.id)} className="rail-icon" aria-label={item.label} aria-current={activeTab === item.id ? 'page' : undefined}>
+                <item.icon className="w-[18px] h-[18px]" />
               </button>
-            );
-          })}
+            ))}
+          {themeButton}
+          {accountButton(false)}
         </div>
+      </header>
+
+      {/* Mobil: alt sekme çubuğu ve hızlı erişim */}
+      {!examInProgress && (
+        <nav aria-label="Alt menü" className="lg:hidden fixed inset-x-2 bottom-2 z-40 rounded-3xl p-1.5 app-panel">
+          <div className="grid grid-cols-6">
+            {navItems.map((item) => (
+              <button key={item.id} onClick={() => setActiveTab(item.id)} className="tab-item" aria-current={activeTab === item.id ? 'page' : undefined}>
+                <item.icon className="w-5 h-5" />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </nav>
       )}
-    </header>
+    </>
   );
 };

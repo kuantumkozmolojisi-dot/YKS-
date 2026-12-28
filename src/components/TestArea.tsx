@@ -414,7 +414,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
       }`}
     >
       {/* Top Exam Bar */}
-      <header className="sticky top-0 z-30 bg-[#f5f6fb]/95 dark:bg-[#151940]/95 backdrop-blur-xl border-b border-stone-200 dark:border-[#2b3166] px-4 py-3 flex flex-wrap items-center justify-between gap-3 rounded-t-xl">
+      <header className="sticky top-16 lg:top-0 rounded-t-3xl z-30 bg-[#f5f6fb]/95 dark:bg-[#151940]/95 backdrop-blur-xl border-b border-stone-200 dark:border-[#2b3166] px-4 py-3 flex flex-wrap items-center justify-between gap-3 rounded-t-xl">
         <div className="min-w-0">
           <p className="text-[11px] font-medium text-stone-500 dark:text-slate-400 tabular-nums">
             {exam.type} · {displayedQuestions.length} soru · {answeredCount} cevaplandı
@@ -672,7 +672,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                   <button
                     key={idx}
                     onClick={() => setUserAnswers((prev) => ({ ...prev, [currentQ.id]: idx }))}
-                    className={`w-full text-left p-4 rounded-xl border transition-colors flex items-center gap-4 ${
+                    className={`w-full text-left p-4 rounded-[2rem] border-2 transition-colors flex items-center gap-4 ${
                       isSelected
                         ? 'border-blue-600 bg-blue-500/10 text-stone-950 dark:border-[#ff5c8d] dark:bg-[#ff5c8d]/12 dark:text-white'
                         : 'border-stone-200 dark:border-[#2b3166] bg-stone-50/50 dark:bg-[#151940] hover:border-stone-400 dark:hover:border-slate-600 text-stone-800 dark:text-slate-200'
@@ -685,10 +685,10 @@ export const TestArea: React.FC<TestAreaProps> = ({
                     }`}
                   >
                     <span
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center font-mono font-bold text-sm shrink-0 ${
+                      className={`w-9 h-9 rounded-full border-2 border-[#e8356f] flex items-center justify-center font-mono font-bold text-sm shrink-0 ${
                         isSelected
-                          ? 'bg-blue-700 text-white dark:bg-[#ff5c8d] dark:text-[#0e1130]'
-                          : 'bg-stone-200/80 dark:bg-[#1e2352] text-stone-700 dark:text-slate-300'
+                          ? 'bg-[#171b42] border-[#171b42] text-white dark:bg-[#ff5c8d] dark:border-[#ff5c8d] dark:text-[#0e1130]'
+                          : 'text-stone-700 dark:text-slate-300'
                       }`}
                     >
                       {String.fromCharCode(65 + idx)}
@@ -748,7 +748,7 @@ export const TestArea: React.FC<TestAreaProps> = ({
                       key={q.id}
                       onClick={() => setCurrentIndex(idx)}
                       title={`#${q.questionNumber} · ${q.subject} · ${q.difficulty}`}
-                      className={`h-9 rounded-md text-xs font-mono font-semibold tabular-nums transition-colors relative ${
+                      className={`h-9 rounded-full text-xs font-mono font-semibold tabular-nums transition-colors relative ${
                         isCurrent ? 'ring-2 ring-[#ff5c8d] ring-offset-1 dark:ring-offset-[#151940]' : ''
                       } ${
                         isAnswered

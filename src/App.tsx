@@ -179,7 +179,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6fb] text-stone-900 dark:bg-[#0e1130] dark:text-[#f4f6fa] flex flex-col selection:bg-[#ff5c8d] selection:text-[#0e1130]">
+    <div className="min-h-screen app-bg text-stone-900 dark:bg-[#0e1130] dark:text-[#f4f6fa] flex flex-col selection:bg-[#ff5c8d] selection:text-[#0e1130] lg:pl-[15.5rem] pb-20 lg:pb-0">
       <Navbar
         activeTab={activeTab}
         setActiveTab={(tab) => {

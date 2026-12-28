@@ -67,85 +67,48 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const primaryTyt = EXAMS.find((e) => e.id === 'tyt-deneme-1') || EXAMS[0];
 
   return (
-    <div className="space-y-12 pb-16">
-      {/* Açılış: hedef ve günün sorusu */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        <div className="lg:col-span-6 space-y-6">
-          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.035em] leading-[1.02] text-balance">
+    <div className="space-y-10 pb-6">
+      {/* Bento: geri sayım, günün sorusu ve ilerleme */}
+      <section className="grid grid-cols-2 lg:grid-cols-12 gap-4">
+        <div className="col-span-2 lg:col-span-7 rounded-[2rem] bg-[#c81e5b] text-white p-6 sm:p-9 flex flex-col justify-between gap-8 relative overflow-hidden">
+          <div aria-hidden="true" className="bubble-field" />
+          <h1 className="relative font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.05] max-w-md">
             Her gün bir baloncuk daha.
           </h1>
-          <p className="text-base leading-relaxed text-stone-600 dark:text-slate-300 max-w-md">
-            {totalQuestionSlots.toLocaleString('tr-TR')} soruluk {EXAMS.length} paket, süreli denemeler ve
-            arkadaşlarınla canlı yarışlar.
+          <p className="relative flex items-end gap-3">
+            <strong className="font-display font-extrabold tabular-nums leading-[0.8] text-[7rem] sm:text-[11rem] tracking-[-0.06em]">
+              {countdown.days}
+            </strong>
+            <span className="text-sm sm:text-base font-semibold pb-1">
+              gün kaldı
+              <br />
+              {countdown.targetYear} YKS, tahmini {countdown.targetDateLabel}
+            </span>
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              onClick={() => startExam(primaryTyt, 'standard')}
-              className="inline-flex items-center gap-2 rounded-full bg-[#c81e5b] hover:bg-[#a9164b] text-white px-6 py-3 text-sm font-bold transition-colors"
-            >
+          <div className="relative flex flex-wrap items-center gap-3">
+            <button onClick={() => startExam(primaryTyt, 'standard')} className="rounded-full bg-white text-[#171b42] px-6 py-3 text-sm font-bold hover:bg-[#ffe0ea] transition-colors">
               TYT denemesine başla
             </button>
-            <button
-              onClick={() => setActiveTab('exams')}
-              className="text-sm font-semibold underline underline-offset-4"
-            >
-              Tüm soru bankaları
+            <button onClick={() => setActiveTab('exams')} className="rounded-full border-2 border-white/70 px-5 py-2.5 text-sm font-bold hover:bg-white/10 transition-colors">
+              {totalQuestionSlots.toLocaleString('tr-TR')} soruya göz at
             </button>
           </div>
-          <p className="text-sm text-stone-600 dark:text-slate-300">
-            {countdown.targetYear} YKS için tahmini{' '}
-            <strong className="font-display text-2xl tabular-nums text-[#c81e5b] dark:text-[#ff5c8d]">
-              {countdown.days}
-            </strong>{' '}
-            gün kaldı ({countdown.targetDateLabel}).
-          </p>
         </div>
-        <div className="lg:col-span-6">
+        <div className="col-span-2 lg:col-span-5">
           <DailyQuestion />
         </div>
-      </section>
-
-      {/* Hairline Overview Metrics (single flat bar, zero pill noise) */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 border-y border-stone-200 dark:border-[#2b3166] divide-y lg:divide-y-0 lg:divide-x divide-stone-200 dark:divide-[#2b3166]">
-        <div className="py-5 pr-4 lg:px-6 lg:first:pl-0">
-          <p className="text-xs text-stone-500 dark:text-[#8f99aa]">Çözülen Deneme</p>
-          <p className="font-display text-2xl font-bold text-stone-900 dark:text-[#eef0ff] tabular-nums mt-1">
-            {savedResults.length}
-          </p>
-          <p className="text-[11px] text-stone-500 dark:text-[#7c8799] mt-0.5 tabular-nums">
-            {solvedExamIds.size}/{EXAMS.length} paket tamamlandı
-          </p>
-        </div>
-
-        <div className="py-5 pl-4 lg:px-6">
-          <p className="text-xs text-stone-500 dark:text-[#8f99aa]">En Yüksek Net</p>
-          <p className="font-display text-2xl font-bold text-stone-900 dark:text-[#eef0ff] tabular-nums mt-1">
-            {bestNet !== null ? bestNet.toFixed(2) : '—'}
-          </p>
-          <p className="text-[11px] text-stone-500 dark:text-[#7c8799] mt-0.5 tabular-nums">
-            {avgNet !== null ? `Ortalama ${avgNet.toFixed(1)} net` : 'İlk denemeni çöz'}
-          </p>
-        </div>
-
-        <div className="py-5 pr-4 lg:px-6">
-          <p className="text-xs text-stone-500 dark:text-[#8f99aa]">Bugünkü Odak Süresi</p>
-          <p className="font-display text-2xl font-bold text-stone-900 dark:text-[#eef0ff] tabular-nums mt-1">
-            {formatShortDuration(todaySecs)}
-          </p>
-          <p className="text-[11px] text-stone-500 dark:text-[#7c8799] mt-0.5">
-            Okuma masalarında kayıtlı
-          </p>
-        </div>
-
-        <div className="py-5 pl-4 lg:px-6">
-          <p className="text-xs text-stone-500 dark:text-[#8f99aa]">Bilgi Puanı</p>
-          <p className="font-display text-2xl font-bold text-amber-800 dark:text-[#ff8fb0] tabular-nums mt-1">
-            {studyPoints} BP
-          </p>
-          <p className="text-[11px] text-stone-500 dark:text-[#7c8799] mt-0.5 tabular-nums">
-            {earnedBadges}/{BADGE_DEFS.length} rozet açıldı
-          </p>
-        </div>
+        {[
+          { label: 'Çözülen deneme', value: String(savedResults.length), note: `${solvedExamIds.size}/${EXAMS.length} paket tamamlandı`, tone: 'app-panel' },
+          { label: 'En yüksek net', value: bestNet !== null ? bestNet.toFixed(2) : '0', note: avgNet !== null ? `Ortalama ${avgNet.toFixed(1)} net` : 'İlk denemeni çöz', tone: 'bg-[#454ac9] text-white' },
+          { label: 'Bugünkü odak', value: formatShortDuration(todaySecs), note: 'Okuma masalarında', tone: 'app-panel' },
+          { label: 'Bilgi puanı', value: String(studyPoints), note: `${earnedBadges}/${BADGE_DEFS.length} rozet açıldı`, tone: 'bg-[#c9f24d] text-[#171b42]' },
+        ].map((m) => (
+          <div key={m.label} className={`col-span-1 lg:col-span-3 rounded-3xl p-5 ${m.tone}`}>
+            <p className="text-sm font-semibold">{m.label}</p>
+            <p className="font-display text-4xl font-extrabold tabular-nums mt-2">{m.value}</p>
+            <p className="text-xs opacity-80 mt-1">{m.note}</p>
+          </div>
+        ))}
       </section>
 
       {/* Three Signature Studio Portals */}
