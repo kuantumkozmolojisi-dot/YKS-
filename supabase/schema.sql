@@ -193,3 +193,5 @@ grant insert, update, delete on public.community_posts to authenticated;
 grant insert, delete on public.community_comments to authenticated;
 grant insert, delete on public.community_post_likes to authenticated;
 grant select, insert, update, delete on public.study_goals to authenticated;
+
+-- Topluluk v2 için bu dosyadan sonra supabase/community_v2.sql dosyasını da çalıştırın.

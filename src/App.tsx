@@ -31,6 +31,7 @@ export default function App() {
       const params = new URLSearchParams(window.location.search);
       const duelCode = params.get('duel');
       if (duelCode && duelCode.trim().length >= 4) return 'duels';
+      if (params.get('post')) return 'community';
       const roomCode = params.get('room');
       if (roomCode && roomCode.trim().length >= 4) return 'rooms';
       return 'dashboard';
@@ -252,7 +253,7 @@ export default function App() {
             )}
             {activeTab === 'duels' && <LiveArena currentUser={currentUser} />}
             {activeTab === 'rooms' && <StudyRooms currentUser={currentUser} />}
-            {activeTab === 'community' && <CommunityView currentUser={currentUser} />}
+            {activeTab === 'community' && <CommunityView currentUser={currentUser} onRequireLogin={() => setShowAuthModal(true)} />}
             {activeTab === 'results' &&
               (savedResults.length > 0 ? (
                 <ResultView
