@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Link2, Megaphone, Plus, ShieldAlert, Trash2, Trophy, Wifi, WifiOff } from 'lucide-react';
+import { Megaphone, ShieldAlert, Trophy, Wifi, WifiOff } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { AuthUser } from '../lib/auth';
@@ -14,10 +14,16 @@ import {
 import { loadSession } from '../lib/studySession';
 import { TimerPanel } from './library/TimerPanel';
 import { useStudyTimer } from './library/useStudyTimer';
-import { DeskMemberStatus, SeatOccupant, StudyDeskFigure } from './StudyDeskFigure';
+import { DeskMemberStatus, SeatOccupant } from './StudyDeskFigure';
+import { LibraryTable } from './library/LibraryTable';
+import { CharacterPicker } from './library/CharacterPicker';
+import { Groups } from './library/Groups';
+import { loadPrefs, savePrefs, type CharacterId } from '../lib/preferences';
+import { pushStatus, type StudyGroup } from '../lib/studyGroups';
 
 interface StudyRoomsProps {
   currentUser: AuthUser | null;
+  onRequireLogin: () => void;
 }
 
 interface RoomDef {
@@ -36,36 +42,11 @@ const DEFAULT_ROOMS: RoomDef[] = [
   { id: 'gece-kutuphanesi', title: 'Gece Kütüphanesi', subtitle: 'Sessiz 50/10 derin odak salonu', defaultMinutes: 50 },
 ];
 
-const CUSTOM_GROUPS_KEY = 'yks_ypt_custom_groups_v1';
-const TABLE_COUNT = 4; // 4 tables × 4 seats = 16 seats per room/group
 const SEATS_PER_TABLE = 4;
 
-function randomGroupCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let out = '';
-  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  return out;
-}
+const inviteCode = (): string => (new URLSearchParams(window.location.search).get('room') || '').trim().toUpperCase().slice(0, 6);
 
-function readInviteName(): string {
-  try {
-    return new URLSearchParams(window.location.search).get('ad')?.slice(0, 32) || '';
-  } catch {
-    return '';
-  }
-}
-
-function readInitialRoomFromUrl(): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const code = new URLSearchParams(window.location.search).get('room');
-    return code && code.trim().length >= 4 ? `grup-${code.trim().toUpperCase().slice(0, 6)}` : null;
-  } catch {
-    return null;
-  }
-}
-
-export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
+export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser, onRequireLogin }) => {
   const clientIdRef = useRef<string>(`study-${Math.random().toString(36).slice(2, 10)}`);
   const displayName =
     currentUser?.fullName?.trim() ||
@@ -79,61 +60,35 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
     'Öğrenci';
   const displayTrack = currentUser?.track || 'SAY';
 
-  // Custom saved YPT study groups
-  const [customGroups, setCustomGroups] = useState<RoomDef[]>(() => {
-    try {
-      const raw = localStorage.getItem(CUSTOM_GROUPS_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [roomId, setRoomId] = useState<string>(() => readInitialRoomFromUrl() || DEFAULT_ROOMS[0].id);
-  const [showGroupForm, setShowGroupForm] = useState(false);
-  const [newGroupName, setNewGroupName] = useState('');
-  const [joinGroupCode, setJoinGroupCode] = useState('');
-  const [copiedLink, setCopiedLink] = useState(false);
+  const userId = currentUser?.provider === 'supabase' ? currentUser.id : undefined;
+  const [view, setView] = useState<'halls' | 'groups'>(() => (inviteCode() ? 'groups' : 'halls'));
+  const [hallId, setHallId] = useState(DEFAULT_ROOMS[0].id);
+  const [group, setGroup] = useState<StudyGroup | null>(null);
+  const [character, setCharacter] = useState<CharacterId>(() => loadPrefs().character);
+  const roomId = view === 'groups' && group ? `grup-${group.code}` : hallId;
+  const hall = DEFAULT_ROOMS.find((r) => r.id === hallId) ?? DEFAULT_ROOMS[0];
+  const roomTitle = view === 'groups' && group ? group.name : hall.title;
+  const tableCount = view === 'groups' && group ? Math.max(1, Math.ceil(group.max_members / SEATS_PER_TABLE)) : 4;
+  const showTables = view === 'halls' || !!group;
 
   // Realtime room state
   const [members, setMembers] = useState<SeatOccupant[]>([]);
   const [connState, setConnState] = useState<'connecting' | 'connected' | 'offline'>('connecting');
   const [announcement, setAnnouncement] = useState('');
   const [announcementInput, setAnnouncementInput] = useState('');
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(() => loadPrefs().soundEnabled);
 
   // My seat & study state
   const [myTable, setMyTable] = useState<number>(0);
   const [mySeat, setMySeat] = useState<number>(0);
   const [isSeated, setIsSeated] = useState<boolean>(true);
-  const [focusShield, setFocusShield] = useState(false);
+  const [focusShield, setFocusShield] = useState(() => loadPrefs().focusShield);
   const [shieldNotice, setShieldNotice] = useState<string | null>(null);
   const [dailyGoalMins, setDailyGoalMinsState] = useState<number>(() => getDailyGoalMinutes());
   const timer = useStudyTimer(soundEnabled);
   const { status: deskStatus, subjectId: mySubjectId, nowMs } = timer;
 
   const channelRef = useRef<RealtimeChannel | null>(null);
-  const activeRoomsList = useMemo(() => {
-    const known = [...DEFAULT_ROOMS, ...customGroups];
-    if (!known.some((r) => r.id === roomId) && roomId.startsWith('grup-')) {
-      const code = roomId.replace('grup-', '');
-      known.push({
-        id: roomId,
-        title: readInviteName() || `Grup ${code}`,
-        subtitle: 'Davet koduyla katıldığın özel çalışma grubu',
-        defaultMinutes: 25,
-        isCustom: true,
-        code,
-      });
-    }
-    return known;
-  }, [customGroups, roomId]);
-
-  const activeRoom = useMemo(
-    () => activeRoomsList.find((r) => r.id === roomId) ?? DEFAULT_ROOMS[0],
-    [activeRoomsList, roomId]
-  );
 
   // Refs for callbacks
   const seatRef = useRef({ tableIndex: myTable, seatIndex: mySeat, seated: isSeated });
@@ -158,6 +113,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
       sessionStartedAt: session ? session.flushedAt : null,
       todaySecs: getTodayTotalSeconds(),
       note: '',
+      character: loadPrefs().character,
     };
   }, [displayName, displayTrack]);
 
@@ -173,12 +129,25 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
 
   useEffect(() => {
     pushPresence();
-  }, [deskStatus, mySubjectId, myTable, mySeat, isSeated, pushPresence]);
+  }, [deskStatus, mySubjectId, myTable, mySeat, isSeated, character, pushPresence]);
+
+  // Grup üyeleri beni ve süremi görsün
+  const [statusVersion, setStatusVersion] = useState(0);
+  useEffect(() => {
+    if (!userId) return;
+    const push = () =>
+      pushStatus({ id: userId, name: displayName, track: displayTrack, character, subject: mySubjectId })
+        .then(() => setStatusVersion((v) => v + 1))
+        .catch(() => {});
+    push();
+    const id = window.setInterval(push, 60_000);
+    return () => window.clearInterval(id);
+  }, [userId, displayName, displayTrack, character, mySubjectId, deskStatus]);
 
   // Connect to room / study group Realtime channel
   useEffect(() => {
     setAnnouncement('');
-    if (deskStatus === 'idle') timer.changePomoMins(activeRoom.defaultMinutes);
+    if (deskStatus === 'idle') timer.changePomoMins(view === 'halls' ? hall.defaultMinutes : loadPrefs().pomoMins);
 
     if (!isSupabaseConfigured || !supabase) {
       setConnState('offline');
@@ -209,6 +178,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
             sessionStartedAt: typeof m.sessionStartedAt === 'number' ? m.sessionStartedAt : null,
             todaySecs: Number(m.todaySecs) || 0,
             note: m.note || '',
+            character: typeof m.character === 'string' ? m.character : 'kedi',
           });
         }
         setMembers(list);
@@ -241,7 +211,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
         let sIdx = seatRef.current.seatIndex;
         if (taken.has(`${tIdx}-${sIdx}`)) {
           let found = false;
-          for (let t = 0; t < TABLE_COUNT && !found; t++) {
+          for (let t = 0; t < tableCount && !found; t++) {
             for (let s = 0; s < SEATS_PER_TABLE && !found; s++) {
               if (!taken.has(`${t}-${s}`)) {
                 tIdx = t;
@@ -310,76 +280,6 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
     setIsSeated(false);
   };
 
-  const removeGroup = (id: string) => {
-    const next = customGroups.filter((g) => g.id !== id);
-    setCustomGroups(next);
-    try {
-      localStorage.setItem(CUSTOM_GROUPS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-    setRoomId(DEFAULT_ROOMS[0].id);
-  };
-
-  const handleCreateGroup = (e: React.FormEvent) => {
-    e.preventDefault();
-    const name = newGroupName.trim();
-    if (!name) return;
-    const code = randomGroupCode();
-    const group: RoomDef = {
-      id: `grup-${code}`,
-      title: name.slice(0, 32),
-      subtitle: `Özel grup · Kod: ${code}`,
-      defaultMinutes: 25,
-      isCustom: true,
-      code,
-    };
-    const next = [group, ...customGroups].slice(0, 8);
-    setCustomGroups(next);
-    try {
-      localStorage.setItem(CUSTOM_GROUPS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-    setRoomId(group.id);
-    setNewGroupName('');
-    setShowGroupForm(false);
-  };
-
-  const handleJoinGroupCode = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = joinGroupCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-    if (code.length < 4) return;
-    const id = `grup-${code}`;
-    if (!customGroups.some((g) => g.id === id)) {
-      const next: RoomDef[] = [
-        { id, title: `Grup ${code}`, subtitle: `Özel grup · Kod: ${code}`, defaultMinutes: 25, isCustom: true, code },
-        ...customGroups,
-      ].slice(0, 8);
-      setCustomGroups(next);
-      try {
-        localStorage.setItem(CUSTOM_GROUPS_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-    }
-    setRoomId(id);
-    setJoinGroupCode('');
-    setShowGroupForm(false);
-  };
-
-  const copyInviteLink = () => {
-    const code = activeRoom.code || activeRoom.id;
-    const url = new URL(window.location.href);
-    if (activeRoom.code) {
-      url.searchParams.set('room', code);
-      url.searchParams.set('ad', activeRoom.title);
-    }
-    navigator.clipboard?.writeText(url.toString()).catch(() => {});
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 1800);
-  };
-
   const sendAnnouncement = () => {
     const clean = announcementInput.trim().slice(0, 140);
     if (!clean) return;
@@ -407,100 +307,43 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
             Ortak Kütüphane
           </h1>
           <p className="mt-1 text-sm text-stone-600 dark:text-slate-300">
-            Masana otur, dersini seç, sayacı başlat. Başka sayfaya geçsen de süren işlemeye devam eder.
+            Karakterini seç, masana otur, sayacı başlat. Grup kurup arkadaşlarının süresini gör.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => setShowGroupForm((v) => !v)} className="btn-primary inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm">
-            <Plus className="w-4 h-4" /> Grup kur veya katıl
-          </button>
-          {activeRoom.code && (
-            <>
-              <button onClick={copyInviteLink} className="chip inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold">
-                {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-                {copiedLink ? 'Davet linki kopyalandı' : `Davet linki (${activeRoom.code})`}
-              </button>
-              {customGroups.some((g) => g.id === roomId) && (
-                <button onClick={() => removeGroup(roomId)} className="chip inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold">
-                  <Trash2 className="w-3.5 h-3.5" /> Grubu listemden sil
-                </button>
-              )}
-            </>
-          )}
+        <div className="surface-card inline-flex rounded-full p-1">
+          {(['halls', 'groups'] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`rounded-full px-5 py-2 text-sm font-bold ${view === v ? 'bg-[#c81e5b] text-white' : 'text-stone-700 dark:text-slate-300'}`}>
+              {v === 'halls' ? 'Salonlar' : 'Gruplar'}
+            </button>
+          ))}
         </div>
       </header>
 
-      {/* Create / Join Group Drawer */}
-      {showGroupForm && (
-        <div className="surface-card rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <form onSubmit={handleCreateGroup} className="space-y-2.5">
-            <p className="text-xs font-bold text-stone-900 dark:text-white">Yeni Çalışma Grubu Oluştur</p>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                maxLength={32}
-                value={newGroupName}
-                onChange={(e) => setNewGroupName(e.target.value)}
-                placeholder="Örn. 12-A Gece Kampı"
-                className="flex-1 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3 py-2 text-xs text-stone-900 dark:text-white"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-[#ff5c8d] text-white dark:text-[#0e1130] text-xs font-semibold whitespace-nowrap"
-              >
-                Oluştur
-              </button>
-            </div>
-          </form>
-          <form onSubmit={handleJoinGroupCode} className="space-y-2.5">
-            <p className="text-xs font-bold text-stone-900 dark:text-white">Kodla Özel Gruba Katıl</p>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                maxLength={6}
-                value={joinGroupCode}
-                onChange={(e) => setJoinGroupCode(e.target.value.toUpperCase())}
-                placeholder="6 haneli grup kodu..."
-                className="flex-1 rounded-lg border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#151940] px-3 py-2 font-mono text-xs uppercase tracking-widest text-stone-900 dark:text-white"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg border border-stone-300 dark:border-[#2b3166] text-stone-800 dark:text-white text-xs font-semibold whitespace-nowrap"
-              >
-                Katıl
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <CharacterPicker
+        value={character}
+        onChange={(id) => {
+          setCharacter(id);
+          savePrefs({ character: id }, userId ? currentUser : null);
+        }}
+      />
 
-      {/* Room & Group Tabs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        {activeRoomsList.map((room) => {
-          const active = room.id === roomId;
-          return (
-            <button
-              key={room.id}
-              onClick={() => setRoomId(room.id)}
-              aria-pressed={active}
-              className={`rounded-2xl px-4 py-3 text-left border-2 transition-colors ${
-                active
-                  ? 'border-[#c81e5b] bg-[#c81e5b] text-white'
-                  : 'surface-card border-transparent text-stone-800 dark:text-slate-200 hover:border-[#ff5c8d]'
-              }`}
-            >
-              <span className="block font-display text-sm font-bold">{room.title}</span>
-              <span className={`mt-1 block text-xs ${active ? 'text-white/85' : 'text-stone-500 dark:text-slate-400'}`}>
-                {active
-                  ? `${members.length} kişi, ${studyingCount} çalışıyor`
-                  : room.isCustom && room.code
-                    ? `Kod: ${room.code}`
-                    : `${room.defaultMinutes} dk odak`}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {view === 'halls' ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {DEFAULT_ROOMS.map((room) => {
+            const active = room.id === hallId;
+            return (
+              <button key={room.id} onClick={() => setHallId(room.id)} aria-pressed={active} className={`rounded-2xl px-4 py-3 text-left border-2 ${active ? 'border-[#c81e5b] bg-[#c81e5b] text-white' : 'surface-card text-stone-800 dark:text-slate-200'}`}>
+                <span className="block font-display text-sm font-bold">{room.title}</span>
+                <span className={`mt-1 block text-xs ${active ? 'text-white/85' : 'text-stone-500 dark:text-slate-400'}`}>
+                  {active ? `${members.length} kişi, ${studyingCount} çalışıyor` : `${room.defaultMinutes} dk odak`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <Groups userId={userId} selected={group} onSelect={setGroup} initialCode={inviteCode()} refreshKey={String(statusVersion)} onRequireLogin={onRequireLogin} />
+      )}
 
       <TimerPanel
         timer={timer}
@@ -509,11 +352,18 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
         onGoalChange={(m) => {
           setDailyGoalMinsState(m);
           setDailyGoalMinutes(m);
+          savePrefs({}, userId ? currentUser : null);
         }}
         soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((v) => !v)}
+        onToggleSound={() => {
+          setSoundEnabled(!soundEnabled);
+          savePrefs({ soundEnabled: !soundEnabled }, userId ? currentUser : null);
+        }}
         focusShield={focusShield}
-        onToggleShield={setFocusShield}
+        onToggleShield={(value) => {
+          setFocusShield(value);
+          savePrefs({ focusShield: value }, userId ? currentUser : null);
+        }}
       />
 
       {shieldNotice && (
@@ -535,13 +385,14 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
       )}
 
       {/* Main Split: Left 4-Seat Library Floor · Right YPT Timer & Group Board */}
+      {showTables && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* 4-Seat Library Floor (16 real interactive seats) */}
         <div className="lg:col-span-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-xl font-bold text-stone-900 dark:text-white flex items-center gap-2">
-                {activeRoom.title}
+                {roomTitle}
                 <span className="text-xs font-mono font-normal text-stone-500 dark:text-slate-400">
                   ({members.length} kişi · {studyingCount} çalışıyor)
                 </span>
@@ -574,46 +425,16 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {Array.from({ length: TABLE_COUNT }).map((_, tIdx) => {
-              const tableOccupants = members.filter((m) => m.tableIndex === tIdx);
-              const tableActive = tableOccupants.filter((m) => m.status === 'studying').length;
-              return (
-                <div
-                  key={tIdx}
-                  className="surface-card rounded-2xl p-4 space-y-3 border border-stone-200 dark:border-[#2b3166]"
-                >
-                  <div className="flex items-center justify-between text-xs border-b border-stone-200/70 dark:border-[#2b3166] pb-2">
-                    <span className="font-display font-bold text-stone-900 dark:text-white">
-                      Masa {tIdx + 1} (4 Kişilik)
-                    </span>
-                    <span className="font-mono text-[11px] text-stone-500 dark:text-slate-400 tabular-nums">
-                      {tableOccupants.length}/4 dolu · {tableActive} aktif
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {Array.from({ length: SEATS_PER_TABLE }).map((__, sIdx) => {
-                      const occupant =
-                        members.find((m) => m.tableIndex === tIdx && m.seatIndex === sIdx) || null;
-                      return (
-                        <React.Fragment key={sIdx}>
-                        {sIdx === 2 && (
-                          <div aria-hidden="true" className="col-span-2 h-3 rounded-full bg-[#c9954f] dark:bg-[#8a6436]" />
-                        )}
-                        <StudyDeskFigure
-                          occupant={occupant}
-                          isMe={occupant?.id === clientIdRef.current}
-                          nowMs={nowMs}
-                          seatLabel={`Sandalye ${sIdx + 1}`}
-                          onSit={() => sitAtSeat(tIdx, sIdx)}
-                        />
-                        </React.Fragment>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
+            {Array.from({ length: tableCount }).map((_, tIdx) => (
+              <LibraryTable
+                key={tIdx}
+                index={tIdx}
+                occupants={members.filter((m) => m.tableIndex === tIdx)}
+                myId={clientIdRef.current}
+                nowMs={nowMs}
+                onSit={(seat) => sitAtSeat(tIdx, seat)}
+              />
+            ))}
           </div>
 
           {/* Room Announcement Broadcaster */}
@@ -678,6 +499,7 @@ export const StudyRooms: React.FC<StudyRoomsProps> = ({ currentUser }) => {
 
         </div>
       </div>
+      )}
     </div>
   );
 };

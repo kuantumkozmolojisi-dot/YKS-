@@ -533,3 +533,36 @@ export async function logoutDirect(): Promise<void> {
     // ignore storage errors
   }
 }
+
+/** Ad ve alanı hesaba (veya yerel profile) kaydeder. */
+export async function updateProfile(user: AuthUser, patch: { fullName: string; track: TrackType }): Promise<{ user?: AuthUser; error?: string }> {
+  const fullName = patch.fullName.trim().slice(0, 60);
+  if (fullName.length < 2) return { error: 'Ad en az 2 karakter olmalı.' };
+  const next: AuthUser = { ...user, fullName, track: patch.track };
+  try {
+    if (user.provider === 'supabase') {
+      if (!supabase) return { error: 'Bağlantı yok.' };
+      const { error } = await supabase.from('user_profiles').upsert({ id: user.id, email: user.email, full_name: fullName, track: patch.track });
+      if (error) return { error: 'Profil kaydedilemedi.' };
+      await supabase.auth.updateUser({ data: { full_name: fullName, track: patch.track } });
+    } else {
+      saveLocalAccounts(loadLocalAccounts().map((a) => (a.id === user.id ? { ...a, fullName, track: patch.track } : a)));
+      localStorage.setItem(LOCAL_ACTIVE_PROFILE_KEY, JSON.stringify(next));
+    }
+    localStorage.setItem('yks_student_nickname', fullName);
+  } catch {
+    return { error: 'Profil kaydedilemedi.' };
+  }
+  return { user: next };
+}
+
+export async function changePassword(password: string): Promise<{ error?: string }> {
+  if (password.length < 6) return { error: 'Şifre en az 6 karakter olmalı.' };
+  if (!isSupabaseConfigured || !supabase) return { error: 'Bağlantı yok.' };
+  try {
+    const { error } = await withTimeout(supabase.auth.updateUser({ password }));
+    return error ? { error: translateAuthError(error, 'reset').message } : {};
+  } catch {
+    return { error: 'Sunucuya ulaşılamadı.' };
+  }
+}

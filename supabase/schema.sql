@@ -195,3 +195,4 @@ grant insert, delete on public.community_post_likes to authenticated;
 grant select, insert, update, delete on public.study_goals to authenticated;
 
 -- Topluluk v2 için bu dosyadan sonra supabase/community_v2.sql dosyasını da çalıştırın.
+-- Çalışma grupları ve tercihler için supabase/study_groups.sql dosyasını da çalıştırın.

@@ -1,448 +1,245 @@
-import React, { useState } from 'react';
-import { Check, CheckCircle2, Copy, Database, Key, ShieldCheck, Trash2 } from 'lucide-react';
-import {
-  clearSupabaseConfig,
-  getSupabaseCredentials,
-  isSupabaseConfigured,
-  saveSupabaseConfig,
-} from '../lib/supabase';
-import {
-  AI_PROVIDER_PRESETS,
-  AiProviderId,
-  getProviderLabel,
-  loadAiSettings,
-  resolveActiveAiCredentials,
-  saveAiSettings,
-} from '../lib/aiConfig';
+import React, { useRef, useState } from 'react';
+import { Download, LogOut, Moon, Sun, Upload } from 'lucide-react';
+import { changePassword, updateProfile, type AuthUser, type TrackType } from '../lib/auth';
+import { clearStudyData, exportBackup, importBackup } from '../lib/backup';
+import { getDailyGoalMinutes, setDailyGoalMinutes } from '../lib/progressStore';
+import { loadPrefs, savePrefs, type Preferences } from '../lib/preferences';
+import { CharacterPicker } from './library/CharacterPicker';
+import { Character } from './library/Character';
+import { ConfirmButton } from './community/ConfirmButton';
+import { AdvancedSettings } from './settings/AdvancedSettings';
 
-const SUPABASE_SCHEMA_PREVIEW = `-- YKS Master PWA - Supabase SQL Editor'a yapıştırın
--- Doğrulama olmadan direkt kayıt için:
--- Authentication > Providers > Email > "Confirm email" = OFF
+interface Props {
+  currentUser: AuthUser | null;
+  onUserChange: (user: AuthUser) => void;
+  onLogout: () => void;
+  onRequireLogin: () => void;
+  isDark: boolean;
+  toggleDark: () => void;
+}
 
-create table if not exists public.user_profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  full_name text not null,
-  email text not null,
-  track text not null default 'SAY',
-  created_at timestamptz not null default now()
+const SECTIONS = [['profile', 'Profil'], ['study', 'Çalışma'], ['account', 'Hesap'], ['data', 'Verilerim'], ['advanced', 'Gelişmiş']] as const;
+type Section = (typeof SECTIONS)[number][0];
+
+const field = 'w-full rounded-2xl border border-stone-300 dark:border-[#2b3166] bg-white dark:bg-[#111536] px-4 py-2.5 text-sm text-stone-900 dark:text-white';
+const label = 'block text-sm font-bold text-stone-800 dark:text-slate-200';
+const hint = 'text-xs text-stone-500 dark:text-slate-400';
+const card = 'surface-card rounded-3xl p-5 sm:p-7 space-y-5';
+const ghost = 'inline-flex items-center gap-2 rounded-full border-2 border-stone-300 dark:border-[#2b3166] px-5 py-2.5 text-sm font-bold text-stone-800 dark:text-white';
+
+const Toggle: React.FC<{ title: string; text: string; on: boolean; onChange: (on: boolean) => void }> = ({ title, text, on, onChange }) => (
+  <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 text-left">
+    <span>
+      <span className={label}>{title}</span>
+      <span className={hint}>{text}</span>
+    </span>
+    <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-[#c81e5b]' : 'bg-stone-300 dark:bg-[#2b3166]'}`}>
+      <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${on ? 'left-6' : 'left-1'}`} />
+    </span>
+  </button>
 );
 
-create table if not exists public.yks_results (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id) on delete set null,
-  exam_id text not null,
-  exam_title text not null,
-  exam_type text not null check (exam_type in ('TYT', 'AYT')),
-  total_net numeric(6, 2) not null default 0,
-  total_correct integer not null default 0,
-  total_wrong integer not null default 0,
-  total_blank integer not null default 0,
-  duration_used_seconds integer,
-  result_data jsonb,
-  created_at timestamptz not null default now()
-);
+export const SettingsView: React.FC<Props> = ({ currentUser, onUserChange, onLogout, onRequireLogin, isDark, toggleDark }) => {
+  const [section, setSection] = useState<Section>('profile');
+  const [prefs, setPrefs] = useState<Preferences>(() => loadPrefs());
+  const [goal, setGoal] = useState(() => getDailyGoalMinutes());
+  const [name, setName] = useState(currentUser?.fullName ?? '');
+  const [track, setTrack] = useState<TrackType>(currentUser?.track ?? 'SAY');
+  const [password, setPassword] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const online = currentUser?.provider === 'supabase';
 
-create table if not exists public.community_posts (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id) on delete set null,
-  author_name text not null,
-  author_track text not null default 'SAY',
-  category text not null,
-  subject text,
-  title text not null,
-  body text not null,
-  likes integer not null default 0,
-  solved boolean not null default false,
-  created_at timestamptz not null default now()
-);
+  // Oturum sonradan yüklenirse formu doldur
+  const [seenUser, setSeenUser] = useState(currentUser?.id);
+  if (currentUser?.id !== seenUser) {
+    setSeenUser(currentUser?.id);
+    setName(currentUser?.fullName ?? '');
+    setTrack(currentUser?.track ?? 'SAY');
+  }
 
-create table if not exists public.community_comments (
-  id uuid primary key default gen_random_uuid(),
-  post_id uuid not null references public.community_posts(id) on delete cascade,
-  user_id uuid references auth.users(id) on delete set null,
-  author_name text not null,
-  author_track text not null default 'SAY',
-  body text not null,
-  created_at timestamptz not null default now()
-);
+  const say = (ok: boolean, text: string) => setMessage({ ok, text });
 
-create table if not exists public.study_goals (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id) on delete set null,
-  title text not null,
-  subject text not null default 'Genel',
-  target_questions integer,
-  completed boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
-alter table public.user_profiles enable row level security;
-alter table public.yks_results enable row level security;
-alter table public.community_posts enable row level security;
-alter table public.community_comments enable row level security;
-alter table public.study_goals enable row level security;`;
-
-export const SettingsView: React.FC = () => {
-  const currentCreds = getSupabaseCredentials();
-  const initialAi = loadAiSettings();
-  const [url, setUrl] = useState(currentCreds.url);
-  const [anonKey, setAnonKey] = useState(currentCreds.anonKey);
-  const [aiProvider, setAiProvider] = useState<AiProviderId>(initialAi.provider);
-  const [geminiApiKey, setGeminiApiKey] = useState(initialAi.geminiApiKey);
-  const [deepseekApiKey, setDeepseekApiKey] = useState(initialAi.deepseekApiKey);
-  const [otherApiKey, setOtherApiKey] = useState(initialAi.otherApiKey);
-  const [aiModel, setAiModel] = useState(initialAi.model);
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
-  const [copiedSql, setCopiedSql] = useState(false);
-
-  const activeCreds = resolveActiveAiCredentials({
-    geminiApiKey,
-    deepseekApiKey,
-    otherApiKey,
-    provider: aiProvider,
-    model: aiModel,
-  });
-  const activePreset =
-    AI_PROVIDER_PRESETS.find((p) => p.id === activeCreds.provider) || AI_PROVIDER_PRESETS[1];
-  const activeCount = [geminiApiKey, deepseekApiKey, otherApiKey].filter((k) => k.trim()).length;
-
-  const handleSaveAiOnly = () => {
-    saveAiSettings({
-      geminiApiKey,
-      deepseekApiKey,
-      otherApiKey,
-      provider: aiProvider,
-      model: aiModel,
-    });
-    if (activeCreds.apiKey) {
-      setStatusMessage({
-        type: 'success',
-        text: `${getProviderLabel(activeCreds.provider)} aktif olacak şekilde API anahtarlarınız kaydedildi.`,
-      });
-    } else {
-      setStatusMessage({
-        type: 'success',
-        text: 'AI API ayarları güncellendi (kayıtlı anahtar yok).',
-      });
-    }
+  const change = async (patch: Partial<Preferences>) => {
+    setPrefs({ ...prefs, ...patch });
+    const synced = await savePrefs(patch, online ? currentUser : null);
+    say(synced, synced ? 'Kaydedildi.' : 'Bu cihaza kaydedildi, hesaba yazılamadı.');
   };
 
-  const handleSaveAll = (e: React.FormEvent) => {
+  const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    saveAiSettings({
-      geminiApiKey,
-      deepseekApiKey,
-      otherApiKey,
-      provider: aiProvider,
-      model: aiModel,
-    });
-
-    const supabaseChanged =
-      url.trim() !== currentCreds.url || anonKey.trim() !== currentCreds.anonKey;
-
-    const ok = saveSupabaseConfig(url, anonKey);
-    if (!ok) {
-      setStatusMessage({
-        type: 'error',
-        text: 'Supabase URL geçerli bir https:// adresi olmalıdır.',
-      });
-      return;
-    }
-
-    setStatusMessage({
-      type: 'success',
-      text: supabaseChanged
-        ? 'Ayarlar kaydedildi. Supabase bağlantısı yenileniyor...'
-        : 'Tüm ayarlar başarıyla kaydedildi.',
-    });
-
-    if (supabaseChanged) {
-      setTimeout(() => window.location.reload(), 600);
-    }
+    if (!currentUser) return onRequireLogin();
+    const result = await updateProfile(currentUser, { fullName: name, track });
+    if (result.user) onUserChange(result.user);
+    say(!result.error, result.error ?? 'Profil kaydedildi.');
   };
 
-  const handleCopySql = async () => {
+  const savePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password !== repeat) return say(false, 'Şifreler aynı değil.');
+    const { error } = await changePassword(password);
+    if (!error) {
+      setPassword('');
+      setRepeat('');
+    }
+    say(!error, error ?? 'Şifren değiştirildi.');
+  };
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([exportBackup()], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'yks-yedek.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const restore = async (file?: File) => {
+    if (!file) return;
     try {
-      await navigator.clipboard.writeText(SUPABASE_SCHEMA_PREVIEW);
-      setCopiedSql(true);
-      setTimeout(() => setCopiedSql(false), 2000);
+      importBackup(await file.text());
+      window.location.reload();
     } catch {
-      setCopiedSql(false);
+      say(false, 'Bu dosya geçerli bir YKS yedeği değil.');
     }
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8 pb-12">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-6 space-y-1.5">
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Ayarlar · Çoklu AI (DeepSeek, Gemini, OpenAI, Groq, OpenRouter) · Supabase & Vercel
-        </p>
-        <h1 className="font-display text-3xl sm:text-[36px] font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-tight">
-          API ve Veritabanı Bağlantıları
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Hem Google Gemini hem DeepSeek (ayrıca isteğe bağlı OpenAI, Groq veya OpenRouter) anahtarlarınızı aynı anda saklayıp aralarında tek tıkla geçiş yapabilirsiniz.
-        </p>
-      </div>
-
-      <form
-        onSubmit={handleSaveAll}
-        className="surface-card rounded-2xl p-6 sm:p-8 space-y-8"
-      >
-        {/* Multi-provider AI BYOK */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <Key className="w-5 h-5 text-amber-600 dark:text-[#ff8fb0]" />
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-                Gemini, DeepSeek ve Diğer AI Anahtarları
-              </h2>
-            </div>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {activeCount > 0 ? `${activeCount} anahtar kayıtlı · Aktif: ${activePreset.label}` : 'Bağlı değil'}
-            </span>
-          </div>
-
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Anahtarlarınız yalnızca kendi tarayıcınızda saklanır ve yalnızca soru çözümü veya koçluk isteğinde ilgili resmi HTTPS API’ye iletilir. Güvenliğiniz için anahtarlarınızı sohbet mesajına yazmayın.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                Varsayılan AI Sağlayıcı
-              </label>
-              <select
-                value={aiProvider}
-                onChange={(e) => {
-                  const next = e.target.value as AiProviderId;
-                  setAiProvider(next);
-                  const preset = AI_PROVIDER_PRESETS.find((p) => p.id === next);
-                  setAiModel(preset?.defaultModel || '');
-                }}
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
-              >
-                {AI_PROVIDER_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                Model Adı (İsteğe bağlı)
-              </label>
-              <input
-                type="text"
-                list="ai-model-options"
-                value={aiModel}
-                onChange={(e) => setAiModel(e.target.value)}
-                placeholder={activePreset.defaultModel || 'Örn. gemini-2.5-flash'}
-                autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
-              />
-              <datalist id="ai-model-options">
-                {activePreset.models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </datalist>
-            </div>
-          </div>
-
-          <div className="space-y-3 pt-1">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                Google Gemini API Key <span className="font-normal text-slate-400">(AIzaSy...)</span>
-              </label>
-              <input
-                type="password"
-                value={geminiApiKey}
-                onChange={(e) => setGeminiApiKey(e.target.value)}
-                placeholder="AIzaSy..."
-                autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                DeepSeek API Key <span className="font-normal text-slate-400">(sk-...)</span>
-              </label>
-              <input
-                type="password"
-                value={deepseekApiKey}
-                onChange={(e) => setDeepseekApiKey(e.target.value)}
-                placeholder="sk-..."
-                autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                Diğer Sağlayıcı Anahtarı <span className="font-normal text-slate-400">(OpenAI / Groq / OpenRouter — isteğe bağlı)</span>
-              </label>
-              <input
-                type="password"
-                value={otherApiKey}
-                onChange={(e) => setOtherApiKey(e.target.value)}
-                placeholder="sk-proj-... / gsk_... / sk-or-v1-..."
-                autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#ff5c8d]"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleSaveAiOnly}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
-            >
-              AI Anahtarlarını Kaydet
-            </button>
-          </div>
-        </section>
-
-        <hr className="border-slate-200 dark:border-slate-800" />
-
-        {/* Supabase */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <Database className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-                Supabase Veritabanı
-              </h2>
-            </div>
-            <span
-              className={`text-xs font-semibold ${
-                isSupabaseConfigured
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              {isSupabaseConfigured ? 'Bağlantı hazır' : 'Yerel mod aktif'}
-            </span>
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                Supabase Project URL (VITE_SUPABASE_URL)
-              </label>
-              <input
-                type="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://proje-id.supabase.co"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                Supabase Anon Public Key (VITE_SUPABASE_ANON_KEY)
-              </label>
-              <input
-                type="password"
-                value={anonKey}
-                onChange={(e) => setAnonKey(e.target.value)}
-                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                autoComplete="off"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Service Role anahtarını asla tarayıcıya girmeyin.
-            </span>
-
-            <div className="flex items-center gap-2">
-              {isSupabaseConfigured && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearSupabaseConfig();
-                    window.location.reload();
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-red-600"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Bağlantıyı Kaldır
-                </button>
-              )}
-              <button
-                type="submit"
-                className="rounded-lg bg-slate-900 dark:bg-white px-5 py-2.5 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors"
-              >
-                Tüm Ayarları Kaydet
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {statusMessage && (
-          <div
-            className={`flex items-center gap-2 rounded-lg px-4 py-3 text-xs font-semibold ${
-              statusMessage.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-                : 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300'
-            }`}
-          >
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            {statusMessage.text}
-          </div>
-        )}
-      </form>
-
-      {/* Copyable SQL Schema */}
-      <div className="surface-card rounded-2xl p-6 sm:p-8 space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-              Supabase SQL Şeması
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Deneme sonuçları, topluluk gönderileri, yorumlar ve hedefler için tabloları oluşturun. Tam dosya: <code className="font-mono">supabase/schema.sql</code>
-            </p>
-          </div>
-          <button
-            onClick={handleCopySql}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
-          >
-            {copiedSql ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedSql ? 'Kopyalandı' : 'SQL Kopyala'}
-          </button>
+    <div className="mx-auto max-w-3xl space-y-5 pb-12">
+      <header className="flex items-center gap-4 rounded-[2rem] bg-[#171b42] p-5 text-white">
+        <Character id={prefs.character} className="h-20 w-16 shrink-0" />
+        <div className="min-w-0">
+          <h1 className="font-display text-3xl font-extrabold">Ayarlar</h1>
+          <p className="break-words text-sm text-white/75">{currentUser ? `${currentUser.fullName}, ${currentUser.email}` : 'Giriş yapmadın; ayarların bu cihazda kalır.'}</p>
         </div>
+      </header>
 
-        <pre className="rounded-lg bg-[#151940] text-slate-200 p-4 text-xs font-mono overflow-x-auto max-h-64 leading-relaxed">
-          {SUPABASE_SCHEMA_PREVIEW}
-        </pre>
-      </div>
+      <nav className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Ayar bölümleri">
+        {SECTIONS.map(([id, title]) => (
+          <button key={id} type="button" aria-pressed={section === id} onClick={() => { setSection(id); setMessage(null); }} className={`shrink-0 rounded-full px-5 py-2 text-sm font-bold ${section === id ? 'bg-[#c81e5b] text-white' : 'surface-card text-stone-700 dark:text-slate-300'}`}>
+            {title}
+          </button>
+        ))}
+      </nav>
 
-      {/* Vercel & Auth Deploy Guide */}
-      <div className="surface-card rounded-2xl p-6 sm:p-8 space-y-3">
-        <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-          Vercel Yayınlama &amp; Doğrulamasız Direkt Kayıt
-        </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-          Depo kökündeki <code className="font-mono text-xs">vercel.json</code> dosyası SPA yönlendirmelerini ve PWA başlıklarını otomatik ayarlar; <code className="font-mono text-xs">api/ai-coach.ts</code> dosyası Vercel Serverless Function olarak çalışır. Vercel Environment Variables bölümüne <code className="font-mono text-xs">VITE_SUPABASE_URL</code> ve <code className="font-mono text-xs">VITE_SUPABASE_ANON_KEY</code> ekleyip yayınlayabilirsiniz.
-        </p>
-        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-          Öğrencilerin e-posta doğrulaması beklemeden anında kayıt olabilmesi için Supabase Dashboard &gt; <strong>Authentication</strong> &gt; <strong>Providers</strong> &gt; <strong>Email</strong> bölümünde <strong>Confirm email</strong> ayarını kapalı (OFF) konuma getirmeniz yeterlidir.
-        </p>
-      </div>
+      {message && (
+        <p role="status" className={`rounded-2xl px-4 py-3 text-sm font-semibold ${message.ok ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200' : 'bg-rose-500/15 text-rose-800 dark:text-rose-200'}`}>{message.text}</p>
+      )}
+
+      {section === 'profile' && (
+        <>
+          <section className={card}>
+            <div>
+              <span className={label}>Karakterin</span>
+              <span className={hint}>Kütüphanede ve grubunda bu karakterle görünürsün.</span>
+            </div>
+            <CharacterPicker value={prefs.character} onChange={(character) => change({ character })} />
+          </section>
+          {currentUser ? (
+            <form onSubmit={saveProfile} className={card}>
+              <label className={label}>Ad veya rumuz
+                <input className={`${field} mt-1`} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+              </label>
+              <label className={label}>Alan
+                <select className={`${field} mt-1`} value={track} onChange={(e) => setTrack(e.target.value as TrackType)}>
+                  <option value="SAY">Sayısal</option>
+                  <option value="EA">Eşit ağırlık</option>
+                  <option value="SÖZ">Sözel</option>
+                  <option value="DİL">Dil</option>
+                </select>
+              </label>
+              <button type="submit" className="btn-primary rounded-full px-6 py-2.5 text-sm">Profili kaydet</button>
+            </form>
+          ) : (
+            <section className={card}>
+              <p className="text-sm text-stone-700 dark:text-slate-300">Adını ve alanını kaydetmek, ayarlarını cihazlar arasında taşımak için giriş yap.</p>
+              <button type="button" onClick={onRequireLogin} className="btn-primary rounded-full px-6 py-2.5 text-sm">Giriş yap</button>
+            </section>
+          )}
+        </>
+      )}
+
+      {section === 'study' && (
+        <section className={card}>
+          <label className={label}>Günlük çalışma hedefi
+            <select
+              className={`${field} mt-1`}
+              value={goal}
+              onChange={(e) => {
+                const mins = Number(e.target.value);
+                setGoal(mins);
+                setDailyGoalMinutes(mins);
+                change({});
+              }}
+            >
+              {[120, 240, 360, 480, 600].map((m) => <option key={m} value={m}>{m / 60} saat</option>)}
+            </select>
+          </label>
+          <label className={label}>Pomodoro süresi
+            <select className={`${field} mt-1`} value={prefs.pomoMins} onChange={(e) => change({ pomoMins: Number(e.target.value) })}>
+              {[25, 45, 50].map((m) => <option key={m} value={m}>{m} dakika</option>)}
+            </select>
+          </label>
+          <Toggle title="Sayaç sesleri" text="Başlarken ve süre dolunca kısa ses çalar." on={prefs.soundEnabled} onChange={(soundEnabled) => change({ soundEnabled })} />
+          <Toggle title="Odak kalkanı" text="Sekmeden ayrılınca sayaç molaya geçer." on={prefs.focusShield} onChange={(focusShield) => change({ focusShield })} />
+          <Toggle title="Koyu tema" text="Gece çalışırken göz yormaz." on={isDark} onChange={toggleDark} />
+          <span className={`inline-flex items-center gap-1.5 ${hint}`}>{isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />} {isDark ? 'Koyu tema açık' : 'Açık tema kullanılıyor'}</span>
+        </section>
+      )}
+
+      {section === 'account' && (
+        currentUser ? (
+          <>
+            {online && (
+              <form onSubmit={savePassword} className={card}>
+                <label className={label}>Yeni şifre
+                  <input type="password" autoComplete="new-password" className={`${field} mt-1`} value={password} onChange={(e) => setPassword(e.target.value)} />
+                </label>
+                <label className={label}>Yeni şifre (tekrar)
+                  <input type="password" autoComplete="new-password" className={`${field} mt-1`} value={repeat} onChange={(e) => setRepeat(e.target.value)} />
+                </label>
+                <button type="submit" className="btn-primary rounded-full px-6 py-2.5 text-sm">Şifreyi değiştir</button>
+              </form>
+            )}
+            <section className={card}>
+              <p className={hint}>Çıkış yapınca bu cihazdaki deneme sonuçları listesi temizlenir.</p>
+              <button type="button" onClick={onLogout} className={ghost}><LogOut className="h-4 w-4" /> Çıkış yap</button>
+            </section>
+          </>
+        ) : (
+          <section className={card}>
+            <p className="text-sm text-stone-700 dark:text-slate-300">Hesap ayarları için giriş yap.</p>
+            <button type="button" onClick={onRequireLogin} className="btn-primary rounded-full px-6 py-2.5 text-sm">Giriş yap</button>
+          </section>
+        )
+      )}
+
+      {section === 'data' && (
+        <section className={card}>
+          <p className="text-sm text-stone-700 dark:text-slate-300">Sonuçların, çalışma sürelerin, akçe ve rozetlerin bu cihazda tutulur. Yedek dosyasıyla başka cihaza taşıyabilirsin. API anahtarların yedeğe girmez.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={download} className="btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm"><Download className="h-4 w-4" /> Yedek indir</button>
+            <button type="button" onClick={() => fileRef.current?.click()} className={ghost}><Upload className="h-4 w-4" /> Yedekten yükle</button>
+            <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={(e) => restore(e.target.files?.[0])} />
+          </div>
+          <div className="border-t border-stone-200 dark:border-[#2b3166] pt-4">
+            <ConfirmButton
+              label="Bu cihazdaki çalışma verilerini sil"
+              confirmLabel="Evet, hepsini sil"
+              className="!px-4 !py-2"
+              onConfirm={() => {
+                clearStudyData();
+                window.location.reload();
+              }}
+            >
+              <span>Bu cihazdaki çalışma verilerini sil </span>
+            </ConfirmButton>
+          </div>
+        </section>
+      )}
+
+      {section === 'advanced' && <AdvancedSettings />}
     </div>
   );
 };

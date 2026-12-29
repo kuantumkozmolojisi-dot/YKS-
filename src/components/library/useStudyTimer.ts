@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { loadPrefs } from '../../lib/preferences';
 import { playTone } from '../../lib/audio';
 import { awardAkce, getTodaySubjectSeconds } from '../../lib/progressStore';
 import {
@@ -19,7 +20,7 @@ export function useStudyTimer(soundEnabled: boolean) {
   const [status, setStatus] = useState<DeskMemberStatus>(() => (loadSession() ? 'studying' : 'idle'));
   const [mode, setMode] = useState<TimerMode>(() => (loadSession()?.deadlineMs ? 'pomodoro' : 'stopwatch'));
   const [subjectId, setSubjectId] = useState<string>(() => loadSession()?.subjectId || 'tarih');
-  const [pomoMins, setPomoMins] = useState(25);
+  const [pomoMins, setPomoMins] = useState(() => loadPrefs().pomoMins);
   const [pausedSecs, setPausedSecs] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const sessionRef = useRef(session);

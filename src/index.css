@@ -330,3 +330,15 @@ main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
   border-radius: 999px;
   padding: 0.15rem 0.65rem;
 }
+
+/* Kütüphane karakteri: çalışırken hafifçe başını sallar */
+.character-working {
+  transform-origin: 32px 52px;
+  animation: character-nod 2.4s ease-in-out infinite;
+}
+@keyframes character-nod {
+  50% { transform: translateY(2.5px) rotate(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .character-working { animation: none; }
+}

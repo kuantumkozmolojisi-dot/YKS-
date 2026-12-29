@@ -9,6 +9,7 @@ import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { NewPasswordDialog } from './components/NewPasswordDialog';
 import { takeRecoveryTokens } from './lib/recovery';
 import { AuthModal } from './components/AuthModal';
+import { pullPrefs } from './lib/preferences';
 import { AuthUser, getInitialSessionUser, logoutDirect, subscribeAuthChanges } from './lib/auth';
 
 const ExamList = React.lazy(() => import('./components/ExamList').then((m) => ({ default: m.ExamList })));
@@ -165,6 +166,12 @@ export default function App() {
     setActiveTab('results');
   };
 
+  // Hesaptaki karakter ve çalışma tercihlerini cihaza indir
+  const supabaseUserId = currentUser?.provider === 'supabase' ? currentUser.id : undefined;
+  useEffect(() => {
+    if (supabaseUserId) pullPrefs(supabaseUserId).catch(() => {});
+  }, [supabaseUserId]);
+
   const handleLogout = async () => {
     await logoutDirect();
     setCurrentUser(null);
@@ -252,7 +259,7 @@ export default function App() {
               />
             )}
             {activeTab === 'duels' && <LiveArena currentUser={currentUser} />}
-            {activeTab === 'rooms' && <StudyRooms currentUser={currentUser} />}
+            {activeTab === 'rooms' && <StudyRooms currentUser={currentUser} onRequireLogin={() => setShowAuthModal(true)} />}
             {activeTab === 'community' && <CommunityView currentUser={currentUser} onRequireLogin={() => setShowAuthModal(true)} />}
             {activeTab === 'results' &&
               (savedResults.length > 0 ? (
@@ -283,7 +290,16 @@ export default function App() {
             {activeTab === 'ai-coach' && (
               <AICoach questionContext={aiQuestionContext} setActiveTab={setActiveTab} />
             )}
-            {activeTab === 'settings' && <SettingsView />}
+            {activeTab === 'settings' && (
+              <SettingsView
+                currentUser={currentUser}
+                onUserChange={setCurrentUser}
+                onLogout={handleLogout}
+                onRequireLogin={() => setShowAuthModal(true)}
+                isDark={isDark}
+                toggleDark={() => setIsDark((d) => !d)}
+              />
+            )}
             {activeTab === 'admin' && (
               <AdminPanel
                 currentUser={currentUser}
