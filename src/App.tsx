@@ -19,6 +19,7 @@ const ResultView = React.lazy(() => import('./components/ResultView').then((m) =
 const AICoach = React.lazy(() => import('./components/AICoach').then((m) => ({ default: m.AICoach })));
 const SettingsView = React.lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
 const TarihStudio = React.lazy(() => import('./components/TarihStudio').then((m) => ({ default: m.TarihStudio })));
+const YazarEserStudio = React.lazy(() => import('./components/YazarEserStudio').then((m) => ({ default: m.YazarEserStudio })));
 const LiveArena = React.lazy(() => import('./components/LiveArena').then((m) => ({ default: m.LiveArena })));
 const StudyRooms = React.lazy(() => import('./components/StudyRooms').then((m) => ({ default: m.StudyRooms })));
 const AdminPanel = React.lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
@@ -248,6 +249,7 @@ export default function App() {
             {activeTab === 'exams' && (
               <ExamList startExam={handleStartExam} savedResults={savedResults} />
             )}
+            {activeTab === 'yazar-eser' && <YazarEserStudio />}
             {activeTab === 'tarih-studio' && (
               <TarihStudio
                 savedResults={savedResults}

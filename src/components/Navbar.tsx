@@ -4,6 +4,7 @@ import {
   BookOpen,
   Bot,
   Clock,
+  Feather,
   Landmark,
   LayoutDashboard,
   Moon,
@@ -39,6 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'dashboard', label: 'Panel', icon: LayoutDashboard },
     { id: 'exams', label: 'Denemeler', icon: BookOpen },
     { id: 'tarih-studio', label: 'Tarih', icon: Landmark },
+    { id: 'yazar-eser', label: 'Yazar–Eser', icon: Feather },
     { id: 'duels', label: 'Düello', icon: Swords },
     { id: 'rooms', label: 'Kütüphane', icon: Clock },
     { id: 'community', label: 'Topluluk', icon: Users },
@@ -134,7 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobil: alt sekme çubuğu ve hızlı erişim */}
       {!examInProgress && (
         <nav aria-label="Alt menü" className="lg:hidden fixed inset-x-2 bottom-2 z-40 rounded-3xl p-1.5 app-panel">
-          <div className="grid grid-cols-6">
+          <div className="grid grid-cols-7">
             {navItems.map((item) => (
               <button key={item.id} onClick={() => setActiveTab(item.id)} className="tab-item" aria-current={activeTab === item.id ? 'page' : undefined}>
                 <item.icon className="w-5 h-5" />
